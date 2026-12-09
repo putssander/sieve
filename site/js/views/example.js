@@ -36,7 +36,7 @@ export async function pickScanExample(ctx) {
   let close;
   close = modal("Example scans", h("div", {},
     help("Each example has every AI answer recorded, so it plays through without a key or a call. Change anything and only that part needs your own AI route."),
-    h("div", { class: "scan-examples" }, list.map(e => h("button", { type: "button", class: "scan-example-pick", onclick: async () => { close(); await startScan(ctx, e.draft, e.id); } },
+    h("div", { class: "scan-examples" }, list.map(e => h("button", { type: "button", class: "scan-example-pick", "data-id": e.id, onclick: async () => { close(); await startScan(ctx, e.draft, e.id); } },
       h("span", { class: "eyebrow" }, e.name), h("strong", {}, e.draft.question),
       h("small", { class: "muted" }, `${e.records} records · ${e.included} selected · recorded with ${e.model}, ${e.date}`), stageIcon("arrow"))))));
 }

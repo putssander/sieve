@@ -68,11 +68,24 @@ export async function europePmcSearch(query, pageSize = 5) {
 }
 
 // Same search with the total hit count (for the evidence scan).
-export async function europePmcPage(query, pageSize = 100) {
-  const r = await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=${Math.min(1000, pageSize)}&query=${encodeURIComponent(query)}`);
-  if (!r.ok) throw new Error(`Europe PMC HTTP ${r.status}`);
-  const j = await r.json();
-  return { count: Number(j.hitCount || 0), results: j.resultList?.result || [] };
+// Europe PMC is sometimes slow or briefly unavailable (HTTP 503, or no answer at all): each try has a time limit,
+// and a failed try is repeated twice after a pause before the search gives up.
+export async function europePmcPage(query, pageSize = 100, { tries = 3, timeoutMs = 45000 } = {}) {
+  const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=${Math.min(1000, pageSize)}&query=${encodeURIComponent(query)}`;
+  let last;
+  for (let i = 0; i < tries; i++) {
+    if (i) await new Promise(r => setTimeout(r, 4000 * i));
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+      if (r.ok) { const j = await r.json(); return { count: Number(j.hitCount || 0), results: j.resultList?.result || [] }; }
+      last = new Error(`Europe PMC HTTP ${r.status}`);
+      if (r.status < 500 && r.status !== 429) throw last;     // a query error does not get better by asking again
+    } catch (e) {
+      last = e.name === "TimeoutError" ? new Error(`Europe PMC did not answer within ${timeoutMs / 1000} s`) : e;
+      if (/HTTP 4\d\d/.test(last.message) && !/HTTP 429/.test(last.message)) throw last;
+    }
+  }
+  throw new Error(`${last.message} (after ${tries} tries)`);
 }
 
 // PMID for a DOI ("" when PubMed does not have it, e.g. preprints).
@@ -87,7 +100,7 @@ export async function pmSummaries(pmids) {
     const j = await eutils("esummary.fcgi", { id: pmids.slice(i, i + 200).join(","), retmode: "json" });
     for (const k of j.result?.uids || []) {
       const d = j.result[k];
-      out[k] = { pmid: k, title: d.title, year: (d.pubdate || "").slice(0, 4), journal: d.source,
+      out[k] = { pmid: k, title: d.title, year: (d.pubdate || "").slice(0, 4), journal: d.source, first: (d.sortfirstauthor || d.authors?.[0]?.name || "") + ((d.authors?.length || 0) > 1 ? " et al." : ""),
         doi: (d.articleids || []).find(a => a.idtype === "doi")?.value || "" };
     }
   }
@@ -131,9 +144,29 @@ export async function doiToPmid(doi) {
 }
 
 // ------------------------------------------------------------------ Crossref
+// Crossref's limits (headers, checked 2026-12-08): without an email ("public pool") 5 requests a second and ONE at a
+// time; with an email ("polite pool") 10 a second and three at a time. Too many → HTTP 429. A request that fails is
+// retried with a pause, and an error is thrown when it keeps failing: a failed lookup must never read as "not found".
+export const crossrefParallel = () => (getSettings().email ? 3 : 1);
+async function crossrefGet(url) {
+  let last = "";
+  for (let i = 0; i < 4; i++) {
+    if (i) await sleep(Math.min(8000, 1000 * 2 ** i));
+    let r;
+    try { r = await fetch(url); } catch (e) { last = e.message || "network error"; continue; }
+    if (r.status === 429 || r.status >= 500) {
+      last = `HTTP ${r.status}`;
+      const wait = Number(r.headers.get("retry-after"));
+      if (wait > 0) await sleep(Math.min(30, wait) * 1000);
+      continue;
+    }
+    return r;
+  }
+  throw new Error(`Crossref did not answer (${last}); try again later`);
+}
 export async function crossref(doi) {
   const mail = getSettings().email;
-  const r = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}${mail ? `?mailto=${encodeURIComponent(mail)}` : ""}`);
+  const r = await crossrefGet(`https://api.crossref.org/works/${encodeURIComponent(doi)}${mail ? `?mailto=${encodeURIComponent(mail)}` : ""}`);
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`Crossref HTTP ${r.status}`);
   return (await r.json()).message;
@@ -142,9 +175,19 @@ export async function crossref(doi) {
 export async function crossrefByTitle(title) {
   const mail = getSettings().email;
   const u = `https://api.crossref.org/works?rows=3&query.bibliographic=${encodeURIComponent(title)}${mail ? `&mailto=${encodeURIComponent(mail)}` : ""}`;
-  const r = await fetch(u);
-  if (!r.ok) return [];
+  const r = await crossrefGet(u);
+  if (!r.ok) throw new Error(`Crossref HTTP ${r.status}`);
   return (await r.json()).message.items || [];
+}
+
+// Is a DOI registered at all (Crossref, DataCite, mEDRA, ...)? The DOI handle API: responseCode 1 = registered,
+// 100 = unknown. null when doi.org does not answer.
+export async function doiRegistered(doi) {
+  try {
+    const r = await fetch(`https://doi.org/api/handles/${encodeURI(doi)}`);
+    const j = await r.json().catch(() => null);
+    return j?.responseCode === 1 ? true : j?.responseCode === 100 ? false : null;
+  } catch { return null; }
 }
 
 export function crossrefYears(msg) {
@@ -157,14 +200,30 @@ export function crossrefYears(msg) {
 }
 
 // ------------------------------------------------------------------ open-access full text
+// Europe PMC can take over a minute or briefly fail (HTTP 5xx, 429, no answer): a slow or failed try is repeated twice
+// after a pause, as for the search (europePmcPage). Without this, one bad moment counted as "no open copy" (example
+// scan, 2026-12-08: 3 of 5 open-access texts in one run, 5 of 5 in the next).
+async function epmcGet(url, { tries = 3, timeoutMs = 120000 } = {}) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    if (i) await new Promise(r => setTimeout(r, 3000 * i));
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+      if (r.ok || (r.status < 500 && r.status !== 429)) return r;
+      last = r;
+    } catch (e) { last = null; }
+  }
+  return last;     // the last failed response, or null when Europe PMC did not answer at all
+}
+
 export async function europePmcFullText(doi, pmid) {
   const q = doi ? `DOI:"${doi}"` : `EXT_ID:${pmid} AND SRC:MED`;
-  const r = await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&query=${encodeURIComponent(q)}`);
-  if (!r.ok) return null;
+  const r = await epmcGet(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&query=${encodeURIComponent(q)}`);
+  if (!r?.ok) return null;
   const hit = (await r.json()).resultList?.result?.[0];
   if (!hit?.pmcid || hit.isOpenAccess !== "Y") return { pmcid: hit?.pmcid || "", oa: false };
-  const x = await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/${hit.pmcid}/fullTextXML`);
-  if (!x.ok) return { pmcid: hit.pmcid, oa: true };
+  const x = await epmcGet(`https://www.ebi.ac.uk/europepmc/webservices/rest/${hit.pmcid}/fullTextXML`);
+  if (!x?.ok) return { pmcid: hit.pmcid, oa: true };
   const xml = await x.text();
   // Same conversion as the example builder (jats.js), so prompts are identical everywhere.
   return { pmcid: hit.pmcid, oa: true, text: jatsHasBody(xml) ? jatsToText(xml) : "", url: `https://europepmc.org/article/PMC/${hit.pmcid}`, license: hit.license || "" };

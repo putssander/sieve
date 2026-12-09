@@ -1,4 +1,4 @@
-import { stepIntro } from "../disclosure.js";
+import { stepIntro, fromOtherTool } from "../disclosure.js";
 import { criteriaFlowCard } from "./flow.js";
 import { termHelp } from "../explain.js";
 // Step 6: screening. Any number of model runs (copy-paste, API, local/Colab, imported) next to
@@ -7,12 +7,15 @@ import { termHelp } from "../explain.js";
 
 import { showEvidence } from "./evidence.js";
 import { highlightHtml } from "../evidence.js";
-import { h, clear, toast, fmt, kappa, quoteInSource, quotedFragments, XLSX, esc } from "../util.js";
-import { card, btn, help, row, table, modal, badge, select, textarea, runPanel, field } from "../ui.js";
-import { DECISIONS, SYSTEM_SCREEN, screeningPrompt, screeningSchema, screeningBatchSchema, sourceBlock } from "../prompts.js";
+import { h, clear, toast, fmt, kappa, quoteInSource, quotedFragments, XLSX, esc, pickFile, normDoi, normTitle } from "../util.js";
+import { card, btn, help, row, table, modal, badge, select, textarea, runPanel, field, needsFirst, laterLine, drawer, stepTabs } from "../ui.js";
+import { DECISIONS, SYSTEM_SCREEN, screeningPrompt, screeningSchema, screeningBatchSchema, sourceBlock, decisionFromCriteria } from "../prompts.js";
 import { getText } from "../store.js";
 import { active } from "./records.js";
-import { secondReviewerCard } from "./team.js";
+import { peopleCard } from "./teamwork.js";
+import { isBlindCopy } from "../team.js";
+import { keywordsEditor, keywordHits, markKeywords, labelEditor, labelChips, allLabels, filterBar, applyFilters, filtersActive, bulkBar, ORDERS, getOrder, setOrder,
+  relevanceScores, nextByRelevance, stopPanel, bindKeys, SHORTCUTS, exportRis, parseRayyanNote, keywordsOf, toggleLabel } from "./workbench.js";
 
 export const isInclude = d => (d === "Include" ? true : d && d.startsWith("Exclude") ? false : null);
 const dclass = d => (d === "Include" ? "d-Include" : d === DECISIONS[2] ? "d-snowball" : d === "Exclude" ? "d-Exclude" : "d-Unclear");
@@ -52,22 +55,36 @@ export async function render(m, ctx) {
   const p = ctx.project;
   const sc = p.screening;
   sc.human_ft ||= {};
-  let stage = sessionStorage.getItem("screen-stage") || "ta";
+  // In a second reviewer's blind copy the task decides the stage and the records (the first reviewer's title/abstract
+  // decisions are not in the copy, so the full-text list comes from the task).
+  const task = isBlindCopy(p) ? p.team.origin.tasks || {} : null;
+  const taskStage = task ? (task.screening_ft?.length && !task.screening?.length ? "ft" : task.screening?.length && !task.screening_ft?.length ? "ta" : null) : null;
+  let stage = taskStage || sessionStorage.getItem("screen-stage") || "ta";
   const layer = stage === "ft" ? "human_ft" : "human";
-  const recs = active(p).filter(r => stage === "ta" || [true, null].includes(isInclude(consensus(p, r.rid))));
+  const recs = task && stage === "ft" && task.screening_ft?.length ? active(p).filter(r => task.screening_ft.includes(r.rid))
+    : task && stage === "ta" && task.screening?.length ? active(p).filter(r => task.screening.includes(r.rid))
+    : active(p).filter(r => stage === "ta" || [true, null].includes(isInclude(consensus(p, r.rid))));
   const texts = {};
   await Promise.all(recs.filter(r => p.fulltext[r.rid] && !p.fulltext[r.rid].failed).map(async r => (texts[r.rid] = await getText(p.id, r.rid))));
   const runs = Object.keys(sc.runs);
 
-  m.append(stepIntro("screening", "Screen with as many routes as you like (ChatGPT by copy-paste, an API model, a local model) and compare them with your own decisions. "
+  m.append(stepIntro("screening", "Screen with as many routes as you like (a chat such as ChatGPT, Claude, Gemini or DeepSeek by copy-paste, an API model, a local model) and compare them with your own decisions. "
     + "Work from the top of the table: model–model and model–human disagreements first."));
 
-  m.append(card("Stage",
-    row(...[["ta", "Title / abstract"], ["ft", "Full text"]].map(([v, l]) => btn(l, () => { sessionStorage.setItem("screen-stage", v); ctx.rerender(); }, stage === v ? "on" : "")),
-      h("span", { class: "muted small" }, stage === "ta" ? `${recs.length} unique records` : `${recs.length} records included or unclear after title/abstract`)),
-    !p.criteria.length && h("p", { class: "badge err" }, "Add eligibility criteria in step 1 first.")));
+  m.append(fromOtherTool("screening", "Screened (part of) these records in ASReview, Rayyan or Covidence? Import their export: a CSV or Excel file with a decision column (ASReview label, Rayyan notes), or a file of only included or only excluded records (e.g. Covidence). Records are matched by DOI, PMID or title; your own decisions are kept.",
+    active(p).length > 0 && btn(`Import ${stage === "ft" ? "full-text" : "title/abstract"} decisions…`, () => importDecisions(ctx, layer), "primary")));
+  if (!active(p).length) { m.append(needsFirst("There are no records to screen yet: import your search results in step 3 first.", `#/p/${p.id}/records`, "Go to step 3: Records")); return; }
+  if (!p.criteria.length) { m.append(needsFirst("Screening needs eligibility criteria: write them in step 1 first.", `#/p/${p.id}/protocol`, "Go to step 1: Protocol")); return; }
+  // Full-text screening comes after title/abstract screening: its button is offered once there are decisions.
+  const taDone = Object.keys(sc.human || {}).length > 0 || runs.some(id => (sc.runs[id].stage || "ta") === "ta");
+  m.append(h("div", { class: "screen-stage" }, h("span", { class: "muted small" }, "Stage"),
+    row(btn("Title / abstract", () => { sessionStorage.setItem("screen-stage", "ta"); ctx.rerender(); }, stage === "ta" ? "on" : ""),
+      taDone || stage === "ft" ? btn("Full text", () => { sessionStorage.setItem("screen-stage", "ft"); ctx.rerender(); }, stage === "ft" ? "on" : "")
+        : h("span", { class: "muted small" }, "Full text: after title/abstract decisions"),
+      h("span", { class: "muted small" }, stage === "ta" ? `${recs.length} unique records` : `${recs.length} records included or unclear after title/abstract`))));
 
-  // ---------------------------------------------------------------- run
+  // ---------------------------------------------------------------- run (optional; placed after your decisions)
+  let modelCard = null;
   if (p.criteria.length) {
     let scope = "unscreened";
     const host = h("div");
@@ -83,49 +100,111 @@ export async function render(m, ctx) {
         },
         save: (id, json, run) => {
           const R = (sc.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, stage, results: {} });
-          R.results[id] = json._error ? json : { ...json, decision: normDecision(json.decision) };
+          const d = json._error ? null : decisionFromCriteria(p, json);
+          R.results[id] = json._error ? json : { ...json, decision: normDecision(d.decision), ...(d.changed && { model_decision: d.changed }) };
         },
         done: () => { ctx.save(); },
       }));
       host.append(row(btn("Refresh table", () => ctx.rerender(), "ghost")));
     };
-    m.append(card("Screen with a model",
+    modelCard = h("section", { class: "card model-card" },
+      h("h3", {}, "Screen with a model"), help("Optional: the AI as an independent second reviewer. You still decide every record; its suggestion shows next to the record."),
       row(field("Which records", select(scope, [["unscreened", "not yet screened at this stage"], ["disagree", "disagreements / flagged / needs review"], ["all", "all"]], v => { scope = v; build(); }))),
-      host));
+      host);
     build();
   }
 
-  // ---------------------------------------------------------------- comparison
-  const rows = recs.map(r => ({ r, prio: priority(p, r.rid, runs, layer) })).sort((a, b) => PRIO_ORDER[a.prio] - PRIO_ORDER[b.prio] || a.r.rid.localeCompare(b.r.rid, undefined, { numeric: true }));
+  // ---------------------------------------------------------------- your decisions: workbench (search, filters, order, bulk)
+  const order = getOrder();
+  const rel = order === "relevance" ? relevanceScores(p, recs, layer) : null;
+  const sorters = {
+    priority: (a, b) => PRIO_ORDER[a.prio] - PRIO_ORDER[b.prio] || a.r.rid.localeCompare(b.r.rid, undefined, { numeric: true }),
+    relevance: (a, b) => (rel ? (rel.get(b.r.rid) - rel.get(a.r.rid)) : 0) || a.r.rid.localeCompare(b.r.rid, undefined, { numeric: true }),
+    id: (a, b) => a.r.rid.localeCompare(b.r.rid, undefined, { numeric: true }),
+    year: (a, b) => (Number(b.r.year) || 0) - (Number(a.r.year) || 0),
+  };
+  const rows = recs.map(r => ({ r, prio: priority(p, r.rid, runs, layer) })).sort(sorters[order] || sorters.priority);
   const counts = rows.reduce((o, x) => ((o[x.prio] = (o[x.prio] || 0) + 1), o), {});
   let filter = sessionStorage.getItem("screen-filter") || "";
-  const tableHost = h("div");
-  const drawTable = () => clear(tableHost).append(table([
-    { label: "ID", render: x => x.r.rid },
-    { label: "Title", cls: "title", render: x => x.r.title },
-    { label: "You", render: x => dbadge(sc[layer][x.r.rid]?.decision) },
-    ...runs.map(id => ({ label: id, title: sc.runs[id].label, render: x => {
-      const res = sc.runs[id].results?.[x.r.rid];
-      if (!res) return h("span", { class: "muted" }, "–");
-      if (res._error) return badge("error", "err");
-      const bad = quotesOk(res, x.r, texts[x.r.rid], p) === false;
-      return h("span", {}, dbadge(res.decision), res.needs_human_review ? " ⚑" : "", bad ? h("span", { class: "err-text", title: "a quote was not found in the source text" }, " ❝✗") : "");
-    } })),
-    { label: "Priority", render: x => (x.prio === "ok" ? h("span", { class: "muted" }, "ok") : badge(x.prio.toLowerCase(), x.prio.startsWith("DISAGREE") ? "err" : "warn")) },
-  ], rows.filter(x => !filter || x.prio === filter), { onRow: x => detail(ctx, x.r, rows.filter(y => !filter || y.prio === filter).map(y => y.r), layer, texts, stage), rowClass: x => `prio-${x.prio}`, limit: 300 }));
+  // Full-text exclusions need a reason (PRISMA 2020 flow diagram); list the ones still without one.
+  const noReason = x => stage === "ft" && isInclude(sc[layer][x.r.rid]?.decision) === false && !(sc[layer][x.r.rid].reason || "").trim();
+  const nNoReason = rows.filter(noReason).length;
+  if (filter === "NOREASON" && !nNoReason) filter = "";
+  // With a team plan for this stage: by default only your share of the records.
+  const plan = !task && p.team?.plans?.[stage === "ft" ? "screening_ft" : "screening"];
+  const myShare = plan && plan.members.includes("you") ? new Set(plan.assign.you) : null;
+  const onlyMine = () => myShare && sessionStorage.getItem("screen-mine") !== "all";
+  const shown = () => applyFilters(p, rows, layer).filter(x => (!onlyMine() || myShare.has(x.r.rid)) && (!filter || (filter === "NOREASON" ? noReason(x) : x.prio === filter)));
+  const hasKw = () => keywordsOf(p).include.length + keywordsOf(p).exclude.length > 0;
+  const tableHost = h("div"), bulkHost = h("div"), countEl = h("span", { class: "muted small" });
+  const drawTable = () => {
+    const list = shown();
+    countEl.textContent = filtersActive() || filter ? `${list.length} of ${rows.length} shown` : "";
+    clear(bulkHost).append(bulkBar(ctx, list, layer, stage, () => ctx.rerender()));
+    clear(tableHost).append(table([
+      { label: "ID", render: x => x.r.rid },
+      { label: "Title", cls: "title", render: x => markKeywords(h("span", {}, x.r.title), p) },
+      ...(hasKw() ? [{ label: "Keywords", render: x => { const k = keywordHits(p, `${x.r.title} ${x.r.abstract || ""}`);
+        return h("span", { class: "kw-count" }, k.inc ? h("span", { class: "kw-inc-n", title: "inclusion keywords" }, `+${k.inc}`) : "", k.exc ? h("span", { class: "kw-exc-n", title: "exclusion keywords" }, ` −${k.exc}`) : ""); } }] : []),
+      { label: "You", render: x => dbadge(sc[layer][x.r.rid]?.decision) },
+      ...(allLabels(p).length ? [{ label: "Labels", render: x => labelChips(p, x.r.rid) }] : []),
+      ...(stage === "ft" ? [{ label: "Reason", render: x => noReason(x) ? badge("reason missing", "err") : h("span", { class: "small" }, sc[layer][x.r.rid]?.reason || "") }] : []),
+      ...runs.map(id => ({ label: id, title: sc.runs[id].label, render: x => {
+        const res = sc.runs[id].results?.[x.r.rid];
+        if (!res) return h("span", { class: "muted" }, "–");
+        if (res._error) return badge("error", "err");
+        const bad = quotesOk(res, x.r, texts[x.r.rid], p) === false;
+        return h("span", {}, dbadge(res.decision), res.needs_human_review ? " ⚑" : "", bad ? h("span", { class: "err-text", title: "a quote was not found in the source text" }, " ❝✗") : "");
+      } })),
+      ...(runs.length ? [{ label: "Priority", render: x => (x.prio === "ok" ? h("span", { class: "muted" }, "ok") : badge(x.prio.toLowerCase(), x.prio.startsWith("DISAGREE") ? "err" : "warn")) }] : []),
+    ], list, { onRow: x => openRecord(x.r, list.map(y => y.r)), rowClass: x => `prio-${x.prio}`, limit: 300, empty: "No records match these filters." }));
+  };
+  // The record view walks through the list shown; in "most likely relevant first" it re-ranks after every decision.
+  const openRecord = (r, list) => detail(ctx, r, list, layer, texts, stage,
+    getOrder() === "relevance" ? { next: () => nextByRelevance(p, recs, layer)[0] || null } : {});
+  const undecided = rows.filter(x => !sc[layer][x.r.rid]?.decision && (!onlyMine() || myShare.has(x.r.rid)));
+  const firstUp = () => (getOrder() === "relevance" ? nextByRelevance(p, recs, layer)[0] : undecided[0]?.r);
   drawTable();
-  m.append(card("Decisions",
-    row(...[["", `all ${rows.length}`], ...Object.keys(PRIO_ORDER).filter(k => counts[k]).map(k => [k, `${k.toLowerCase()} ${counts[k]}`])].map(([k, l]) =>
-      btn(l, () => { filter = k; sessionStorage.setItem("screen-filter", k); drawTable(); }, filter === k ? "on sm" : "sm")),
-      h("span", { class: "spacer" }), btn("Export Excel", () => exportXlsx(p, rows, runs, layer))),
-    help("⚑ = the model asks for human review · ❝✗ = an evidence quote does not occur in the title/abstract/full text (possible hallucination). Click a row to decide."),
-    tableHost));
+  const kwDetails = h("details", { class: "wb-keywords", ...(hasKw() ? {} : {}) },
+    h("summary", {}, h("strong", {}, "Keywords to highlight"), h("span", { class: "muted small" }, hasKw() ? ` · ${keywordsOf(p).include.length} green, ${keywordsOf(p).exclude.length} red` : " · optional: words that suggest inclusion or exclusion, highlighted while you read")),
+    keywordsEditor(ctx, () => drawTable()));
+  const decisionsCard = (card(`Your decisions · ${rows.length - undecided.length} of ${rows.length}`,
+    undecided.length ? row(btn(`Screen the next record (${undecided.length} to go)`, () => { const r = firstUp(); if (r) openRecord(r, shown().map(y => y.r)); }, "primary"),
+      h("span", { class: "muted small" }, "or click any row below · keys: ", SHORTCUTS.map(([k, l]) => h("span", {}, h("kbd", {}, k), ` ${l} `)))) : h("p", { class: "badge ok" }, "Every record at this stage has your decision."),
+    h("div", { class: "wb-order" }, h("span", { class: "muted small" }, "Order"), select(order, ORDERS, v => { setOrder(v); ctx.rerender(); }, { "aria-label": "Order of the records" }),
+      order === "relevance" ? h("span", { class: "muted small" }, rel ? "learned from your include and exclude decisions so far (TF-IDF + Naive Bayes, as ASReview); it sets the order only" : "needs at least one Include and one Exclude at this stage; until then by ID") : null),
+    order === "relevance" && stage !== "ft" ? stopPanel(ctx, recs, layer) : null,
+    myShare ? row(h("span", { class: "muted small" }, "Team plan:"),
+      btn(`Only my share (${myShare.size})`, () => { sessionStorage.setItem("screen-mine", "mine"); ctx.rerender(); }, onlyMine() ? "on sm" : "sm"),
+      btn(`All ${rows.length} records`, () => { sessionStorage.setItem("screen-mine", "all"); ctx.rerender(); }, onlyMine() ? "sm" : "on sm")) : null,
+    filterBar(p, reset => { if (reset) ctx.rerender(); else drawTable(); }),
+    runs.length || nNoReason ? row(...[["", `all ${rows.length}`], ...Object.keys(PRIO_ORDER).filter(k => counts[k] && runs.length).map(k => [k, `${k.toLowerCase()} ${counts[k]}`]),
+      ...(nNoReason ? [["NOREASON", `exclusions without reason ${nNoReason}`]] : [])].map(([k, l]) =>
+      btn(l, () => { filter = k; sessionStorage.setItem("screen-filter", k); drawTable(); }, filter === k ? "on sm" : "sm"))) : null,
+    bulkHost,
+    kwDetails,
+    row(countEl),
+    tableHost,
+    runs.length ? help("⚑ = the model asks for human review · ❝✗ = an evidence quote does not occur in the title/abstract/full text (possible hallucination). Click a row to decide.") : null,
+    row(h("span", { class: "spacer" }), btn("Export Excel", () => exportXlsx(p, rows, runs, layer), "ghost sm"),
+      btn("Export RIS (for Rayyan, EndNote, Zotero)", () => exportRis(p, recs, layer, stage), "ghost sm"))));
 
-  if (stage === "ta") { const flowCard = criteriaFlowCard(p, recs); if (flowCard) m.append(flowCard); }
-  const second = secondReviewerCard(ctx, { screening: stage === "ta" ? recs.map(r => r.rid) : [], screening_ft: stage === "ft" ? recs.map(r => r.rid) : [], page: "screening" },
-    { title: "Second reviewer", intro: "Two people decide on eligibility independently (MECIR C39; JBI Manual 10.2.6; rapid reviews: at least a 20% sample, rec. 9). Make a blind copy for your colleague: the same records and criteria, without your decisions or model runs. Their decisions come back here with κ and a consensus step." });
-  if (second) m.append(second);
-  m.append(metricsCard(p, recs, runs, layer));
+  const flowCard = stage === "ta" ? criteriaFlowCard(p, recs) : null;
+  const secondTasks = { screening: stage === "ta" ? recs.map(r => r.rid) : [], screening_ft: stage === "ft" ? recs.map(r => r.rid) : [], page: "screening" };
+  const secondOpts = { title: "Second reviewer", intro: "Two people decide on eligibility independently (MECIR C39; JBI Manual 10.2.6; rapid reviews: at least a 20% sample, rec. 9). Make a blind copy for your colleague: the same records and criteria, without your decisions or model runs. Their decisions come back here with κ and a consensus step." };
+  // Working with others: one second reviewer, or a team that divides the records (from the start).
+  const people = peopleCard(ctx, { kind: stage === "ft" ? "screening_ft" : "screening", rids: recs.map(r => r.rid), page: "screening", secondTasks, secondOpts });
+  // Tabs: your decisions first (the task), then the AI as second reviewer, how the two compare, and working with others.
+  const T = stepTabs(`screening-tab:${p.id}`, [["decide", `Your decisions (${rows.length - undecided.length}/${rows.length})`, stage === "ft" ? 1 : 0],
+    ["ai", `Screen with AI${runs.length ? ` (${runs.length} run${runs.length === 1 ? "" : "s"})` : ""}`], ["compare", "Compare with AI"], ["team", "Team & second reviewer"]], "decide");
+  const paneD = T.pane("decide"), paneA = T.pane("ai"), paneC = T.pane("compare"), paneT = T.pane("team");
+  paneD.append(decisionsCard);
+  paneA.append(modelCard || help("Write the eligibility criteria in step 1 first: the AI screens against them."));
+  paneC.append(...(runs.length ? [metricsCard(p, recs, runs, layer)] : [help("No AI run yet at this stage: once the AI has screened (tab Screen with AI), its decisions are compared with yours here, with κ, sensitivity and missed includes.")]),
+    ...(flowCard ? [flowCard] : []));
+  paneT.append(people || help("Working with others is set up in the team settings of this project."));
+  m.append(T.bar, paneD, paneA, paneC, paneT);
+  T.open();
 }
 
 // Everything the model was shown: metadata, abstract and full text.
@@ -153,56 +232,91 @@ function screeningEvidence(p, r, texts, runs, focusKey) {
   showEvidence(r, texts[r.rid], qs, { focus: Math.max(0, qs.findIndex(q => q.key === focusKey)), title: `${r.rid} · screening evidence` });
 }
 
-function detail(ctx, r, order, layer, texts, stage) {
+function detail(ctx, r, order, layer, texts, stage, nav = {}) {
   const p = ctx.project, sc = p.screening;
   const runs = Object.keys(sc.runs).filter(id => sc.runs[id].results?.[r.rid]);
   const src = sourceText(p, r, texts[r.rid]);
   const hum = sc[layer][r.rid] || {};
-  const reason = textarea(hum.reason || "", () => {}, { rows: 2, placeholder: "reason (required for exclusions at full-text stage)" });
-  const decide = d => {
-    sc[layer][r.rid] = { decision: d, reason: reason.value, by: "you", date: new Date().toISOString().slice(0, 10), stage };
-    ctx.save();
-    const i = order.indexOf(r);
-    close();
-    if (order[i + 1]) detail(ctx, order[i + 1], order, layer, texts, stage); else ctx.rerender();
-  };
+  const reason = textarea(hum.reason || "", () => {}, { rows: 1, placeholder: stage === "ft" ? "reason (required for exclusions at full-text stage)" : "reason or note (optional)" });
+  // PRISMA 2020 (item 16a, flow diagram): every full-text exclusion is reported with its reason. Short, reusable
+  // reasons (one per criterion) keep the counts per reason in the diagram meaningful.
   const crit = p.criteria;
+  const failed = runs.flatMap(id => (sc.runs[id].results[r.rid].failed_criteria || []).map(f => f.criterion));
+  const reasonOptions = [...new Set([...failed, ...crit.map(c => c.id)])].map(id => crit.find(c => c.id === id)).filter(Boolean)
+    .map(c => ({ text: `Not met: ${c.label}`, model: failed.includes(c.id) }));
+  const reasonError = h("p", { class: "err-text small", hidden: true }, "Give the reason for this exclusion: it is reported in the flow diagram (PRISMA 2020). Pick one below or type your own.");
+  const reasonPicks = reasonOptions.length ? h("div", { class: "row", style: { flexWrap: "wrap", gap: "4px", margin: "4px 0" } },
+    reasonOptions.map(o => btn(o.text, () => { reason.value = o.text; reasonError.hidden = true; }, o.model ? "ghost sm on" : "ghost sm"))) : null;
+  const decide = d => {
+    if (stage === "ft" && isInclude(d) === false && !reason.value.trim()) { reasonError.hidden = false; reason.focus(); return; }
+    sc[layer][r.rid] = { decision: d, reason: reason.value.trim(), by: "you", date: new Date().toISOString().slice(0, 10), at: Date.now(), stage };
+    ctx.save();
+    const next = nav.next ? nav.next(r) : order[order.indexOf(r) + 1];
+    if (next) detail(ctx, next, order, layer, texts, stage, nav); else close();
+  };
+  const go = step => { const o = order[order.indexOf(r) + step]; if (o) detail(ctx, o, order, layer, texts, stage, nav); };
   // Exclusion quotes marked in the abstract/full text (robust to PDF line breaks); click a quote for the full view.
+  const labels = labelEditor(ctx, r.rid);
   const highlight = text => highlightHtml(text, runs.flatMap(id => (sc.runs[id].results[r.rid].failed_criteria || [])
     .map(f => ({ quote: f.evidence_quote || "", label: `${id}: ${f.criterion}` })))).html;
-  const body = h("div", {},
-    h("div", { class: "grid2" },
-      h("div", {},
-        h("p", { class: "small muted" }, [r.authors, r.year, r.journal, r.doi].filter(Boolean).join(" · ")),
-        p.resolve[r.rid]?.flags?.length ? h("p", {}, badge(`verify: ${p.resolve[r.rid].flags.join(", ")}`, "warn")) : null,
-        h("div", { html: highlight(r.abstract || "(no abstract)") }),
-        texts[r.rid] && h("details", {}, h("summary", {}, `Full text (${fmt(texts[r.rid].length)} characters)`), h("div", { class: "small", html: highlight(texts[r.rid].slice(0, 40000)) }))),
-      h("div", {},
-        runs.length ? h("div", { class: "tablewrap" }, h("table", {},
-          h("thead", {}, h("tr", {}, h("th", {}, "Criterion"), runs.map(id => h("th", { title: sc.runs[id].label }, id)))),
-          h("tbody", {},
-            h("tr", {}, h("td", {}, h("strong", {}, "Decision")), runs.map(id => h("td", {}, dbadge(sc.runs[id].results[r.rid].decision)))),
-            crit.map(c => h("tr", {}, h("td", { title: c.description }, c.label), runs.map(id => {
-              const v = sc.runs[id].results[r.rid].criteria?.[c.id];
-              return h("td", {}, v ? badge(v, v === "Yes" ? "ok" : v === "No" ? "err" : "warn") : "–");
-            })))))) : help("No model results for this record yet."),
-        runs.map(id => {
-          const res = sc.runs[id].results[r.rid];
-          return h("div", { class: "block", style: { marginTop: "8px" } }, h("strong", {}, id), " ", res._error && h("span", { class: "err-text" }, res._error),
-            (res.failed_criteria || []).map(f => { const ok = quoteInSource(f.evidence_quote, src);
-              return h("p", { class: "small" }, h("b", {}, `${crit.find(c => c.id === f.criterion)?.label || f.criterion}: `),
-                h("a", { href: "#", title: "show in the paper", onclick: e => { e.preventDefault(); screeningEvidence(p, r, texts, runs, `${id}|${f.criterion}`); } }, `“${f.evidence_quote}”`), " ",
-                ok === true ? h("span", { class: "hit", title: "quote found in source" }, "✓") : ok === false ? h("span", { class: "miss", title: "quote NOT found in source" }, "✗ not in source") : "",
-                h("br"), h("span", { class: "muted" }, f.interpretation)); }),
-            res.eligibility_evidence && h("p", { class: "small" }, res.eligibility_evidence, " ",
-              quotedFragments(res.eligibility_evidence).length ? h("a", { href: "#", onclick: e => { e.preventDefault(); screeningEvidence(p, r, texts, runs, `${id}|evidence`); } }, "show in the paper") : ""),
-            res.screening_note && h("p", { class: "small muted" }, res.screening_note));
-        }))),
-    h("div", { class: "card", style: { marginTop: "12px" } },
-      h("h3", {}, "Your decision"), reason,
-      row(...DECISIONS.map(d => btn(d, () => decide(d), hum.decision === d ? "on" : d === "Include" ? "primary" : "")),
-        h("span", { class: "spacer" }), h("span", { class: "muted small" }, `${order.indexOf(r) + 1} of ${order.length} · saving jumps to the next`))));
-  const close = modal(`${r.rid} · ${r.title}`, body, { wide: true });
+  // The panel: what the paper is, any warning, the abstract, the AI's suggestion; your decision always in view below.
+  const pos = order.indexOf(r);
+  const flags = p.resolve[r.rid]?.flags || [];
+  const FLAG = { doi_not_found: "the DOI was not found", retracted: "retracted", year_mismatch: "the year differs from the publisher's", title_mismatch: "the title differs from the publisher's", erratum: "an erratum or correction", duplicate: "possibly a duplicate" };
+  const aiBlock = runs.length ? h("section", { class: "rec-ai" }, h("h4", {}, "AI suggestion", runs.length > 1 ? ` (${runs.length} runs)` : ""),
+    h("div", { class: "tablewrap" }, h("table", { class: "rec-ai-table" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Criterion"), runs.map(id => h("th", { title: sc.runs[id].label }, id)))),
+      h("tbody", {},
+        h("tr", {}, h("td", {}, h("strong", {}, "Decision")), runs.map(id => h("td", {}, dbadge(sc.runs[id].results[r.rid].decision)))),
+        crit.map(c => h("tr", {}, h("td", { title: c.description }, c.label), runs.map(id => {
+          const v = sc.runs[id].results[r.rid].criteria?.[c.id];
+          return h("td", {}, v ? badge(v, v === "Yes" ? "ok" : v === "No" ? "err" : "warn") : "–");
+        })))))),
+    runs.map(id => {
+      const res = sc.runs[id].results[r.rid];
+      const notes = [(res.failed_criteria || []).map(f => { const ok = quoteInSource(f.evidence_quote, src);
+          return h("p", { class: "small" }, h("b", {}, `${crit.find(c => c.id === f.criterion)?.label || f.criterion}: `),
+            h("a", { href: "#", title: "show in the paper", onclick: e => { e.preventDefault(); screeningEvidence(p, r, texts, runs, `${id}|${f.criterion}`); } }, `“${f.evidence_quote}”`), " ",
+            ok === true ? h("span", { class: "hit", title: "quote found in source" }, "✓") : ok === false ? h("span", { class: "miss", title: "quote NOT found in source" }, "✗ not in source") : "",
+            h("br"), h("span", { class: "muted" }, f.interpretation)); }),
+        res.eligibility_evidence && h("p", { class: "small" }, res.eligibility_evidence, " ",
+          quotedFragments(res.eligibility_evidence).length ? h("a", { href: "#", onclick: e => { e.preventDefault(); screeningEvidence(p, r, texts, runs, `${id}|evidence`); } }, "show in the paper") : ""),
+        res.screening_note && h("p", { class: "small muted" }, res.screening_note)].flat().filter(Boolean);
+      return res._error || notes.length ? h("div", { class: "rec-ai-run" }, runs.length > 1 ? h("strong", { class: "small" }, id) : null, res._error && h("p", { class: "err-text small" }, res._error), ...notes) : null;
+    })) : h("p", { class: "muted small rec-ai-none" }, "No AI suggestion for this record: decide from the abstract, or let the AI screen first (tab Screen with AI).");
+  const content = h("div", { class: "rec" },
+    h("p", { class: "rec-meta" }, [r.authors, r.year, r.journal].filter(Boolean).join(" · "),
+      r.doi ? h("span", {}, " · ", h("a", { href: `https://doi.org/${r.doi}`, target: "_blank", rel: "noopener" }, r.doi)) : null),
+    flags.length ? h("p", { class: "rec-flags" }, ...flags.map(f => badge(`⚠ ${FLAG[f] || f.replace(/_/g, " ")}`, "warn")), " ",
+      h("a", { class: "small", href: `#/p/${p.id}/verify` }, "check in step 4")) : null,
+    h("h4", {}, "Abstract"),
+    markKeywords(h("div", { class: "abstract rec-abstract", html: highlight(r.abstract || "(no abstract)") }), p),
+    texts[r.rid] && h("details", { class: "rec-full" }, h("summary", {}, `Full text (${fmt(texts[r.rid].length)} characters)`), h("div", { class: "small", html: highlight(texts[r.rid].slice(0, 40000)) })),
+    aiBlock,
+    h("div", { class: "detail-labels" }, h("span", { class: "muted small" }, "Labels "), labels));
+  const DCLS = { Include: "rec-inc", Exclude: "rec-exc", Unclear: "rec-unc" };
+  const footer = h("div", { class: "rec-decide" },
+    h("div", { class: "rec-buttons" }, ...[...DECISIONS.filter(d => DCLS[d]), ...DECISIONS.filter(d => !DCLS[d])].map(d => DCLS[d]
+      ? btn(h("span", {}, d, h("kbd", {}, d[0])), () => decide(d), `${DCLS[d]}${hum.decision === d ? " on" : ""}`)
+      : btn(d.replace("Exclude, but save", "Exclude, save"), () => decide(d), `ghost sm rec-more${hum.decision === d ? " on" : ""}`))),
+    reason, reasonError, reasonPicks,
+    h("p", { class: "muted small rec-hint" }, hum.decision ? `Your decision: ${hum.decision}. ` : "", "Choosing saves and opens the next record."));
+  const title = markKeywords(h("span", {}, r.title), p);
+  const D = drawer({ onClose: () => ctx.rerender() });
+  const close = () => D.close();
+  D.set({ title, content, footer, controls: [
+    btn("←", () => go(-1), "ghost sm"), h("span", { class: "muted small rec-pos" }, `${pos + 1} of ${order.length}`), btn("→", () => go(1), "ghost sm"),
+    h("span", { class: "muted small" }, `record ${r.rid}`)] });
+  markRow(r.rid);
+  bindKeys(content, { i: () => decide("Include"), e: () => decide("Exclude"), u: () => decide("Unclear"), m: () => decide("Unclear"),
+    ArrowRight: () => go(1), ArrowLeft: () => go(-1), l: () => content.querySelector(".label-add")?.focus() });
+}
+
+// The list row of the record open in the panel, highlighted and kept in view.
+function markRow(rid) {
+  document.querySelectorAll("tr.rec-open").forEach(x => x.classList.remove("rec-open"));
+  const tr = [...document.querySelectorAll("main tbody tr")].find(t => t.firstElementChild?.textContent.trim() === String(rid));
+  if (tr) { tr.classList.add("rec-open"); tr.scrollIntoView({ block: "nearest" }); }
 }
 
 function metricsCard(p, recs, runs, layer) {
@@ -262,4 +376,46 @@ async function exportXlsx(p, rows, runs, layer) {
   X.utils.book_append_sheet(wb, X.utils.json_to_sheet(data), "screening");
   X.utils.book_append_sheet(wb, X.utils.json_to_sheet(p.criteria.map(c => ({ id: c.id, label: c.label, description: c.description, if_fails: c.fail_decision }))), "criteria");
   X.writeFile(wb, `${p.id}-screening.xlsx`);
+}
+
+// Decisions made in another screening tool (ASReview, Rayyan, Covidence) → your decisions at this stage, for the records
+// that match by DOI, PMID or title. A decision you already made here is never overwritten.
+async function importDecisions(ctx, layer) {
+  const p = ctx.project;
+  const f = await pickFile(".csv,.tsv,.xlsx,.xls,.ris,.txt,.nbib");
+  if (!f) return;
+  try {
+    const { readRecordFiles } = await import("./tools.js");
+    const { records } = await readRecordFiles([f]);
+    let fixed = null;
+    // Rayyan's notes carry the decision, labels and exclusion reasons (RIS N1 or the CSV notes column).
+    for (const x of records) if (x.notes) { const n = parseRayyanNote(x.notes); x.rayyan = n; if (x.label === undefined && n.decision) x.label = n.decision === "Include" ? 1 : n.decision === "Exclude" ? 0 : undefined; }
+    if (!records.some(r => r.label === 0 || r.label === 1 || r.rayyan?.labels.length)) {
+      const a = prompt(`"${f.name}" has no decision column. Are all ${records.length} records in it included or excluded? Type include or exclude.`, "include");
+      if (!a) return;
+      fixed = /^ex/i.test(a.trim()) ? "Exclude" : /^in/i.test(a.trim()) ? "Include" : null;
+      if (!fixed) { toast("Type include or exclude.", "err"); return; }
+    }
+    const byDoi = new Map(), byPmid = new Map(), byTitle = new Map();
+    for (const r of active(p)) {
+      if (r.doi) byDoi.set(normDoi(r.doi).toLowerCase(), r);
+      if (r.pmid) byPmid.set(String(r.pmid), r);
+      if (r.title) byTitle.set(normTitle(r.title), r);
+    }
+    const sc = p.screening, out = (sc[layer] ||= {});
+    let set = 0, kept = 0, unmatched = 0, undecided = 0, labelled = 0, conflicts = 0;
+    for (const x of records) {
+      const decision = fixed || (x.label === 1 ? "Include" : x.label === 0 ? "Exclude" : null);
+      const r = (x.doi && byDoi.get(normDoi(x.doi).toLowerCase())) || (x.pmid && byPmid.get(String(x.pmid))) || (x.title && byTitle.get(normTitle(x.title)));
+      if (r && x.rayyan?.labels.length) { x.rayyan.labels.forEach(l => toggleLabel(p, r.rid, l, true)); labelled++; }
+      if (x.rayyan?.conflict) conflicts++;
+      if (!decision) { undecided++; continue; }
+      if (!r) { unmatched++; continue; }
+      if (out[r.rid]?.decision) { kept++; continue; }
+      out[r.rid] = { decision, reason: decision === "Exclude" ? x.rayyan?.reasons || "" : "", note: `imported from ${f.name}`, imported: f.name, date: new Date().toISOString().slice(0, 10) };
+      set++;
+    }
+    ctx.save(); ctx.rerender();
+    toast(`${set} decisions imported from ${f.name}${kept ? ` · ${kept} kept (you had decided them here)` : ""}${unmatched ? ` · ${unmatched} not in this project` : ""}${undecided ? ` · ${undecided} without a decision${conflicts ? ` (${conflicts} with a conflict between reviewers: resolve it there or here)` : ""}` : ""}${labelled ? ` · labels on ${labelled}` : ""}`, set ? "ok" : "warn");
+  } catch (e) { toast(e.message, "err"); }
 }

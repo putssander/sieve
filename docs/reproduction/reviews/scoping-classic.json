@@ -1,0 +1,216 @@
+{
+  "id": "scoping-classic",
+  "type": "scoping",
+  "era": "classic",
+  "citation": "Puts MTE, Toubasi S, Andrew MK, Ashe MC, Ploeg J, Atkinson E, Ayala AP, Roy A, Rodríguez Monforte M, Bergman H, McGilton K (2017). Interventions to prevent or reduce the level of frailty in community-dwelling older adults: a scoping review of the literature and international policies. Age Ageing 46(3):383-392.",
+  "doi": "10.1093/ageing/afw247",
+  "pmid": "28064173",
+  "pmcid": "PMC5405756",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5405756/",
+  "published_online": "2017-01-07",
+  "training_overlap_risk": true,
+  "cited_by": {
+    "count": 477,
+    "source": "Europe PMC REST API citedByCount (search?query=EXT_ID:28064173 AND SRC:MED&resultType=core)",
+    "date_checked": "2026-12-07"
+  },
+  "question": "\"Our research question was: Which interventions and policies focused on reducing frailty exist and to what extent are these interventions effective?\" (Introduction, last paragraph). Aim: \"in this scoping review, our aim was to identify relevant peer-reviewed and grey literature on interventions and policies to prevent and/or delay frailty in community-dwelling older adults.\" (same paragraph)",
+  "question_for_sieve": "Which interventions prevent or reduce frailty in community-dwelling older adults aged 65 and over, and how effective are they?",
+  "purpose": "map",
+  "framework": {
+    "name": "PCC (derived by us; the review follows the Arksey and O'Malley framework and does not state PCC)",
+    "elements": {
+      "P": "Community-dwelling older adults aged 65 and over (or study mean/median age >= 65, or a subgroup analysis for those over 65)",
+      "C": "Interventions (and international policies) to prevent or reduce the level of frailty, with frailty measured before and after the intervention",
+      "Co": "Community-dwelling older adults (community and primary care); any country; peer-reviewed and grey literature"
+    }
+  },
+  "eligibility": [
+    "Include: original publications of an intervention to prevent or reduce the level of frailty in community-dwelling older adults aged >= 65 years",
+    "Include: studies with a wider age range if the mean/median age was >= 65 or they reported a subgroup analysis for those over 65",
+    "Include: only studies that provide a measure of frailty before and after the intervention",
+    "Include: grey literature with information on the effect of interventions or policies to prevent or reduce frailty",
+    "Publication dates January 2000 to February 2016; no language restriction",
+    "Exclude (from the published protocol, BMJ Open 2016;6:e010959): expert opinions and editorials without original data"
+  ],
+  "search": {
+    "databases": [
+      "Cochrane CENTRAL",
+      "Cochrane EPOC",
+      "MEDLINE",
+      "EMBASE",
+      "CINAHL",
+      "AMED",
+      "PsycINFO",
+      "Ageline",
+      "Sociological Abstracts",
+      "Web of Science",
+      "ASSIA",
+      "DARE",
+      "Health Technology Assessment (Canadian Search Interface)",
+      "reference lists of included studies",
+      "trial registries (studies in progress)",
+      "grey literature"
+    ],
+    "period_from": "2000-01-01",
+    "date_searched": "2016-02",
+    "limits": "Publications dated January 2000 to February 2016; no language restrictions; studies had to measure frailty before and after the intervention",
+    "quote": "We searched for publications dated between January 2000 and February 2016 using key words and Medical Subject Headings terms such as frail elderly or frailty AND interventions or evaluation study randomised trial AND Aged or 65 and over or senior. Searches (including grey literature) were performed with no language restrictions and carried out by three librarians on our team.",
+    "date_note": "The review gives the month only (February 2016); the run ends the period on 2016-02-29."
+  },
+  "included": [
+    {
+      "first_author": "Binder",
+      "year": 2002,
+      "title": "Effects of exercise training on frailty in community-dwelling older adults: results of a randomized, controlled trial",
+      "pmid": "12473001",
+      "doi": "10.1046/j.1532-5415.2002.50601.x",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Gill",
+      "year": 2003,
+      "title": "A prehabilitation program for physically frail community-living older persons",
+      "pmid": "12638108",
+      "doi": "10.1053/apmr.2003.50020",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Giné-Garriga",
+      "year": 2010,
+      "title": "The effect of functional circuit training on physical frailty in frail older adults: a randomized controlled trial",
+      "pmid": "20956842",
+      "doi": "10.1123/japa.18.4.401",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Li",
+      "year": 2010,
+      "title": "The effectiveness of a comprehensive geriatric assessment intervention program for frailty in community-dwelling older people: a randomized, controlled trial",
+      "pmid": "20171455",
+      "doi": "10.1016/S0167-4943(10)70011-X",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Chan",
+      "year": 2012,
+      "title": "A pilot randomized controlled trial to improve geriatric frailty",
+      "pmid": "23009149",
+      "doi": "10.1186/1471-2318-12-58",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Gustafsson",
+      "year": 2012,
+      "title": "Health-promoting interventions for persons aged 80 and older are successful in the short term--results from the randomized and three-armed Elderly Persons in the Risk Zone study",
+      "pmid": "22409735",
+      "doi": "10.1111/j.1532-5415.2011.03861.x",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Yamada",
+      "year": 2012,
+      "title": "Community-based exercise program is cost-effective by preventing care and disability in Japanese frail older adults",
+      "pmid": "22572554",
+      "doi": "10.1016/j.jamda.2012.04.001",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Cameron",
+      "year": 2013,
+      "title": "A multifactorial interdisciplinary intervention reduces frailty in older people: randomized trial",
+      "pmid": "23497404",
+      "doi": "10.1186/1741-7015-11-65",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Mitoku",
+      "year": 2014,
+      "title": "Home modification and prevention of frailty progression in older adults: a Japanese prospective cohort study",
+      "pmid": "24640960",
+      "doi": "10.3928/00989134-20140311-02",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Cesari",
+      "year": 2015,
+      "title": "A physical activity intervention to treat the frailty syndrome in older persons-results from the LIFE-P study",
+      "pmid": "25387728",
+      "doi": "10.1093/gerona/glu099",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Kim",
+      "year": 2015,
+      "title": "Effects of exercise and milk fat globule membrane (MFGM) supplementation on body composition, physical function, and hematological parameters in community-dwelling frail Japanese women: a randomized double blind, placebo-controlled, follow-up trial",
+      "pmid": "25659147",
+      "doi": "10.1371/journal.pone.0116256",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Kwon",
+      "year": 2015,
+      "title": "Effects of a combined physical training and nutrition intervention on physical performance and health-related quality of life in prefrail older women living in the community: a randomized controlled trial",
+      "pmid": "25659620",
+      "doi": "10.1016/j.jamda.2014.12.005",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Ng",
+      "year": 2015,
+      "title": "Nutritional, physical, cognitive, and combination interventions and frailty reversal among older adults: a randomized controlled trial",
+      "pmid": "26159634",
+      "doi": "10.1016/j.amjmed.2015.06.017",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Tarazona-Santabalbina",
+      "year": 2016,
+      "title": "A multicomponent exercise intervention that reverses frailty and improves cognition, emotion, and social networking in the community-dwelling frail elderly: a randomized clinical trial",
+      "pmid": "26947059",
+      "doi": "10.1016/j.jamda.2016.01.019",
+      "in_pubmed": true
+    }
+  ],
+  "n_included": 14,
+  "main_conclusion": {
+    "quote": "nine of the 14 studies reported that the intervention reduced the level of frailty. The results need to be interpreted with caution, as only 14 studies using 6 different definitions of frailty were retained. Future research could combine interventions targeting more frailty markers including cognitive or psychosocial well-being.",
+    "location": "Abstract, Conclusion"
+  },
+  "key_findings": [
+    {
+      "quote": "fourteen studies were included: 12 randomised controlled trials and 2 cohort studies (mean number of participants 260 (range 51–610)), with most research conducted in USA and Japan.",
+      "location": "Abstract, Results"
+    },
+    {
+      "quote": "Our review showed that the interventions that significantly reduced the number of frailty markers present or the prevalence of frailty included the physical activity interventions (all types and combinations), and prehabilitation. The CGA studies had mixed findings.",
+      "location": "Abstract, Results"
+    },
+    {
+      "quote": "The exercise interventions ranged in duration, frequency, and type of exercises, but all were effective in reducing the level of frailty in pre-frail or frail individuals.",
+      "location": "Discussion, paragraph 1"
+    },
+    {
+      "quote": "Future studies should examine interventions to prevent frailty in non-frail patients as all included studies were focused on reducing frailty among pre-frail or frail participants",
+      "location": "Discussion, Recommendations for future research"
+    },
+    {
+      "quote": "In conclusion, most interventions were feasible, safe and reduced the level of frailty in older community-dwelling pre-frail and frail individuals, but more studies are needed to confirm these findings.",
+      "location": "Discussion, last sentence"
+    },
+    {
+      "quote": "No study involved caregivers of frail older adults who may facilitate participation in the intervention study and may benefit from the intervention themselves.",
+      "location": "Key points"
+    }
+  ],
+  "direction": "Small evidence base (12 RCTs, 2 cohorts, mostly USA/Japan, 6 frailty definitions): physical activity (alone or with nutrition/cognitive training) and prehabilitation reduced frailty, geriatric assessment was mixed, home modification non-significant; gaps are prevention in non-frail people, cognitive/psychosocial components, caregivers, people with cognitive impairment, and clinically meaningful frailty change.",
+  "notes": "Chosen because it is a well-cited (477 in Europe PMC on 2026-12-07), open-access (PMC, CC BY-NC) health scoping review with a narrow clinical intervention question, 14 included studies that are all PubMed-indexed (14/14 PMIDs resolved from the article's reference list and confirmed with PubMed esummary), a stated search window and a clear conclusion. Caveats: (1) It predates PRISMA-ScR (2018) and does not use JBI/PCC: it follows Arksey and O'Malley (with Levac/Colquhoun/Daudt refinements) and reports with PRISMA; the PCC elements above are our own mapping. (2) The search end is given only as 'February 2016' (no day; Appendix A with the MEDLINE strategy is not in the PMC copy or the Europe PMC supplementary zip), so date_searched is '2016-02'; for a PubMed date limit use 2000/01/01 to 2016/02/29. (3) The review also maps international policies from grey literature (Supplementary Table F); those are not in 'included', which lists only the 14 studies (refs 5 and 13-25). Table 2 cites Gustafsson 2012 as [23, 30]; ref 30 (Fairhall et al.) is cited in the Discussion as a separate paper, so we count Gustafsson once. (4) Very broad search: 14,563 abstracts retrieved, 13,641 after deduplication, 109 full texts, so a 150-record scan is a hard test; several included studies do not have 'frailty' as their main title topic (e.g., Yamada 2012 cost-effectiveness, Mitoku 2014 home modification, Kim 2015 MFGM supplement). (5) The exclusion criterion is from the protocol (PMC4785293); the paper itself only lists inclusion criteria. The protocol planned a January 2000 to September 2015 window; the paper reports January 2000 to February 2016. (6) training_overlap_risk is true (published 2017). (7) Possible conflict of interest to check: the first author (Martine T.E. Puts) shares the project owner's surname; if related, consider the alternative Shaukat N, Ali DM, Razzak J (2020) Physical and mental health impacts of COVID-19 on healthcare workers: a scoping review, Int J Emerg Med (PMID 32689925, PMC7370263, Europe PMC citedByCount 428, 10 included studies, PubMed and Google Scholar only), which was not fully verified. Other Europe PMC scoping reviews with >= 300 citations were checked by title/abstract and either were methodological, had large included sets, or were not single-question health topics.",
+  "verified_from": [
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5405756&rettype=xml",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28064173%20AND%20SRC:MED&format=json&resultType=core",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5405756/supplementaryFiles",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=4785293&rettype=xml",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=26159634,25387728,12473001,12638108,20956842,23009149,25659147,25659620,26947059,20171455,23497404,22409735,22572554,24640960&retmode=json",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22scoping%20review%22%20AND%20OPEN_ACCESS:y%20AND%20SRC:MED%20AND%20IN_PMC:y&sort=CITED%20desc&format=json&resultType=lite&pageSize=1000"
+  ]
+}

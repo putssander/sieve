@@ -1,0 +1,116 @@
+2026-12-07T14:46:13.829Z search: 5067 PubMed records · (("COVID-19"[tiab] OR "SARS-CoV-2"[tiab] OR "2019-nCoV"[tiab] OR "novel coronavirus"[tiab] OR "coronavirus disease 2019"[tiab] OR COVID-19[Mesh] OR SARS-CoV-2[Mesh])) AND ("2019/01/01"[dp] : "3000/12/31"[dp]) AND ("1800/01/01"[crdt] : "2020/04/16"[crdt])
+2026-12-07T14:47:00.986Z records: 5043 (docs/reproduction/runs/rapid-classic/full-nuc/records.jsonl, local only)
+2026-12-07T14:47:01.089Z tiab: 5043 papers, 0 answered earlier, 5043 to screen with gemma4-12b (8 at a time)
+2026-12-07T14:49:33.813Z   tiab: 100/5036 · 12.2 s per paper per lane
+2026-12-07T14:52:03.112Z   tiab: 200/5036 · 12.1 s per paper per lane
+2026-12-07T14:54:36.999Z   tiab: 300/5036 · 12.2 s per paper per lane
+2026-12-07T14:57:05.523Z   tiab: 400/5036 · 12.1 s per paper per lane
+2026-12-07T14:59:32.859Z   tiab: 500/5036 · 12.0 s per paper per lane
+2026-12-07T15:02:03.549Z   tiab: 600/5036 · 12.0 s per paper per lane
+2026-12-07T15:04:09.586Z   full texts: 100 looked up, 50 found
+2026-12-07T15:04:34.164Z   tiab: 700/5036 · 12.0 s per paper per lane
+2026-12-07T15:06:12.510Z   Europe PMC is not answering: skipped for 10 minutes (those papers are retried on the next run)
+2026-12-07T15:06:43.655Z   full texts: 200 looked up, 115 found
+2026-12-07T15:07:02.970Z   tiab: 800/5036 · 12.0 s per paper per lane
+2026-12-07T15:07:20.912Z   full texts: 300 looked up, 148 found
+2026-12-07T15:08:09.234Z   full texts: 400 looked up, 205 found
+2026-12-07T15:08:53.187Z   full texts: 500 looked up, 238 found
+2026-12-07T15:09:34.895Z   tiab: 900/5036 · 12.0 s per paper per lane
+2026-12-07T15:12:07.074Z   tiab: 1000/5036 · 12.0 s per paper per lane
+2026-12-07T15:12:29.426Z   full texts: 600 looked up, 295 found
+2026-12-07T15:14:31.491Z   tiab: 1100/5036 · 12.0 s per paper per lane
+2026-12-07T15:17:01.707Z   tiab: 1200/5036 · 12.0 s per paper per lane
+2026-12-07T15:19:33.265Z   tiab: 1300/5036 · 12.0 s per paper per lane
+2026-12-07T15:21:46.576Z   full texts: 700 looked up, 321 found
+2026-12-07T15:22:03.983Z   tiab: 1400/5036 · 12.0 s per paper per lane
+2026-12-07T15:24:37.806Z   tiab: 1500/5036 · 12.0 s per paper per lane
+2026-12-07T15:27:04.927Z   tiab: 1600/5036 · 12.0 s per paper per lane
+2026-12-07T15:29:29.825Z   tiab: 1700/5036 · 12.0 s per paper per lane
+2026-12-07T15:31:57.898Z   tiab: 1800/5036 · 12.0 s per paper per lane
+2026-12-07T15:34:30.600Z   tiab: 1900/5036 · 12.0 s per paper per lane
+2026-12-07T15:37:03.099Z   tiab: 2000/5036 · 12.0 s per paper per lane
+2026-12-07T15:38:26.715Z   Europe PMC is not answering: skipped for 10 minutes (those papers are retried on the next run)
+2026-12-07T15:38:39.159Z   full texts: 800 looked up, 347 found
+2026-12-07T15:39:17.463Z   full texts: 900 looked up, 372 found
+2026-12-07T15:39:33.405Z   tiab: 2100/5036 · 12.0 s per paper per lane
+2026-12-07T15:39:58.046Z   full texts: 1000 looked up, 405 found
+2026-12-07T15:40:43.944Z   full texts: 1100 looked up, 444 found
+2026-12-07T15:41:26.986Z   full texts: 1200 looked up, 495 found
+2026-12-07T15:41:59.835Z   tiab: 2200/5036 · 12.0 s per paper per lane
+2026-12-07T15:42:15.417Z   full texts: 1300 looked up, 527 found
+2026-12-07T15:44:30.799Z   tiab: 2300/5036 · 12.0 s per paper per lane
+2026-12-07T15:46:06.217Z   full texts: 1400 looked up, 565 found
+2026-12-07T15:47:02.941Z   tiab: 2400/5036 · 12.0 s per paper per lane
+2026-12-07T15:49:33.339Z   tiab: 2500/5036 · 12.0 s per paper per lane
+2026-12-07T15:52:04.174Z   tiab: 2600/5036 · 12.0 s per paper per lane
+2026-12-07T15:54:31.103Z   tiab: 2700/5036 · 12.0 s per paper per lane
+2026-12-07T15:56:45.972Z   full texts: 1500 looked up, 590 found
+2026-12-07T15:57:00.512Z   tiab: 2800/5036 · 12.0 s per paper per lane
+2026-12-07T15:59:35.119Z   tiab: 2900/5036 · 12.0 s per paper per lane
+2026-12-07T16:02:07.263Z   tiab: 3000/5036 · 12.0 s per paper per lane
+2026-12-07T16:04:34.576Z   tiab: 3100/5036 · 12.0 s per paper per lane
+2026-12-07T16:07:11.678Z   tiab: 3200/5036 · 12.0 s per paper per lane
+2026-12-07T16:09:44.950Z   tiab: 3300/5036 · 12.0 s per paper per lane
+2026-12-07T16:12:17.700Z   tiab: 3400/5036 · 12.0 s per paper per lane
+2026-12-07T16:14:52.305Z   tiab: 3500/5036 · 12.0 s per paper per lane
+2026-12-07T16:14:55.483Z   Europe PMC is not answering: skipped for 10 minutes (those papers are retried on the next run)
+2026-12-07T16:14:56.409Z   full texts: 1600 looked up, 629 found
+2026-12-07T16:15:37.775Z   full texts: 1700 looked up, 667 found
+2026-12-07T16:16:17.224Z   full texts: 1800 looked up, 693 found
+2026-12-07T16:16:52.424Z   full texts: 1900 looked up, 727 found
+2026-12-07T16:17:25.276Z   full texts: 2000 looked up, 758 found
+2026-12-07T16:17:36.901Z   tiab: 3600/5036 · 12.1 s per paper per lane
+2026-12-07T16:18:07.094Z   full texts: 2100 looked up, 807 found
+2026-12-07T16:19:12.516Z   full texts: 2200 looked up, 839 found
+2026-12-07T16:20:10.218Z   tiab: 3700/5036 · 12.1 s per paper per lane
+2026-12-07T16:22:46.375Z   tiab: 3800/5036 · 12.1 s per paper per lane
+2026-12-07T16:23:04.816Z   full texts: 2300 looked up, 872 found
+2026-12-07T16:25:12.071Z   tiab: 3900/5036 · 12.1 s per paper per lane
+2026-12-07T16:27:50.299Z   tiab: 4000/5036 · 12.1 s per paper per lane
+2026-12-07T16:30:21.851Z   tiab: 4100/5036 · 12.1 s per paper per lane
+2026-12-07T16:32:56.095Z   tiab: 4200/5036 · 12.1 s per paper per lane
+2026-12-07T16:33:48.319Z   Europe PMC is not answering: skipped for 10 minutes (those papers are retried on the next run)
+2026-12-07T16:33:50.199Z   full texts: 2400 looked up, 910 found
+2026-12-07T16:34:26.171Z   full texts: 2500 looked up, 940 found
+2026-12-07T16:35:26.313Z   tiab: 4300/5036 · 12.1 s per paper per lane
+2026-12-07T16:35:39.819Z   full texts: 2600 looked up, 988 found
+2026-12-07T16:38:00.893Z   tiab: 4400/5036 · 12.1 s per paper per lane
+2026-12-07T16:40:11.762Z   full texts: 2700 looked up, 1028 found
+2026-12-07T16:40:35.551Z   tiab: 4500/5036 · 12.1 s per paper per lane
+2026-12-07T16:43:04.906Z   tiab: 4600/5036 · 12.1 s per paper per lane
+2026-12-07T16:45:41.717Z   tiab: 4700/5036 · 12.1 s per paper per lane
+2026-12-07T16:47:02.710Z   full texts: 2800 looked up, 1075 found
+2026-12-07T16:47:05.266Z   Europe PMC is not answering: skipped for 10 minutes (those papers are retried on the next run)
+2026-12-07T16:48:16.769Z   tiab: 4800/5036 · 12.1 s per paper per lane
+2026-12-07T16:49:03.363Z   full texts: 2900 looked up, 1111 found
+2026-12-07T16:50:46.091Z   tiab: 4900/5036 · 12.1 s per paper per lane
+2026-12-07T16:53:16.274Z   tiab: 5000/5036 · 12.1 s per paper per lane
+2026-12-07T16:53:22.530Z   full texts: 3000 looked up, 1168 found
+2026-12-07T16:54:23.574Z tiab: done in 127.4 min · 0 errors
+2026-12-07T16:54:23.590Z title/abstract: kept 3019 of 5043; included studies kept 22 of 23 found
+2026-12-07T16:54:23.591Z full texts: 1175 of 3019 kept papers (PMC or Europe PMC open access) · 1329 lookups failed (network), retried on the next run
+2026-12-07T16:54:23.874Z ft: 1175 papers, 0 answered earlier, 1175 to screen with gemma4-12b (8 at a time)
+2026-12-07T16:54:53.493Z   ft 32294504: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:54:54.472Z   ft 32294503: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:54:57.978Z   ft 32294485: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:55:06.986Z   ft 32293835: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:55:10.453Z   ft 32293710: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:55:19.462Z   ft 32293449: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:55:36.063Z   ft 32292903: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:55:39.247Z   ft 32292899: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:55:44.994Z   ft 32292881: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:55:45.069Z   ft 32292866: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:55:57.259Z   ft 32292841: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:56:02.689Z   ft 32292817: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:56:06.267Z   ft 32292810: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:56:11.698Z   ft 32292637: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:56:15.274Z   ft 32292636: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:56:20.706Z   ft 32292632: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:56:24.281Z   ft 32292624: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:56:33.289Z   ft 32292517: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:57:09.903Z   ft 32291968: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:57:15.086Z   ft 32291632: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:57:21.407Z   ft 32291502: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:57:24.199Z   ft 32291207: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:57:54.828Z   ft 32291080: prompt does not fit the model's context of 8192 tokens: start the server with a larger context (vLLM --max-model-len, Ollama OLLAMA_CONTEXT_LENGTH) or use fewer papers per prompt
+2026-12-07T16:58:19.089Z   ft: 100/1168 · 18.8 s per paper per lane

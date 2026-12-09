@@ -1,0 +1,203 @@
+{
+ "id": "narrative-recent",
+ "type": "narrative",
+ "era": "recent",
+ "citation": "Calcaterra V, Cena H, Cordaro E, Taranto S, Di Girolamo E, Lo Perfido F, Bianco I, Conti MV, Zuccotti G (2026). Sugar-Sweetened Beverages in Pregnancy and Fetal Growth: A Narrative Review. Nutrients 18(22):3875.",
+ "doi": "10.3390/nu18223875",
+ "pmid": "43092992",
+ "pmcid": "PMC13806262",
+ "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13806262/",
+ "published_online": "2026-11-20",
+ "training_overlap_risk": false,
+ "cited_by": {
+  "count": 0,
+  "source": "Europe PMC REST API citedByCount (search EXT_ID:43092992, resultType=core)",
+  "date_checked": "2026-12-07"
+ },
+ "question": "This narrative review aims to examine SSB consumption before and during pregnancy in relation to fetal growth and related neonatal phenotypes, integrating clinical and mechanistic evidence and identifying the main methodological limitations and areas requiring further investigation. (Section 1, Introduction, final paragraph)",
+ "question_for_sieve": "Is maternal consumption of sugar-sweetened beverages before or during pregnancy associated with fetal growth and related outcomes such as birth weight, small or large for gestational age, macrosomia, preterm birth and neonatal adiposity?",
+ "purpose": "answer",
+ "framework": {
+  "name": "Open",
+  "elements": {
+   "population": "women before (preconception) and during pregnancy, and their fetuses/newborns",
+   "exposure": "maternal sugar-sweetened beverage (SSB) consumption, alone or as part of SSB-rich dietary patterns",
+   "outcomes": "fetal biometry and growth trajectories, birth weight, SGA, LGA, macrosomia, low birth weight, gestational duration/preterm birth, neonatal adiposity"
+  }
+ },
+ "eligibility": [
+  "Human studies examining SSB consumption before or during pregnancy in relation to fetal or neonatal outcomes constituted the primary evidence base.",
+  "Outcomes of interest included fetal biometry and growth trajectories, birth weight, small and large for gestational age, macrosomia, low birth weight, gestational duration, and neonatal adiposity or body composition.",
+  "Studies exclusively examining 100% fruit juice or low- or no-calorie sweetened beverages without separate SSB data, as well as case reports, editorials, and conference abstracts, were not considered part of the primary evidence base.",
+  "Evidence obtained from non-pregnant populations and experimental models was considered exclusively to provide mechanistic context and was distinguished from direct evidence obtained during human pregnancy."
+ ],
+ "search": {
+  "databases": [
+   "PubMed/MEDLINE",
+   "Scopus",
+   "Web of Science"
+  ],
+  "period_from": "2009-01-01",
+  "date_searched": "2026-09-01",
+  "limits": "No start date stated; publications available up to 1 September 2026. Core string: (\"sugar-sweetened beverage*\" OR \"sweetened beverage*\" OR \"soft drink*\" OR soda OR \"sugary drink*\" OR \"fruit drink*\") AND (pregnan* OR maternal OR preconception OR \"pre-pregnancy\") AND (\"fetal growth\" OR \"birth weight\" OR birthweight OR SGA OR LGA OR macrosomia OR \"low birth weight\" OR \"neonatal adiposity\"); reference lists of relevant articles and reviews also checked; human studies.",
+  "quote": "A structured narrative literature search was conducted using PubMed/MEDLINE, Scopus, and Web of Science, considering publications available up to 1 September 2026.",
+  "window_derived_from_citations": true
+ },
+ "included": [
+  {
+   "first_author": "Wang Z",
+   "year": 2024,
+   "title": "Association of Beverage Consumption during Pregnancy with Adverse Maternal and Offspring Outcomes.",
+   "pmid": "39125293",
+   "doi": "10.3390/nu16152412",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Gebremichael B",
+   "year": 2025,
+   "title": "Preconception and pregnancy artificially sweetened beverage consumption and its association with adverse pregnancy outcomes: findings from the Australian longitudinal study on women's health.",
+   "pmid": "40849047",
+   "doi": "10.1016/j.diabres.2025.112422",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Chen L",
+   "year": 2009,
+   "title": "Prospective study of pre-gravid sugar-sweetened beverage consumption and the risk of gestational diabetes mellitus.",
+   "pmid": "19940226",
+   "doi": "10.2337/dc09-0866",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Grundt JH",
+   "year": 2017,
+   "title": "Is consumption of sugar-sweetened soft drinks during pregnancy associated with birth weight?",
+   "pmid": "27928892",
+   "doi": "10.1111/mcn.12405",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Sámano R",
+   "year": 2022,
+   "title": "Dietary and Nutrient Intake, Eating Habits, and Its Association with Maternal Gestational Weight Gain and Offspring's Birth Weight in Pregnant Adolescents.",
+   "pmid": "36364806",
+   "doi": "10.3390/nu14214545",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Okubo H",
+   "year": 2012,
+   "title": "Maternal dietary patterns in pregnancy and fetal growth in Japan: the Osaka Maternal and Child Health Study.",
+   "pmid": "21929833",
+   "doi": "10.1017/S0007114511004636",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Teixeira JA",
+   "year": 2021,
+   "title": "Pre-pregnancy dietary pattern is associated with newborn size: results from ProcriAr study.",
+   "pmid": "33256857",
+   "doi": "10.1017/S0007114520004778",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Favara G",
+   "year": 2026,
+   "title": "Maternal Dietary Patterns, Socioeconomic Conditions, and Birth Outcomes in the MAMI-MED and Piccolipiù Italian Birth Cohorts.",
+   "pmid": "41978116",
+   "doi": "10.3390/nu18071065",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Argenta LDCB",
+   "year": 2024,
+   "title": "Association between dietary patterns and infant birth weight in brazilian pregnancy women with gestational diabetes: a cross-sectional study.",
+   "pmid": "39380591",
+   "doi": "10.61622/rbgo/2024rbgo68",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Englund-Ögge L",
+   "year": 2012,
+   "title": "Association between intake of artificially sweetened and sugar-sweetened beverages and preterm delivery: a large prospective cohort study.",
+   "pmid": "22854404",
+   "doi": "10.3945/ajcn.111.031567",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Petherick ES",
+   "year": 2014,
+   "title": "Relationship between artificially sweetened and sugar-sweetened cola beverage consumption during pregnancy and preterm delivery in a multi-ethnic cohort: analysis of the Born in Bradford cohort study.",
+   "pmid": "24398641",
+   "doi": "10.1038/ejcn.2013.267",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Pacyga DC",
+   "year": 2023,
+   "title": "Interrogating Components of 2 Diet Quality Indices in Pregnancy using a Supervised Statistical Mixtures Approach.",
+   "pmid": "37201722",
+   "doi": "10.1016/j.ajcnut.2023.05.020",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Shen C",
+   "year": 2023,
+   "title": "The associations of cola intake with adverse birth outcomes among pregnant women after assisted reproductive technology treatment and women naturally conceived: a birth cohort study.",
+   "pmid": "38248811",
+   "doi": "10.1080/14647273.2023.2286347",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "de Seymour JV",
+   "year": 2022,
+   "title": "An Investigation of the Relationship Between Dietary Patterns in Early Pregnancy and Maternal/Infant Health Outcomes in a Chinese Cohort.",
+   "pmid": "35529458",
+   "doi": "10.3389/fnut.2022.775557",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Wood AJ",
+   "year": 2026,
+   "title": "Associations between maternal nutrition among women with hyperglycaemia in pregnancy and childhood anthropometry: The PANDORA cohort.",
+   "pmid": "42660021",
+   "doi": "10.1016/j.anzjph.2026.100585",
+   "in_pubmed": true
+  }
+ ],
+ "n_included": 15,
+ "main_conclusion": {
+  "quote": "Current evidence does not establish a consistent or causal relationship between maternal SSB consumption and fetal growth.",
+  "location": "Abstract, Conclusions"
+ },
+ "key_findings": [
+  {
+   "quote": "Higher intake has been associated with large-for-gestational-age birth and macrosomia in some populations, particularly in relation to maternal metabolic status, whereas other studies report lower birth weight, increased small-for-gestational-age risk, or no significant associations.",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "Evidence regarding preterm birth and neonatal adiposity is similarly inconsistent or limited.",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "Taken together, the studies reviewed do not support a single, directionally consistent association between maternal SSB consumption and fetal growth.",
+   "location": "Section 6.1, Why Findings Differ Across Studies, first paragraph"
+  },
+  {
+   "quote": "Together, these findings support maternal glycemia as a plausible pathway, but do not establish that SSB intake independently causes LGA or macrosomia; estimates may differ by maternal glycemic status and beverage definition.",
+   "location": "Section 5.3, Excessive Fetal Growth: LGA and Macrosomia, last paragraph"
+  },
+  {
+   "quote": "Consequently, a causal effect of maternal SSB intake on fetal growth remains unproven.",
+   "location": "Section 7.4, Conclusions, second paragraph"
+  }
+ ],
+ "direction": "Associations between maternal SSB intake and fetal growth are heterogeneous (LGA/macrosomia in some, lower birth weight/SGA or null in others, possibly modified by GDM); evidence is observational and a causal effect is unproven.",
+ "notes": "Why chosen: open-access (PMC, CC BY) narrative review published 2026-11-20 (PubMed/PMC epub date; received 2026-10-09), i.e. after the gpt-6.1-terra release on 2026-10-13; the authors call it a narrative review and explicitly say it is not a systematic review (no PRISMA, no pooling); focused exposure-outcome question; clear conclusion. Primary evidence: the authors report 47 studies in their 'primary evidence synthesis' but do not list them. They state that 15 of the 47 'were selected for presentation in the table in Section 5.6 to highlight the main findings from human studies'. The reference set is therefore exactly the 15 human studies in Table 1 ('Maternal SSB Consumption and Fetal Growth: Main Evidence from Human Studies'): refs 9, 11, 12, 20, 87, 88, 89, 92, 93, 94, 95, 96, 97, 98, 99. Excluded from the set: background/measurement references (sections 1-5.2), mechanistic and non-pregnant/animal studies (section 4), other reviews and meta-analyses (e.g. refs 90, 91), Brand et al. (ref 85) and Wagner et al. (ref 86) which concern GDM/glycemia and fetal growth rather than SSB exposure, and Jackson et al. (SSB-tax quasi-experimental study, discussed in section 5.4 but not numbered/cited in the reference list or Table 1). A broader reproduction could also count the other human SSB studies discussed in sections 5.3-5.6, but these coincide with the Table 1 studies. Caveats on the set: Chen 2009 (ref 12) has GDM, not fetal growth, as outcome, and Gebremichael 2025 (ref 11) is titled as a study of ARTIFICIALLY sweetened beverages although the review's table lists its exposure as SSBs; both are kept because the authors put them in the main-evidence table. Several entries are dietary-pattern studies (Okubo, Teixeira, Favara, Argenta, de Seymour) where SSBs are one component, so a strict SSB search may legitimately miss them. All 15 resolved to PMID and DOI via NCBI E-utilities (esearch by DOI, esummary); all are in PubMed. Window: the authors give only an end ('publications available up to 1 September 2026'), stored as date_searched; no start year is stated, so period_from (2009-01-01) is derived from the earliest Table 1 study (Chen 2009); latest included study is Wood 2026 (epub 2026-08-27, before the cutoff). window_derived_from_citations=true refers to the start date only. cited_by is 0 (Europe PMC, 2026-12-07), expected for a two-week-old paper.",
+ "verified_from": [
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13806262/fullTextXML",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:43092992%20AND%20SRC:MED&format=json&resultType=core",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=43092992,42660021",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&term=<doi>[doi] (one per included study) and esummary.fcgi for each returned PMID"
+ ]
+}

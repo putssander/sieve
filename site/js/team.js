@@ -11,9 +11,16 @@ const keep = d => d === "Include" || d === "Unclear";
 const norm = v => String(v ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 
 // tasks: { screening: [rid], extraction: [rid], rob: [rid] } — what the second reviewer is asked to do.
-export function blindCopy(project, reviewer, tasks, { id = `${project.id}-r2-${Date.now().toString(36)}` } = {}) {
+// only: a list of record ids: the copy holds just these records (a team member's share of the work).
+export function blindCopy(project, reviewer, tasks, { id = `${project.id}-r2-${Date.now().toString(36)}`, only = null } = {}) {
   const p = structuredClone(project);
   p.id = id;
+  if (only) {
+    const keepIds = new Set(only);
+    p.records = p.records.filter(r => keepIds.has(r.rid));
+    p.fulltext = Object.fromEntries(Object.entries(p.fulltext || {}).filter(([rid]) => keepIds.has(rid)));
+    if (p.resolve) p.resolve = Object.fromEntries(Object.entries(p.resolve).filter(([rid]) => keepIds.has(rid)));
+  }
   p.name = `${project.name} · second reviewer (${reviewer})`;
   p.screening = { runs: {}, human: {}, human_ft: {} };
   p.extraction = { ...p.extraction, runs: {}, human: {} };
@@ -49,7 +56,7 @@ export function mergeDecisions(project, file) {
     screening: { ...prev.screening, ...file.screening }, screening_ft: { ...prev.screening_ft, ...file.screening_ft },
     extraction: { ...prev.extraction, ...file.extraction }, rob: { ...prev.rob, ...file.rob },
   };
-  return { reviewer: file.reviewer, screening: Object.keys(file.screening || {}).length, extraction: Object.keys(file.extraction || {}).length, rob: Object.keys(file.rob || {}).length, sameProject: file.project === project.id };
+  return { reviewer: file.reviewer, screening: Object.keys(file.screening || {}).length, screening_ft: Object.keys(file.screening_ft || {}).length, extraction: Object.keys(file.extraction || {}).length, rob: Object.keys(file.rob || {}).length, sameProject: file.project === project.id };
 }
 
 export const reviewers = p => Object.keys(p.team?.reviewers || {});

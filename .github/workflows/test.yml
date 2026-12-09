@@ -34,3 +34,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: CHROME=$(which google-chrome || which chromium) npm run test:e2e
+      - run: CHROME=$(which google-chrome || which chromium) node tests/tools-e2e.mjs
+      - run: CHROME=$(which google-chrome || which chromium) node tests/fulltext-e2e.mjs
+      - run: CHROME=$(which google-chrome || which chromium) node tests/extension-e2e.mjs

@@ -17,8 +17,8 @@
 //   and the portal is an ASP.NET form that cannot be prefilled by URL. Manual route:
 //     1. open https://trialsearch.who.int/ (or AdvSearch.aspx for field searches), paste the query, Search;
 //     2. note the date and the number of records (for PRISMA-S);
-//     3. "Export results to XML" (accept the terms of use) and keep the file; ICTRP also holds the
-//        ClinicalTrials.gov records, so remove NCT duplicates against the ClinicalTrials.gov search.
+//     3. "Export results to XML" (accept the terms of use) and keep the file; import it in step 4 (parseIctrp
+//        below). ICTRP also holds the ClinicalTrials.gov records: dedup.js links registrations by their number.
 //   Syntax (https://www.who.int/tools/clinical-trials-registry-platform/the-ictrp-search-portal/search-tips):
 //   AND / OR / NOT, parentheses, "phrases"; * truncation at the end of a word with at least 3 characters before
 //   it (switches off synonym search). Long queries can time out: keep the ICTRP query short.
@@ -167,8 +167,154 @@ export function ictrpSearchUrl(blocks) {
     steps: [
       `Open ${ICTRP_URL} and paste the query into the search box (the portal cannot be prefilled by a link).`,
       "Record the date and the number of records found.",
-      "Use \"Export results to XML\" (accept the terms of use) and keep the file with the search records.",
-      "ICTRP includes ClinicalTrials.gov: remove NCT numbers already found there before screening.",
+      "Use \"Export results to XML\" (accept the terms of use) and keep the file with the search records; the CSV export works too, but some of its rows can break.",
+      "Import the file in step 4 (Records → WHO ICTRP export): duplicates of ClinicalTrials.gov and between registers are linked by their registration numbers.",
     ],
   };
+}
+
+// ------------------------------------------------------------------ WHO ICTRP export importer
+// The search portal exports the results as XML ("Export results to XML": <Trials_downloaded_from_ICTRP> with one
+// <Trial> per trial) or as CSV ("Export to CSV", 58 columns). Both have one row per trial; records the portal
+// bridged under a "+" are left out, but the same trial can still come as separate rows from several registers
+// (e.g. NCT and EUCTR; EUCTR per member state). Element names checked 2026-11-11 against real exports. Quirks:
+// every value ends with whitespace, line breaks arrive as "<br>" (after XML decoding), dates differ per field and
+// register (Date_registration3 is yyyymmdd everywhere), and some CSV rows overflow their 58 columns (an unescaped
+// quote from mis-encoded text): those rows are skipped and reported, so use the XML export when it matters.
+const ICTRP_CSV = { TrialID: "TrialID", "Public title": "Public_title", "Scientific title": "Scientific_title", Acronym: "Acronym", "Primary sponsor": "Primary_sponsor",
+  "Date registration": "Date_registration", "Date registration3": "Date_registration3", "Source Register": "Source_Register", "web address": "web_address",
+  "Recruitment Status": "Recruitment_Status", "Study type": "Study_type", "Study design": "Study_design", Phase: "Phase", Countries: "Countries",
+  "Inclusion Criteria": "Inclusion_Criteria", Condition: "Condition", Intervention: "Intervention", "Primary outcome": "Primary_outcome",
+  "Secondary outcome": "Secondary_outcome", "Secondary ID": "Secondary_ID", "Target size": "Target_size", "Date enrollement": "Date_enrollement",
+  "Prospective registration": "Prospective_registration", "results yes no": "results_yes_no", "results url link": "results_url_link" };
+export const ICTRP_CSV_COLUMNS = 58;
+
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const decode = s => String(s ?? "").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => (e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENT[e.toLowerCase()] ?? m));
+// Values: entities decoded, <br> to line breaks, other tags removed, whitespace trimmed per line.
+export const ictrpClean = s => decode(s).replace(/\r/g, "").replace(/<br\s*\/?\s*>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "")
+  .split("\n").map(l => l.replace(/[ \t ]+/g, " ").trim()).filter(Boolean).join("\n").trim();
+
+export const ictrpLink = id => `https://trialsearch.who.int/Trial2.aspx?TrialID=${encodeURIComponent(id)}`;
+
+// Registration numbers in a TrialID or a free-text Secondary_ID ("NIL", local codes are ignored), normalised so the
+// same trial matches across registers: EUCTR2013-005551-32-CZ, 2013-005551-32 and CTIS2023-503294-37-00 → EU:….
+const ID_RES = [
+  [/\bNCT\d{8}\b/gi, m => m.toUpperCase()],
+  [/\b(?:EUCTR|CTIS)?(\d{4}-\d{6}-\d{2})(?:-\d{2}|-[A-Z]{2,3})?\b/gi, (m, n) => `EU:${n}`],
+  [/\bISRCTN\d{8}\b/gi, m => m.toUpperCase()],
+  [/\bACTRN\d{14}\b/gi, m => m.toUpperCase()],
+  [/\bChiCTR[-A-Z0-9]{6,}\b/gi, m => m.toUpperCase()],
+  [/\bDRKS\d{8}\b/gi, m => m.toUpperCase()],
+  [/\bCTRI\/\d{4}\/\d{2,3}\/\d{4,}\b/gi, m => m.toUpperCase()],
+  [/\bJPRN-[A-Za-z]+\d+\b/gi, m => m.toUpperCase()],
+  [/\bjRCT[a-z]?\d{6,}\b/gi, m => m.toUpperCase()],
+  [/\bIRCT\d+N\d+\b/gi, m => m.toUpperCase()],
+  [/\bKCT\d{7}\b/gi, m => m.toUpperCase()],
+  [/\bTCTR\d{11}\b/gi, m => m.toUpperCase()],
+  [/\bPACTR\d{15,}\b/gi, m => m.toUpperCase()],
+  [/\bNL-OMON\d+\b/gi, m => m.toUpperCase()],
+  [/\bRBR-[a-z0-9]{6,}\b/gi, m => m.toLowerCase()],
+  [/\bSLCTR\/\d{4}\/\d{3}\b/gi, m => m.toUpperCase()],
+  [/\bLBCTR\d{10}\b/gi, m => m.toUpperCase()],
+  [/\bITMCTR\d+\b/gi, m => m.toUpperCase()],
+];
+// The registration numbers of a register record (its own, then those it lists as secondary IDs).
+export const registrationKeys = r => [...new Set([...(r.trial_ids || trialIds(r.trial_id || r.nct_id || "")), ...(r.secondary_ids || [])])];
+const prefix = k => k.replace(/[\d/:-].*$/, "");
+
+// Two register records are the same trial when they share a registration number. When both carry their own,
+// different number from the same register (two NCT numbers that list the same EudraCT number), a person checks.
+export function sameTrial(a, b) {
+  const own = r => r.trial_ids || trialIds(r.trial_id || r.nct_id || "");
+  const oa = own(a), ob = own(b);
+  return oa.some(x => ob.some(y => prefix(x) === prefix(y) && x !== y)) && !oa.some(x => ob.includes(x)) ? ["review", "two registrations from the same register share a secondary number"] : "auto";
+}
+
+export function trialIds(text) {
+  const out = new Set();
+  for (const [re, fn] of ID_RES) for (const m of String(text || "").matchAll(re)) out.add(fn(...m));
+  return [...out];
+}
+
+// One record per trial row, as for the other imports (is_register marks it for the PRISMA flow).
+export function ictrpToRecord(t) {
+  const v = k => ictrpClean(t[k]);
+  const id = v("TrialID");
+  const d3 = v("Date_registration3").replace(/\D/g, "");
+  const registered = /^\d{8}$/.test(d3) ? `${d3.slice(0, 4)}-${d3.slice(4, 6)}-${d3.slice(6, 8)}` : "";
+  const year = registered.slice(0, 4) || (v("Date_registration").match(/\b(19|20)\d{2}\b/) || [""])[0];
+  const list = k => v(k).split(/\s*;\s*|\n/).filter(Boolean).join("; ");
+  const lines = [
+    v("Scientific_title") && v("Scientific_title") !== v("Public_title") ? `Scientific title: ${v("Scientific_title")}` : "",
+    v("Condition") && `Conditions: ${list("Condition")}.`, v("Intervention") && `Interventions: ${list("Intervention")}.`,
+    v("Primary_outcome") && `Primary outcome: ${list("Primary_outcome")}.`,
+    [v("Study_type"), v("Study_design"), v("Phase") && v("Phase") !== "N/A" ? `phase ${v("Phase").replace(/^phase\s*/i, "")}` : ""].filter(Boolean).join("; "),
+    v("Countries") && `Countries: ${list("Countries")}.`, v("Target_size") && `Target size: ${v("Target_size")}.`,
+    v("Inclusion_Criteria") && `Inclusion criteria: ${v("Inclusion_Criteria").replace(/^inclusion criteria:?\s*/i, "").slice(0, 1500)}`,
+  ].filter(Boolean);
+  const own = trialIds(id), sec = trialIds(v("Secondary_ID")).filter(x => !own.includes(x));
+  return {
+    rid: id, trial_id: id, nct_id: /^NCT\d{8}$/i.test(id) ? id.toUpperCase() : "", trial_ids: own, secondary_ids: sec,
+    secondary_id_text: v("Secondary_ID"), pmid: "", doi: "",
+    title: v("Public_title") || v("Scientific_title"), abstract: lines.join("\n"), year,
+    authors: v("Primary_sponsor"), journal: `${v("Source_Register") || "Trial register"} registration (via WHO ICTRP)`,
+    link: v("web_address") || (id ? ictrpLink(id) : ""), ictrp_link: id ? ictrpLink(id) : "",
+    study_type: v("Study_type"), overall_status: v("Recruitment_Status"), registered, register: v("Source_Register"),
+    prospective: v("Prospective_registration") || (v("Retrospective_flag") ? (/^(yes|true|1)$/i.test(v("Retrospective_flag")) ? "No" : "Yes") : ""),
+    results: v("results_yes_no"), is_register: true,
+  };
+}
+
+// RFC-4180 rows (quoted fields may hold commas, quotes and line breaks).
+function csvRows(text) {
+  const rows = [];
+  let row = [], f = "", q = false;
+  const s = String(text).replace(/^﻿/, "");
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+    if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && s[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+
+// → { records, format: "xml" | "csv", skipped: [{ line, reason }], duplicates: n } (duplicate TrialIDs in the file dropped).
+export function parseIctrp(text) {
+  const src = String(text || "");
+  let trials = [], format, skipped = [];
+  if (/<Trials_downloaded_from_ICTRP|<Trial>/i.test(src)) {
+    format = "xml";
+    for (const m of src.matchAll(/<Trial>([\s\S]*?)<\/Trial>/gi)) {
+      const t = {};
+      for (const e of m[1].matchAll(/<([A-Za-z_][\w]*)\s*(\/>|>([\s\S]*?)<\/\1\s*>)/g)) t[e[1]] = e[3] ?? "";
+      trials.push(t);
+    }
+  } else {
+    format = "csv";
+    const rows = csvRows(src);
+    const head = (rows.shift() || []).map(x => x.trim());
+    if (!head.includes("TrialID") || !head.includes("Public title")) throw new Error("not a WHO ICTRP export (expects the XML export, or the CSV export with the columns TrialID and Public title)");
+    rows.forEach((r, i) => {
+      if (r.length !== head.length) { skipped.push({ line: i + 2, id: r[0], reason: `${r.length} columns instead of ${head.length} (broken quoting in the export)` }); return; }
+      const t = {};
+      head.forEach((hd, k) => { if (ICTRP_CSV[hd]) t[ICTRP_CSV[hd]] = r[k]; });
+      trials.push(t);
+    });
+  }
+  if (!trials.length && format === "xml") throw new Error("no <Trial> elements found in this XML file");
+  const seen = new Set(), records = [];
+  let duplicates = 0;
+  for (const t of trials) {
+    const r = ictrpToRecord(t);
+    if (!r.trial_id) { skipped.push({ reason: "no TrialID" }); continue; }
+    const k = r.trial_id.toUpperCase();
+    if (seen.has(k)) { duplicates++; continue; }
+    seen.add(k); records.push(r);
+  }
+  return { records, format, skipped, duplicates };
 }

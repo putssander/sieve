@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="ui.css"><title>Sieve full texts · settings</title></head>
+<body class="options">
+  <header><img src="icons/icon-48.png" alt="" width="32" height="32"><h1>Sieve full texts</h1></header>
+  <p>For each paper, Sieve tries these in order and stops at the first PDF. It works one paper at a time, with a pause in between, and only for the papers you give it.</p>
+  <section>
+    <label><input type="checkbox" id="openAccess"> <b>1. Open-access copy</b> (Unpaywall)</label>
+    <label class="field">Your e-mail address <input type="email" id="email" placeholder="name@university.edu"><span class="muted small">Unpaywall asks for an e-mail address with each lookup. It is only sent to Unpaywall.</span></label>
+  </section>
+  <section>
+    <label><input type="checkbox" id="library"> <b>2. Through your library</b></label>
+    <label class="field">Library access link (optional) <input id="prefix" placeholder="https://…/login?url="><span class="muted small">The link your library uses to open an article through the library: the part before the article's address, as on the library's website (often ending in <code>login?url=</code>). You can also write <code>{url}</code> or <code>{doi}</code> where the article's address or DOI goes. Leave empty on campus or with the VPN.</span></label>
+    <button id="test">Test with an article</button>
+  </section>
+  <section>
+    <label><input type="checkbox" id="publisher"> <b>3. The publisher's page</b> in this browser (your access on campus, with the VPN or when logged in)</label>
+  </section>
+  <section>
+    <label class="field">Pause between papers (seconds) <input type="number" id="delay" min="5" max="120"></label>
+    <label class="field">Folder in Downloads <input id="folder"></label>
+  </section>
+  <section>
+    <p><b>Access to article pages:</b> <span id="accessState"></span> <button id="allow">Allow</button></p>
+    <p class="muted small">Needed to find the PDF link on an article page. The extension reads the pages it opens for you, nothing else, and sends nothing anywhere except the PDF back to your own Sieve page or your Downloads folder.</p>
+  </section>
+  <p><button id="save" class="primary">Save</button> <span id="saved" class="muted"></span></p>
+  <script src="lib/core.js"></script>
+  <script src="options.js"></script>
+</body></html>

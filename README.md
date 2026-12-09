@@ -70,16 +70,55 @@ come from the model. The draft is marked **UNVERIFIED AI DRAFT** with a ⚠ on e
 lists the checks still to do; it writes no human decision. Needs an API key or a local model (copy-paste cannot run
 unattended); example scans replay their recorded answers. Exports: Markdown and a .doc that Word opens.
 
+## Review tools: each step on its own
+
+`#/tools` (sidebar: **Review tools**) has four tools that need no project and no AI key. Each takes a file, walks
+you through numbered steps and gives a file back (RIS for EndNote, Zotero, Rayyan or ASReview; CSV logs), with a
+ready methods text and the PRISMA numbers. Step-by-step guide: [docs/review-tools.md](docs/review-tools.md).
+
+1. **Remove duplicates**: Bramer et al. (2016) across database exports or one EndNote export. Uncertain pairs are
+   shown side by side; abstracts that share a supplement DOI are kept apart. Checked against a librarian's EndNote
+   deduplication of 16,546 records ([docs/deduplication.md](docs/deduplication.md)).
+2. **Set reviews aside**: reviews, errata, trial registrations, preprints and conference abstracts, from the title,
+   the database document type and the abstract. "Medication review" and "chart review" studies are not reviews.
+   Unsure records are grouped by reason, so a group can be decided at once.
+3. **Prioritised screening**: active learning as in ASReview, with the same models (ASReview 1 light model, ELAS u4,
+   embeddings + SVM), identical to scikit-learn's output. The SAFE stopping checks, a second model for phase 2,
+   keyboard screening, κ with a second reviewer, and export to ASReview. On a real review, ELAS u4 needed 54% fewer
+   records than the light model to find 95% of the known relevant papers
+   ([docs/prioritised-screening.md](docs/prioritised-screening.md); simulate your own data with
+   `node tools/simulate-screening.mjs`).
+4. **Citation search**: backward and forward from included papers and reviews via OpenAlex (and Europe PMC), as
+   Citationchaser does; new records are deduplicated against your search results and go to tool 3.
+
+## Browser extension for full texts (Chrome, Edge, Firefox)
+
+`extension/` collects the PDFs of the papers in your review, one at a time, in your own browser:
+1. an open-access copy (Unpaywall);
+2. the article through your library's access link (optional);
+3. the publisher's page with your own access on campus or with the VPN.
+
+It stops at logins and "are you human" checks for you to handle, and pauses between papers. Use it from step 5
+(*Get the rest with the Sieve browser extension*, with each PDF checked against the record), or on its own from the
+toolbar: paste DOIs, and the PDFs are saved in `Downloads/sieve-pdfs` for EndNote, Zotero or Sieve's *Add a folder…*.
+Install and settings: [docs/browser-extension.md](docs/browser-extension.md).
+
 ## Second reviewer, risk of bias, certainty, checklists
 
 * **Second reviewer** (steps 6 and 7, and the scan): a blind copy of the project, on this device or as a file for a
   colleague, without your decisions or AI runs. Their decisions come back as a small file (ids and judgements only),
   with κ between you and a consensus step that keeps both original decisions (MECIR C39, C46, C53; JBI 10.2.6).
-* **Risk of bias / quality** (step 7 and the scan): RoB 2, ROBINS-I, QUADAS-2, PROBAST+AI and the JBI qualitative
-  checklist; the AI drafts each domain with a quote checked word for word, you judge every domain; traffic-light
-  table, summary per domain and CSV.
+* **Risk of bias / quality** (step 7 and the scan): RoB 2, ROBINS-I (2016, and the V2 draft of Nov 2025), QUADAS-3
+  (and QUADAS-2), PROBAST+AI with its development (quality) and evaluation (risk of bias) parts, and the JBI qualitative
+  checklist; the AI drafts each domain with a quote checked word for word, you judge every domain; the overall (and
+  overall applicability) follows each tool's published rule; traffic-light table, summary per domain and CSV.
 * **Certainty** (step 8 and the scan): GRADE (including the ROBINS-I start of GRADE 18) or GRADE-CERQual per outcome
-  or finding, a reason for every concern, and a summary-of-findings table with footnotes.
+  or finding, a reason for every concern, a second person verifying each rating (rapid review rec. 23), and a
+  summary-of-findings table with footnotes.
+* **Search log (PRISMA-S)** (steps 4 and 8): one row per database or register with platform, coverage, search date,
+  limits, filters and records found, filled from the imports and the scan.
+* **Trial registers**: ClinicalTrials.gov searched live from the scan; WHO ICTRP exports (XML or CSV) imported in
+  step 4, with registrations of one trial in several registers linked by their registration numbers.
 * **Reporting** (step 8): PRISMA 2020, PRISMA-ScR and PRISMA-S checklists with, per item, what Sieve holds for this
   project, and an AI use statement built from every stored run. Item text verified against the published checklists
   (PRISMA 2020 and PRISMA-S verbatim under CC BY; PRISMA-ScR paraphrased).
@@ -177,6 +216,18 @@ IndexedDB; export the project file to move it or share it with a co-reviewer.
   `http://localhost:8080/v1`. Or Ollama: `ollama pull qwen3:8b` → `http://localhost:11434/v1`.
   From the GitHub Pages address, Ollama needs `OLLAMA_ORIGINS=https://<you>.github.io`; from
   `python -m sieve serve` (localhost) it works as is. LM Studio: enable CORS in its server settings.
+  Ollama's context is small unless you raise it (`OLLAMA_CONTEXT_LENGTH=16384 ollama serve`); enter the same
+  number under the connection's *Advanced settings → Context length*, so long full texts are shortened to fit
+  instead of being cut off without warning.
+* **Linux with an NVIDIA GPU (vLLM, also in Apptainer/Docker):**
+  `vllm serve <model> --max-model-len 16384 --allowed-origins '["http://127.0.0.1:8765"]'` (or your Pages address).
+  Without `--allowed-origins` the browser blocks every request. vLLM reports its context length, so *Load models* fills
+  it in. A server on another machine: `ssh -N -L 18000:127.0.0.1:8000 <host>` and use `http://localhost:18000/v1`.
+* **Any model server without browser settings (the bridge):** `python -m sieve serve --model-server http://localhost:18000`
+  (vLLM through the tunnel above) or `--model-server http://localhost:11434` (Ollama), then in *Models & keys* use the
+  local server `http://127.0.0.1:8765/llm/v1`. Sieve passes the requests on, so the model server needs no
+  `--allowed-origins` / `OLLAMA_ORIGINS`. Only pages from this Sieve server and https://sanderputs.com may use it
+  (more with `--allow-origin <address>`); from sanderputs.com, Chrome asks once to allow access to this computer.
 * **Colab:** `colab/sieve_colab.ipynb` (job file → Qwen3-8B on the GPU → results file).
 * **Command line:** `python -m sieve run job.json --backend openai --base-url http://localhost:11434/v1 --model qwen3:8b`
   (resumable; `--backend hf --model Qwen/Qwen3-8B --4bit` for transformers on CUDA).
@@ -189,6 +240,14 @@ npm run test:e2e              # the real app in headless Chrome (needs Python 3 
                               # records from 3 databases (dedup, overlap, recall), the page button on all 8 steps, model list,
                               # and that the public site never contacts this computer on its own
 node tests/e2e.mjs ticket.docx            # same, with a real document (stays local)
+                              # Europe PMC answers are saved once in tests/.cache/ (git-ignored) and replayed, so a slow
+                              # Europe PMC does not fail the test; SIEVE_E2E_LIVE=1 goes live, SIEVE_E2E_REFRESH=1 re-records
+node tests/tools-e2e.mjs                  # the four review tools in headless Chrome (synthetic records)
+node tests/tools-e2e.mjs export.ris       # same, with your own database export (stays local); LIVE=1 adds an OpenAlex search
+node tools/simulate-screening.mjs records.jsonl --models asreview1,elas_u4   # compare screening models on labelled records
+node tests/extension-e2e.mjs              # the full-texts browser extension in Chrome (stand-in publisher on this computer)
+node tests/extension-firefox-e2e.mjs      # the same in Firefox (temporary add-on via WebDriver BiDi)
+node tools/build-extension.mjs            # dist/sieve-fulltexts-<version>-chrome.zip and -firefox.zip
 SIEVE_LOCAL_DOCS=~/tickets npm test       # also run every .docx in a local folder through importer + translator
 node tools/translate.mjs ticket.docx --strategy V2 --out translations.md   # translations from the command line
 node tools/check-extraction.mjs project.json [--answers dir/]           # validate extraction runs against the full texts

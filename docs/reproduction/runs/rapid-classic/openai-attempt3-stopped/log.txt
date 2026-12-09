@@ -1,0 +1,8 @@
+2026-12-07T12:54:48.733Z rapid-classic · gpt-6.1-terra
+project p-mxd9vwzt: question typed on the home page, purpose answer, type rapid, quick scan opened
+saved on the project: type rapid, purpose answer, period {"from":"2019-01-01","to":"2020-04-16","basis":"added"}
+auto mode started
+  · Plan drafted
+  · Search: PubMed and Europe PMC, live
+  · Search: PubMed 104 of 104, Europe PMC 100 of 1380 · 202 records after deduplication
+  · Screening: 202…

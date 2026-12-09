@@ -1,0 +1,340 @@
+{
+ "id": "rapid-classic",
+ "tag": "nuc32k-v2",
+ "model": "gemma4-12b",
+ "backend": "local",
+ "context_tokens": 32768,
+ "date": "2026-12-08",
+ "query": "((\"COVID-19\"[tiab] OR \"SARS-CoV-2\"[tiab] OR \"2019-nCoV\"[tiab] OR \"novel coronavirus\"[tiab] OR \"coronavirus disease 2019\"[tiab] OR COVID-19[Mesh] OR SARS-CoV-2[Mesh])) AND (\"2019/01/01\"[dp] : \"3000/12/31\"[dp]) AND (\"1800/01/01\"[crdt] : \"2020/04/16\"[crdt])",
+ "records": 5043,
+ "screened": 5043,
+ "kept_tiab": 3019,
+ "full_texts": 1181,
+ "included_ft": 31,
+ "recall": {
+  "found": 23,
+  "tiab": 22,
+  "text": 17,
+  "ft": 13,
+  "ft_or_unclear": 15,
+  "of": 24
+ },
+ "usage": {
+  "calls": 1181,
+  "input": 4132838,
+  "cached": 0,
+  "output": 448195,
+  "trimmed": 0
+ },
+ "cost_usd": 0,
+ "rows": [
+  {
+   "study": "Arentz M 2020",
+   "pmid": "32191259",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Barrasa H 2020",
+   "pmid": "32278670",
+   "found": true,
+   "tiab": "Include",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Bhatraju PK 2020",
+   "pmid": "32227758",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Cai Q 2020",
+   "pmid": "32239761",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Unclear",
+   "failed": ""
+  },
+  {
+   "study": "Chen N 2020",
+   "pmid": "32007143",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Chen T 2020",
+   "pmid": "32279081",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Exclude",
+   "failed": "bacterial_infection: “identification of other respiratory pathogens, such as influenza A virus (H1N1, H3N2, and H7N9), influenza B virus, parainfluenza virus, respiratory syncytial virus, and adenovirus.”"
+  },
+  {
+   "study": "Feng Y 2020",
+   "pmid": "32275452",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Lian J 2020",
+   "pmid": "32211844",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Exclude",
+   "failed": "bacterial_infection: “No direct quote available in provided source material.”"
+  },
+  {
+   "study": "Ling L 2020",
+   "pmid": "32248675",
+   "found": true,
+   "tiab": "Exclude",
+   "text": false,
+   "ft": "–",
+   "failed": "design: “To report the first eight cases of critically ill patients with coronavirus disease 2019 (COVID-19)”"
+  },
+  {
+   "study": "Liu W 2020",
+   "pmid": "32118640",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Liu Y 2020",
+   "pmid": "32048163",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Mo P 2020",
+   "pmid": "32173725",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Pongpirul WA 2020",
+   "pmid": "32267826",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Tan YP 2020",
+   "pmid": "32302953",
+   "found": false,
+   "tiab": "–",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wang L 2020",
+   "pmid": "32240670",
+   "found": true,
+   "tiab": "Include",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Wang Z 2020",
+   "pmid": "32176772",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Wu C 2020",
+   "pmid": "32167524",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wu J 2020",
+   "pmid": "32220033",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wu J 2020",
+   "pmid": "32109279",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Xia W 2020",
+   "pmid": "32134205",
+   "found": true,
+   "tiab": "Include",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Yang X 2020",
+   "pmid": "32105632",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Young BE 2020",
+   "pmid": "32125362",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Zheng F 2020",
+   "pmid": "32207032",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Zhou F 2020",
+   "pmid": "32171076",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Unclear",
+   "failed": ""
+  }
+ ],
+ "extra": [
+  {
+   "pmid": "32292899",
+   "title": "Clinical characteristics and outcomes of patients undergoing surgeries during the incubation period of COVID-19 infection.",
+   "evidence": "The study is a retrospective cohort study of 34 patients with laboratory-confirmed COVID-19. Table 4 explicitly reports 'Secondary infection' as a complication for 10 (29.4%) of the patients."
+  },
+  {
+   "pmid": "32289565",
+   "title": "Epidemiological and clinical features of 125 Hospitalized Patients with COVID-19 in Fuyang, Anhui, China.",
+   "evidence": "The study included 125 patients confirmed by real-time RT-PCR. Table 2 reports that 79(63.2%) patients were given antibiotic therapy based on the secondary infection."
+  },
+  {
+   "pmid": "32279676",
+   "title": "Nosocomial infection among patients with COVID-19: A retrospective data analysis of 918 cases from a single center in Wuhan, China.",
+   "evidence": "The study analyzed 918 COVID-19 patients and identified 65 cases of nosocomial infection, specifically reporting pneumonia (32.3%) and bacteremia (24.6%) with specific bacterial isolates (e.g., Gram-positive and Gram-negative bacteria)."
+  },
+  {
+   "pmid": "32277968",
+   "title": "Clinical and CT imaging features of 2019 novel coronavirus disease (COVID-19).",
+   "evidence": "The study includes 14 patients with laboratory-confirmed COVID-19 (oropharyngeal swabs). It reports that 'Common respiratory viruses, mycoplasma and chlamydia were negative', which provides a count/status of bacterial/viral co-infection."
+  },
+  {
+   "pmid": "32275925",
+   "title": "Clinical and Imaging features of COVID-19 Patients: Analysis of Data from High-Altitude Areas.",
+   "evidence": "The study enrolled 68 patients from Daofu County People's Hospital who were diagnosed with COVID-19. It reports that 'Pulmonary cavity and tree bud signs appeared in 3 patients with tuberculosis' and 'There were 7 / 46 patients with old tuberculosis signs.'"
+  },
+  {
+   "pmid": "32275643",
+   "title": "Predictors for imaging progression on chest CT from coronavirus disease 2019 (COVID-19) patients.",
+   "evidence": "The study included 273 diagnosed COVID-19 patients (population) in a prospective single-center cohort study (design). The authors explicitly stated that 'no acute bacterial or other viral co-infection performances on chest CT were found in these COVID-19 patients' (bacterial_infection)."
+  },
+  {
+   "pmid": "32269088",
+   "title": "Predictors of mortality for patients with COVID-19 pneumonia caused by SARS-CoV-2: a prospective cohort study.",
+   "evidence": "The study included 179 patients with COVID-19 pneumonia. It is a prospective cohort study. The text states: 'In fact, lung secondary bacterial infections were documented at a late stage of disease in 10 of the 21 deceased patients, and the aetiological spectrum included Klebsiella pneumoniae, Staphylococcus, Acinetobacter baumannii and Escherichia coli.'"
+  },
+  {
+   "pmid": "32255382",
+   "title": "Hospitalization and Critical Care of 109 Decedents with COVID-19 Pneumonia in Wuhan, China.",
+   "evidence": "The study included 109 decedents with laboratory-confirmed COVID-19 pneumonia. The authors reported that 'actual lung bacterial or fungal infections were documented in only 42 patients (38.5%)' during the late stage of disease."
+  },
+  {
+   "pmid": "32253448",
+   "title": "Clinicolaboratory study of 25 fatal cases of COVID-19 in Wuhan.",
+   "evidence": "The study included 25 fatal cases of COVID-19 (confirmed by RT-PCR) and reported that 'Secondary bacterial infection' occurred in 20 (80.0%) of non-survivors and 6 (4.0%) of survivors."
+  },
+  {
+   "pmid": "32243911",
+   "title": "C-reactive protein levels in the early stage of COVID-19.",
+   "evidence": "Population: 'Confirmed cases of COVID-19 were selected'; Design: 'a total of 27 patients admitted to the Fever Unit were selected'; Bacterial Infection: 'Exclusion criteria: patients with bacterial infection... were excluded.'"
+  },
+  {
+   "pmid": "32242738",
+   "title": "Clinical Features of 85 Fatal Cases of COVID-19 from Wuhan. A Retrospective Observational Study.",
+   "evidence": "The study includes 85 fatal cases of COVID-19 (population/design). Table 3 specifically reports copathogens in blood samples, including Mycoplasma (26.5% of 34 patients) and Chlamydia (34.1% of 35 patients), which are bacterial infections (bacterial_infection)."
+  },
+  {
+   "pmid": "32217556",
+   "title": "Clinical characteristics of 113 deceased patients with coronavirus disease 2019: retrospective study.",
+   "evidence": "The study included 799 patients with confirmed covid-19, specifically analyzing 113 deceased and 161 recovered patients (design: retrospective case series). It reports that 113 (100%) of deceased patients had sepsis and provides procalcitonin levels (e.g., 36% of deceased patients had procalcitonin ≥ 0.5 ng/mL), which are indicators of secondary bacterial infection."
+  },
+  {
+   "pmid": "32216803",
+   "title": "Analysis of clinical characteristics and laboratory findings of 95 cases of 2019 novel coronavirus pneumonia in Wuhan, China: a retrospective analysis.",
+   "evidence": "The study included 95 patients with laboratory-confirmed 2019 novel coronavirus pneumonia. It is a retrospective clinical study. Regarding bacterial infection, the authors explicitly stated they excluded patients with 'Common bacteria or viruses associated with community-acquired pneumonia' and reported that 'procalcitonin level of all patients in our study was no greater than 0.5 ng/ml', which allows for the reporting of a count of 0 for acute bacterial infection."
+  },
+  {
+   "pmid": "32204990",
+   "title": "Imaging Features of Coronavirus disease 2019 (COVID-19): Evaluation on Thin-Section CT.",
+   "evidence": "The study included 53 patients with confirmed COVID-19 infection. It reported 'two cases of secondary tuberculosis' were identified among the patients."
+  },
+  {
+   "pmid": "32199619",
+   "title": "The characteristics and clinical value of chest CT images of novel coronavirus pneumonia.",
+   "evidence": "The study included 80 cases of confirmed COVID-19 (NCP). The text explicitly states: 'Another patient had bacterial infection of the lung and a large patch of consolidation was seen in the lung, which was different from typical viral pneumonia.'"
+  },
+  {
+   "pmid": "32127123",
+   "title": "Differential diagnosis of illness in patients under investigation for the novel coronavirus (SARS-CoV-2), Italy, February 2020.",
+   "evidence": "The study includes 126 suspected cases, of which 3 were confirmed SARS-CoV-2 positive. The text states: 'Among the first 126 patients evaluated at the reference Laboratory at INMI, only three were confirmed to be infected with SARS-CoV-2 and none of those three was co-infected with other pathogens (Table).'"
+  },
+  {
+   "pmid": "32114193",
+   "title": "Comparison of different samples for 2019 novel coronavirus detection by nucleic acid amplification tests.",
+   "evidence": "The study includes 19 suspect cases of 2019-nCoV (COVID-19). It reports that 'All of the 19 cases were reported as negative for all other known pathogens tested', which satisfies the requirement to report how many patients had acute bacterial infection (including none)."
+  },
+  {
+   "pmid": "31986264",
+   "title": "Clinical features of patients infected with 2019 novel coronavirus in Wuhan, China.",
+   "evidence": "The study includes 41 patients with laboratory-confirmed 2019-nCoV infection. It reports that 4 (10%) patients had secondary infection, which the study defines as 'clinical symptoms or signs of nosocomial pneumonia or bacteraemia, and was combined with a positive culture of a new pathogen from a lower respiratory tract specimen (including the sputum, transtracheal aspirates, or bronchoalveolar lavage fluid, or from blood samples taken ≥48 h after admission).'"
+  }
+ ]
+}

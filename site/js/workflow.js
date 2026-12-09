@@ -3,7 +3,7 @@ export const WORKFLOW = [
   { id: "protocol", label: "Protocol", phase: "Plan your review", headline: "Turn a broad topic into a question you can answer.",
     intro: "Start with what you want to find out and how you will use the answer. Choose a fitting review type, then agree on the scope and rules with your team.",
     bring: "A research question, what you will use the answer for, or a proposal or search ticket. A rough draft is enough to start.",
-    you: "Choose the purpose, review type and question framework, define eligibility criteria and review any suggested changes.",
+    you: "Write the question, choose the review type (it sets the protocol standard you follow), break the question into parts with a framework and define the eligibility criteria.",
     sieve: "Organises your question and criteria. Import a document or ask an optional assistant to help draft them.",
     output: "A working protocol and explicit inclusion and exclusion criteria.",
     effort: "The main investment is agreeing on the scope. Revisit it with your supervisor before scaling up.",
@@ -12,7 +12,7 @@ export const WORKFLOW = [
   { id: "search", label: "Search", phase: "Plan your review", headline: "Build a search you can explain and repeat.",
     intro: "Translate the concepts in your question into a search strategy. Test it against papers you already know, and keep a record of changes.",
     bring: "Your question, synonyms, relevant databases and a small set of known papers.",
-    you: "Choose the databases, review syntax and subject headings, and run searches in subscription databases through your institution.",
+    you: "Add papers you already know, build the search here as concept blocks or start from a database strategy, test it in PubMed and save it as a version. Run the final searches in subscription databases through your institution.",
     sieve: "Builds concept blocks, tests PubMed searches and drafts translations for other databases. Saves strategy versions.",
     output: "Documented search strategies, test results and database exports ready to import.",
     effort: "Allow time for iteration and a librarian’s review. A good search is more than a long list of keywords.",
@@ -30,7 +30,7 @@ export const WORKFLOW = [
   { id: "verify", label: "Verify", phase: "Build your evidence set", headline: "Make sure each record points to the right paper.",
     intro: "Incorrect identifiers and mismatched titles can send you to the wrong full text. Resolve those issues while the library is still manageable.",
     bring: "Imported records with titles, years and DOIs where available.",
-    you: "Review flags and decide whether a suggested match is the correct publication.",
+    you: "Run the checks, then go through the flagged records and decide whether a suggested match is the right publication.",
     sieve: "Checks metadata against Crossref and flags discrepancies in identifiers, titles and years.",
     output: "Checked records and a clear list of unresolved metadata issues.",
     effort: "Most effort goes to flagged records. A metadata match does not establish study quality or eligibility.",
@@ -48,7 +48,7 @@ export const WORKFLOW = [
   { id: "screening", label: "Screening", phase: "Read & assess", headline: "Apply the same criteria to every paper.",
     intro: "Screen titles and abstracts first, then assess the full texts of potentially eligible studies. Keep reasons and disagreements visible.",
     bring: "Eligibility criteria and unique records; full texts for the second screening stage.",
-    you: "Make or review decisions, resolve disagreements and document exclusions. Follow the reviewer process agreed in your protocol.",
+    you: "Screen titles and abstracts first: decide each record (Screen the next record), with a reason for every exclusion. A model can screen as an independent second reviewer. Then screen the full texts the same way.",
     sieve: "Organises human decisions and optional model runs side by side, with criterion-level answers, quotes and agreement statistics.",
     output: "A documented set of included studies and reasons for exclusions.",
     effort: "This is a substantial reading task. Pilot your criteria on a small batch before screening the whole set. AI suggestions still need researcher judgement.",
@@ -57,7 +57,7 @@ export const WORKFLOW = [
   { id: "extraction", label: "Extraction", phase: "Read & assess", headline: "Turn included papers into evidence you can trace.",
     intro: "Use a consistent form to capture the information your synthesis needs. Check each important value against the source passage.",
     bring: "Included studies, their full texts and an extraction form or a list of fields.",
-    you: "Define the fields, pilot the form and verify values and supporting quotes. Mark information that is not reported.",
+    you: "Define the fields of the form, let a model propose values or fill them in yourself, verify each value against its quote (mark what is not reported), then judge the risk of bias of each study.",
     sieve: "Organises extraction runs, highlights evidence, compares answers and exports tables in your form layout.",
     output: "A checked extraction table with source evidence for your synthesis.",
     effort: "Long papers and complex forms take more reading and, with an API, more tokens. Start with a few studies and refine the form.",
@@ -66,7 +66,7 @@ export const WORKFLOW = [
   { id: "report", label: "Report", phase: "Write & share", headline: "Show how you arrived at your evidence.",
     intro: "Bring together the search history, selection counts and extraction outputs to support a transparent methods section.",
     bring: "Completed decisions, retrieval outcomes, search versions and checked extraction data.",
-    you: "Reconcile the counts, check the draft methods against what you actually did and write your synthesis.",
+    you: "Check the counts in the flow diagram, list your findings and rate their certainty, check the draft methods and AI statement against what you did, then export.",
     sieve: "Produces a PRISMA count diagram, search appendix, draft methods text and project exports.",
     output: "Reporting materials and a portable project backup to share with your review team.",
     effort: "Reporting still requires your interpretation. Verify the diagram and methods, and complete any appraisal and synthesis required by your protocol.",
@@ -80,3 +80,19 @@ export function estimateCost({ papers, inputTokens, outputTokens, inputRate, out
   if (values.some(v => v === "" || v == null || !Number.isFinite(Number(v)) || Number(v) < 0)) return null;
   return Number(papers) * Number(runs) * (Number(inputTokens) * Number(inputRate) + Number(outputTokens) * Number(outputRate)) / 1e6;
 }
+
+// One line under each step title: what the step is, with the Wikipedia article that explains it (titles checked
+// 2026-12-08; there is no article on rapid reviews, so the quick scan links to literature reviews).
+const WIKI = "https://en.wikipedia.org/wiki/";
+export const STEP_DEFS = {
+  scan: ["A fast, AI-assisted overview of open sources, with a person checking every step: an evidence scan, not a full review.", "Literature_review", "Literature review"],
+  protocol: ["The plan of the review, written before you search: the question, the eligibility criteria and the methods.", "Scientific_protocol", "Scientific protocol"],
+  search: ["The search strategy: the terms, subject headings and databases that find the studies, written so others can repeat it.", "Bibliographic_database", "Bibliographic database"],
+  records: ["One library of all search results, with the same paper found in several databases linked as duplicates.", "Record_linkage", "Record linkage"],
+  verify: ["Checking that each record's identifier, title and year point to the right published paper.", "Digital_object_identifier", "Digital object identifier"],
+  fulltext: ["The complete papers: open-access copies first, then the rest through your library.", "Open_access", "Open access"],
+  screening: ["Deciding for each paper whether it meets the eligibility criteria: first on title and abstract, then on the full text.", "Inclusion_and_exclusion_criteria", "Inclusion and exclusion criteria"],
+  extraction: ["Recording the data of each included study in a fixed form, checked against the source, and judging its risk of bias.", "Systematic_review", "Systematic review"],
+  report: ["Reporting what you did and found, following the PRISMA 2020 checklist and flow diagram.", "Preferred_Reporting_Items_for_Systematic_Reviews_and_Meta-Analyses", "PRISMA"],
+};
+export const stepDef = id => { const d = STEP_DEFS[id]; return d && { text: d[0], url: WIKI + d[1], label: d[2] }; };

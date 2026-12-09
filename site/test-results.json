@@ -1,0 +1,2170 @@
+{
+ "date": "2026-12-09 12:06",
+ "commit": "d3d7c98+changes",
+ "node": "v22.13.1",
+ "e2eDate": "2026-12-09 12:06",
+ "totals": {
+  "unit": 169,
+  "unitFailed": 0,
+  "browser": 134,
+  "browserFailed": 0
+ },
+ "tests": [
+  {
+   "kind": "unit",
+   "file": "bridge.test.mjs",
+   "name": "health says a model server is set",
+   "ok": true,
+   "skip": false,
+   "ms": 10
+  },
+  {
+   "kind": "unit",
+   "file": "bridge.test.mjs",
+   "name": "GET models and POST chat reach the model server; the answer carries CORS for the page",
+   "ok": true,
+   "skip": false,
+   "ms": 152
+  },
+  {
+   "kind": "unit",
+   "file": "bridge.test.mjs",
+   "name": "another website may not use it",
+   "ok": true,
+   "skip": false,
+   "ms": 8
+  },
+  {
+   "kind": "unit",
+   "file": "bridge.test.mjs",
+   "name": "preflight allows POST and Chrome's private-network access",
+   "ok": true,
+   "skip": false,
+   "ms": 4
+  },
+  {
+   "kind": "unit",
+   "file": "context-fit.test.mjs",
+   "name": "unknown context: the prompt is sent unchanged",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "context-fit.test.mjs",
+   "name": "8k context: only the excerpt is shortened, the rest of the prompt stays",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "context-fit.test.mjs",
+   "name": "a prompt that fits is left alone and the answer room is capped by the context",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "context-fit.test.mjs",
+   "name": "too long without a full text to shorten: a clear error",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "context-fit.test.mjs",
+   "name": "usage totals count shortened calls",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "context-fit.test.mjs",
+   "name": "the screening decision follows the criteria, and facts come before judgements",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "page numbers are normalised the way the method requires",
+   "ok": true,
+   "skip": false,
+   "ms": 4
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "authors, titles and journal names compare across databases",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "A: author + year + title + journal links automatically (full vs. abbreviated journal, abbreviated pages)",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "B: author + year + title + pages when the journal differs or is missing",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "C: title + volume + pages links years that differ (online first vs. print)",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "C, correction 2017: pages missing or starting with 1 go to review",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "D and E: author or year + volume + issue + pages catch translated or garbled titles",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "F: same title only → review, with the page check as the reason",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "G: same first author, year and pages with different titles → review",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "Sieve: DOI and PMID first, with a title guard for errata and wrong DOIs",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "short generic titles are never linked on title alone",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "decisions are kept: different pairs stay apart, manual links stay, copied fields are undone",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "the first imported record is kept, chains resolve to it",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "exports: RIS keeps volume/issue/pages/ISSN/journal names; MEDLINE (.nbib) is read",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "dedup.test.mjs",
+   "name": "full texts fit the prompt budget without losing the results",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "docimport.test.mjs",
+   "name": "reads paragraphs and tables from a .docx",
+   "ok": true,
+   "skip": false,
+   "ms": 36
+  },
+  {
+   "kind": "unit",
+   "file": "docimport.test.mjs",
+   "name": "finds question, PICO, known articles and strategies in a ticket",
+   "ok": true,
+   "skip": false,
+   "ms": 7
+  },
+  {
+   "kind": "unit",
+   "file": "docimport.test.mjs",
+   "name": "plain text documents work too",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "docimport.test.mjs",
+   "name": "copy-paste route: prompt in, JSON back, merged with the quick scan",
+   "ok": true,
+   "skip": false,
+   "ms": 6
+  },
+  {
+   "kind": "unit",
+   "file": "docimport.test.mjs",
+   "name": "translation prompt carries all drafts and the schema covers all databases",
+   "ok": true,
+   "skip": false,
+   "ms": 20
+  },
+  {
+   "kind": "unit",
+   "file": "example.test.mjs",
+   "name": "example records are the frozen ones (same IDs, same order) and come from two real sources",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "example.test.mjs",
+   "name": "every example answer was made with exactly the prompt the app builds",
+   "ok": true,
+   "skip": false,
+   "ms": 32
+  },
+  {
+   "kind": "unit",
+   "file": "example.test.mjs",
+   "name": "example runs are in the project and their evidence quotes are found in the sources",
+   "ok": true,
+   "skip": false,
+   "ms": 18
+  },
+  {
+   "kind": "unit",
+   "file": "extension.test.mjs",
+   "name": "the PDF link on an article page (citation_pdf_url, link tag, PDF links)",
+   "ok": true,
+   "skip": false,
+   "ms": 7
+  },
+  {
+   "kind": "unit",
+   "file": "extension.test.mjs",
+   "name": "a Download PDF button that posts a form (IOS Press: no PDF link or tag)",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "extension.test.mjs",
+   "name": "reader pages, PDF-like addresses, DOIs with words after them, and pages that only look like a check",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "extension.test.mjs",
+   "name": "Unpaywall copies with their version (a preprint is marked as one)",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "extension.test.mjs",
+   "name": "library access link: prefix, {url} and {doi}",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "extension.test.mjs",
+   "name": "Unpaywall answers, DOIs, pages that need the person, PDF bytes",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "extension.test.mjs",
+   "name": "manifest works in Chrome and Firefox (MV3, both background keys, Gecko id, Sieve pages only)",
+   "ok": true,
+   "skip": false,
+   "ms": 4
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "second reviewer: full-text screening goes into the copy's tasks, comes back and is compared",
+   "ok": true,
+   "skip": false,
+   "ms": 9
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "search log: rows per database from the imports and the scan, platform suggested, gaps listed",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "PRISMA-S items 1, 9, 13 come from the search log once complete",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "certainty verified by a second person: limitations and the rapid-review route",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "QUADAS-3: four domains, insufficient information, formal overall for risk of bias and applicability",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "ROBINS-I V2 (draft): six domains, domain 1 has its own levels, no 'no information', overall follows the worst",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "PROBAST+AI: development (quality) and evaluation (risk of bias), each with its own overall",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "WHO ICTRP: the XML export becomes register records; values cleaned; one trial from two registers is linked",
+   "ok": true,
+   "skip": false,
+   "ms": 6
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "WHO ICTRP: CSV export with an overflowing row; registration numbers normalised",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "followups.test.mjs",
+   "name": "trial registrations with different numbers are never linked on title alone",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "gaps.test.mjs",
+   "name": "risk of bias: overall rules follow the published tools",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "gaps.test.mjs",
+   "name": "risk of bias: schema, prompt, completeness, summary and agreement",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "gaps.test.mjs",
+   "name": "certainty: GRADE levels, the ROBINS-I start, footnotes and the summary-of-findings table",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "gaps.test.mjs",
+   "name": "second reviewer: blind copy, decisions file, κ, consensus",
+   "ok": true,
+   "skip": false,
+   "ms": 4
+  },
+  {
+   "kind": "unit",
+   "file": "gaps.test.mjs",
+   "name": "reporting checklists: verified items, filled from the project",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "gaps.test.mjs",
+   "name": "scan limitations and go-deeper advice follow what was done",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "gaps.test.mjs",
+   "name": "auto mode: the manuscript says what a person checked, methods come from the project, HTML is escaped",
+   "ok": true,
+   "skip": false,
+   "ms": 12
+  },
+  {
+   "kind": "unit",
+   "file": "local-docs.test.mjs",
+   "name": "local documents translate cleanly",
+   "ok": true,
+   "skip": true,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "meta.test.mjs",
+   "name": "distributions",
+   "ok": true,
+   "skip": false,
+   "ms": 4
+  },
+  {
+   "kind": "unit",
+   "file": "meta.test.mjs",
+   "name": "BCG: fixed effect, DerSimonian-Laird and REML as metafor",
+   "ok": true,
+   "skip": false,
+   "ms": 7
+  },
+  {
+   "kind": "unit",
+   "file": "meta.test.mjs",
+   "name": "zero cells, skipped studies, continuous and generic measures",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "prioritise.test.mjs",
+   "name": "TF-IDF equals scikit-learn's TfidfVectorizer(stop_words='english')",
+   "ok": true,
+   "skip": false,
+   "ms": 5
+  },
+  {
+   "kind": "unit",
+   "file": "prioritise.test.mjs",
+   "name": "Naive Bayes (alpha 3.822) log-odds equal scikit-learn's MultinomialNB",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "prioritise.test.mjs",
+   "name": "bigrams, sublinear tf and max_df (ELAS u4 features)",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "prioritise.test.mjs",
+   "name": "the linear SVM separates relevant from irrelevant records",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "prioritise.test.mjs",
+   "name": "double balance oversamples rare relevant records; balanced weights as ASReview 2",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "prioritise.test.mjs",
+   "name": "SAFE checks: minimum share screened and N irrelevant in a row",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "prioritise.test.mjs",
+   "name": "simulation: relevant records come early and the run is reproducible",
+   "ok": true,
+   "skip": false,
+   "ms": 147
+  },
+  {
+   "kind": "unit",
+   "file": "prioritise.test.mjs",
+   "name": "ELAS h5: TF-IDF next to the weighted embedding; heavy and multilingual models need embeddings",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "prioritise.test.mjs",
+   "name": "ELAS u4, u5 and h5 give the same scores as ASReview 3.1 (tests/fixtures/asreview31-scores.json)",
+   "ok": true,
+   "skip": false,
+   "ms": 13
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "dedup across databases: DOI, PMID, title + year; first import kept",
+   "ok": true,
+   "skip": false,
+   "ms": 12
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "near duplicates are proposed, decisions are kept",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "overlap per database",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "recall per database against validation and hold-out articles",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "database guessed from the export",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "every step has a page prompt with its content and a JSON schema",
+   "ok": true,
+   "skip": false,
+   "ms": 7
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "page answers become reviewable changes; invented PMIDs are dropped",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "Sieve GPT: instructions fit ChatGPT's limit, knowledge has every schema, gpt/ is up to date",
+   "ok": true,
+   "skip": false,
+   "ms": 36
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "model lists come from the provider, newest first",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "extraction runs are checked: completeness, verified quotes, core-only, agreement",
+   "ok": true,
+   "skip": false,
+   "ms": 16
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "bibliographic fields come from the record, also without a DOI",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "preprints are recognised and replaced by the published version",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "updating a project from a newer file keeps the work done in the browser",
+   "ok": true,
+   "skip": false,
+   "ms": 34
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "evidence quotes are found and highlighted despite PDF line breaks and hyphenation",
+   "ok": true,
+   "skip": false,
+   "ms": 8
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "downloaded PDFs are matched to their paper by content, not file name",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "methods page: every step has guidance with a source and a Sieve status; docs/methods.md is up to date",
+   "ok": true,
+   "skip": false,
+   "ms": 17
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "JATS full text keeps paragraph boundaries (no glued words) and drops references and figures",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "no hardcoded OpenAI model; the old built-in default is cleared, a chosen model is kept",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "process.test.mjs",
+   "name": "the version shown in the app matches sieve/__init__.py",
+   "ok": true,
+   "skip": false,
+   "ms": 26
+  },
+  {
+   "kind": "unit",
+   "file": "protocol-assist.test.mjs",
+   "name": "modes: nothing without a question; draft first, then missing and reflect once there is something",
+   "ok": true,
+   "skip": false,
+   "ms": 7
+  },
+  {
+   "kind": "unit",
+   "file": "protocol-assist.test.mjs",
+   "name": "the prompt carries the question, the state and the mode's rule; the schema is strict",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "protocol-assist.test.mjs",
+   "name": "parts: missing mode skips what the person wrote; only ticked proposals are applied",
+   "ok": true,
+   "skip": false,
+   "ms": 6
+  },
+  {
+   "kind": "unit",
+   "file": "protocol-assist.test.mjs",
+   "name": "criteria: reflect keeps, changes, removes and adds by id",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "protocol-assist.test.mjs",
+   "name": "type: a change applies the type and its framework as the person's choice",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "recording.test.mjs",
+   "name": "a search period limits PubMed, Europe PMC and ClinicalTrials.gov to the same window",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "recording.test.mjs",
+   "name": "the scan queries carry the period, and the limitations name it",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "recording.test.mjs",
+   "name": "token use is read the same way from OpenAI, Anthropic and compatible servers",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "recording.test.mjs",
+   "name": "a recording holds the question, period, frozen search and the answers by fingerprint",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "recording.test.mjs",
+   "name": "Europe PMC gets hyphenated words as phrases, so co-infection* does not silently find nothing",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "recording.test.mjs",
+   "name": "a database that could not be searched is named in the limitations",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "recording.test.mjs",
+   "name": "period counted by the date added uses the entry-date fields",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "recording.test.mjs",
+   "name": "a recording drops source labels the model quoted back",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "registers.test.mjs",
+   "name": "ClinicalTrials.gov query: phrases, MeSH as phrases, blocks with AND",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "registers.test.mjs",
+   "name": "ClinicalTrials.gov query: truncation is stripped (Essie ignores *) and reported",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "registers.test.mjs",
+   "name": "ClinicalTrials.gov query: limits, publication types and exclusion blocks are left out",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "registers.test.mjs",
+   "name": "ClinicalTrials.gov query: proximity becomes AND, operators stay balanced",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "registers.test.mjs",
+   "name": "ClinicalTrials.gov study → Sieve record",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "registers.test.mjs",
+   "name": "ctgovSearch builds the v2 URL and returns count and studies",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "registers.test.mjs",
+   "name": "WHO ICTRP: portal URL and a query that keeps end truncation",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "registers.test.mjs",
+   "name": "Cochrane Library (CENTRAL): Ovid strategy → Search Manager lines",
+   "ok": true,
+   "skip": false,
+   "ms": 10
+  },
+  {
+   "kind": "unit",
+   "file": "registers.test.mjs",
+   "name": "Cochrane Library from PubMed blocks (toCochrane)",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "review-plan.test.mjs",
+   "name": "a question and mapping purpose become a scoping project with a PCC framework",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "review-plan.test.mjs",
+   "name": "changing frameworks preserves each draft and never treats comparison as concept",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "review-plan.test.mjs",
+   "name": "an ongoing update retains its underlying review type and existing protocol work",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "review-plan.test.mjs",
+   "name": "every review type, and the quick scan, has an eight-step route (full, lighter or optional) with a note",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "every stage has a worked example",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "the plan prompt names the framework and asks for decidable criteria",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "applyScanPlan fills protocol, criteria, blocks and fields with unique ids",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "applyScanPlan keeps what the user already filled in",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "PubMed blocks become a Europe PMC query",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "Europe PMC results become records with their own ids",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "criteriaFlow counts each exclusion once, at the first criterion not met",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "limitations follow from what was done",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "summary prompt and markdown cite by paper id",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "fingerprints change with the input that matters, and only then",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "the published example scans hold answers and ids only, no abstracts or full texts",
+   "ok": true,
+   "skip": false,
+   "ms": 13
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "calibration sample: 20%, at least 10, at most 50, fixed per project",
+   "ok": true,
+   "skip": false,
+   "ms": 46
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "Cohen's kappa",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "limitations and disclosure reflect the human checks and cite the guidance",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "go deeper: the route follows the purpose, and each route lists what its guidance still asks",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "scan.test.mjs",
+   "name": "methods: every step compares all routes and cites a source with a link",
+   "ok": true,
+   "skip": false,
+   "ms": 4
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "reads a search table: numbering, empty rows, deferred limit",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "recognises a per-database table as reference, not as lines",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "parses Ovid syntax into a tree",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "warns about unbracketed mixed operators and typical slips",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "MEDLINE round trip keeps the strategy",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "Embase: Emtree headings, .kw., publication types",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "Web of Science: no headings, renumbered history, NEAR, $ wildcard, DT and PY",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "PsycInfo (EBSCO): DE terms, TI/AB/KW, N4, # wildcard, PO limits",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "ACM: one string, Title/Abstract/Keyword, no wildcards in quotes, spelling variants",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "every translation is syntactically balanced",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "project heading map overrides the built-in list",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "pasted text formats: Ovid history, tab rows, pipe rows",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "strategy.test.mjs",
+   "name": "PubMed concept blocks → Ovid → all databases",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "teamplan.test.mjs",
+   "name": "split: every record once, loads even",
+   "ok": true,
+   "skip": false,
+   "ms": 3
+  },
+  {
+   "kind": "unit",
+   "file": "teamplan.test.mjs",
+   "name": "double: every record twice by two different people; every pair shares records",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "teamplan.test.mjs",
+   "name": "sample: 20% by two, the rest by one",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "teamplan.test.mjs",
+   "name": "the same input gives the same plan (reproducible)",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "teamplan.test.mjs",
+   "name": "status, κ per pair, adopting agreements and resolving a conflict",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "teamplan.test.mjs",
+   "name": "split between two teammates: their decision is adopted, never over yours",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "teamplan.test.mjs",
+   "name": "a team member's package holds only their records",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "teamplan.test.mjs",
+   "name": "Excel package: the reviewer's records with empty Decision/Reason, criteria, and lines Sieve reads back",
+   "ok": true,
+   "skip": false,
+   "ms": 11
+  },
+  {
+   "kind": "unit",
+   "file": "tools.test.mjs",
+   "name": "reviews: title, document type and abstract; 'medication review' studies are not reviews",
+   "ok": true,
+   "skip": false,
+   "ms": 17
+  },
+  {
+   "kind": "unit",
+   "file": "tools.test.mjs",
+   "name": "OpenAlex works become records (abstract from the inverted index)",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "tools.test.mjs",
+   "name": "RIS export reads back",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "tools.test.mjs",
+   "name": "dedup: abstracts sharing a supplement DOI are kept apart, not sent for checking",
+   "ok": true,
+   "skip": false,
+   "ms": 4
+  },
+  {
+   "kind": "unit",
+   "file": "tools.test.mjs",
+   "name": "dedup: two abstracts in one supplement sharing a co-author go to the check list",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "tools.test.mjs",
+   "name": "dedup: same specific title, shared author, year ±1 → linked (Bramer row F: 'usually true duplicates')",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "tools.test.mjs",
+   "name": "dedup: CINAHL's appended conference name does not hide a duplicate",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "unit",
+   "file": "workbench.test.mjs",
+   "name": "Rayyan notes: decision, labels and reasons are read; disagreement is a conflict",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "workbench.test.mjs",
+   "name": "Sieve writes Rayyan-style notes that read back the same (via RIS N1)",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "workbench.test.mjs",
+   "name": "keywords: whole words, trailing wildcard, phrases across spaces",
+   "ok": true,
+   "skip": false,
+   "ms": 4
+  },
+  {
+   "kind": "unit",
+   "file": "workbench.test.mjs",
+   "name": "filters: text, decision, label, keywords and years",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "workbench.test.mjs",
+   "name": "most likely relevant first: learns from includes and excludes, undecided only",
+   "ok": true,
+   "skip": false,
+   "ms": 2
+  },
+  {
+   "kind": "unit",
+   "file": "workbench.test.mjs",
+   "name": "Newcastle-Ottawa: cohort and case-control, 8 items, up to 9 stars, overall by the reviewers",
+   "ok": true,
+   "skip": false,
+   "ms": 8
+  },
+  {
+   "kind": "unit",
+   "file": "workbench.test.mjs",
+   "name": "when to stop (SAFE): only decisions made one by one count in the run; known papers must be included",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "workbench.test.mjs",
+   "name": "possible RCT (Cochrane HSSS) and RoB 1",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "workflow.test.mjs",
+   "name": "batch planning accounts for both token rates and repeat runs",
+   "ok": true,
+   "skip": false,
+   "ms": 1
+  },
+  {
+   "kind": "unit",
+   "file": "workflow.test.mjs",
+   "name": "missing or invalid rates never appear as a free batch",
+   "ok": true,
+   "skip": false,
+   "ms": 0
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "home: 'New project from a document…' button",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "sidebar: site version, and that the browser extension is not installed",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "protocol: right under the task, the option to load a document from another tool, naming the tools the step replaces",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "import dialog opens for the new project",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "dialog offers the copy-paste assistant",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "assistant prompt is built (2812 characters)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "merged dialog shows criteria from the assistant",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "question filled in",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "criteria, validation set, strategies and document stored",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "search: strategies card present",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "tab MEDLINE: exp Artificial Intelligence/ not (exp Robotics/ or exp Fuzzy Logic/)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "tab Embase: exp artificial intelligence/ not (exp robotics/ or exp fuzzy logic/)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "tab WoS: TS=(\"artificial intelligence*\" OR AI OR \"machine learning\" OR \"large language model*\")",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "tab PsycInfo: DE \"Artificial Intelligence\" NOT (DE \"Robotics\" OR DE \"Fuzzy Logic\")",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "tab ACM: (Title:((\"artificial intelligence\" OR \"artificial intelligences\") OR AI OR \"machine learni",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "translation prompt has all drafts (20753 characters)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "assistant version shown after pasting the JSON",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "assistant notes (changes/checks) shown (Build tab)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "validation set has 1 articles",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "records: overlap and recall cards",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "records: near-duplicate proposed for review",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "records: Bramer rules A (BMJ = British Medical Journal) and D (abbreviated pages) linked automatically",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "records: recall per database shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "protocol: renders, page prompt (2724 chars), answer shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "search: renders, page prompt (2355 chars), answer shown, proposed block applied",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "records: renders, page prompt (1056 chars), answer shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "verify: renders, page prompt (617 chars), answer shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "fulltext: renders, page prompt (652 chars), answer shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "screening: renders, page prompt (863 chars), answer shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "extraction: renders, page prompt (814 chars), answer shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "report: renders, page prompt (639 chars), answer shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "search: tabs (known papers first, with a PubMed search), \"Tested in PubMed\" opens the test tab",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "search: other databases tab, each with a string, an Open link (Europe PMC filled in and testable here)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "settings: outdated model flagged, newest suggested",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "settings: Sieve GPT card",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "settings: outdated default model not shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "no page errors",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "home: example project opens (#/p/example-llm-screening/protocol)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example protocol: renders with a Method link",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example search: renders with a Method link",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example records: renders with a Method link",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example verify: renders with a Method link",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example fulltext: renders with a Method link",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example screening: renders with a Method link",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example extraction: renders with a Method link",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example report: renders with a Method link",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example: real records from two sources, duplicates linked",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example: example screening and extraction runs present",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "protocol: ask the chat per part (missing / reflect / draft); the pasted answer becomes proposals to tick; Cancel changes nothing",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example extraction: tabs, one part at a time, first unfinished part open (form,extract,verify,rob,people,tables,synthesis open:verify)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "step 7: meta-analysis tab, numbers typed → forest plot and pooled risk ratio",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example extraction: quotes verified in the embedded texts, exact prompt published",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "compare page: 22 steps × 7 tools, gaps and sources",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "tour: 'Try screening' opens that step of the example project",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "quick scan: plan approval first, then search, then the AI run for records without an AI answer",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "screening: worked example under the intro and the inclusion/exclusion chart",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "screening workbench: keywords highlighted, search filter, label, arrow key, Rayyan-style export note",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "screening: most likely relevant first with a \"When to stop\" (SAFE) panel; a decision by key counts in the run",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "report: PRISMA diagram and inclusion/exclusion per criterion",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "home: 'Quick scan first' opens a new scan (#/p/p-mxg0ai4o/scan)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "quick scan: pasted plan fills criteria, blocks and fields; the search opens only after your approval, with the PRESS check",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: picked on the home page, plan offers the recorded answer",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: play stops at the plan for your approval (no search before the protocol)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: you screen blind by default (AI as independent second reviewer); faster and two-person modes are a choice",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: 32 blind decisions by you, agreement with the AI (κ) shown",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: play stops at the appraisal (tool suggested from the question); the summary waits for it",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: the recorded risk-of-bias drafts are shown next to every domain; nothing is judged for you",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: you check the values of all 7 papers; the recorded summary appears as a draft for your approval (7 checked)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: approved summary, AI use disclosure, limitations and go-deeper advice per route",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: certainty rated per finding by you, summary-of-findings table",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: a second person verifies a certainty rating (rapid review rec. 23)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: every recorded quote (screening, extraction, risk of bias) is found word for word in the source",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "steps: Official method box with the rule, its source and the route comparison",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "step 7: risk of bias judged per domain by you; traffic-light table (symbol + label) and summary per domain",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "step 7: PROBAST+AI with a development part (quality) and an evaluation part (risk of bias), each with its own overall",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "step 7: QUADAS-3 with four domains, 'insufficient information' and an overall for applicability",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "step 8: PRISMA 2020 checklist (42 rows) filled from the project, AI use statement, summary of findings",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "step 8: search log per database (PRISMA-S) filled from the scan search, platform suggested",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "step 8: a search log field is saved with the project",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "second reviewer: blind copy without your decisions or AI runs, with a banner",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "second reviewer: decisions back, κ between you two, consensus recorded (21 → 20 open)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: editing a criterion marks your 32 decisions as made under earlier criteria",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "example scan: no page errors",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "auto mode: card on the scan page",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "auto mode: no human decision, check, judgement or rating is written by the AI run",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "auto mode without a key: the whole example replays from recorded answers (appraisal, certainty, introduction and discussion included)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "auto mode: manuscript draft labelled UNVERIFIED AI DRAFT with the verification list; methods written from what was run",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "auto mode: after a change (the search was peer reviewed) only the manuscript, whose limitations changed, calls the model; every other recorded answer is kept",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "auto mode: no page errors",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "public site: no request to this device on its own",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "e2e.mjs",
+   "name": "public site: opt-in button for the local helper",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "extension loaded (ehfndlgepgfgbiclomafiignpamhchmc)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "settings: access to article pages allowed (Chrome grants it at install)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "Sieve page sees the extension (version 0.3.0)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "article with citation_pdf_url → PDF via library (ok)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "PDF that needs library access → through the library link (library)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a \"Just a moment\" page stops the run and asks the person",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "after Continue the paper is reported as not found (publisher: the page asks for a check again)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a Download PDF button that posts a form (IOS Press) gives the PDF (ok)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "an icon link whose words are in aria-label (\"Download PDF\") gives the PDF (ok)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a PDF link that the page's script adds late is found on a second look (ok)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a reader page",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a PDF link that only works when the tab opens it, redirecting elsewhere",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "the PDF the person opens in a new tab from the article (\"View PDF\" in a new window) is taken while Sieve waits (ok)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "the PDF the person downloads with the site's button is taken, without saying they are done (ok)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "no PDF link on the page: the person's turn to click the PDF button, badge \"you\" with the reason",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "the PDF the person opens is taken (ok)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "after the paper the badge no longer says \"you\" (\"✓\")",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "toolbar list saves the PDF in Downloads/sieve-pdfs (List_paper_one.pdf)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "popup: outcome with the number found and where it is saved, buttons enabled correctly",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "popup: a paper not found is listed with a reason in plain words",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "step 5, way 2 (the browser extension) opens the guided Full texts page with the missing papers",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "step 5: the full text collected there is stored in the project (extension-library, 119 characters)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "\"Missing full texts\" list has a Get button per paper when the extension is installed",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "Get opens the paper in a tab, which shows the check",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "after the check, without Continue, the PDF is kept for that paper (extension-library, 119 characters)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "step 5 hands its missing papers to the guided Full texts page (tool 5)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "the page says it is the person's turn, where, and for how long (✋ Your turn: confirm you are human on 127.0.0.1)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "each paper shows its journal as a pill, one table, sortable",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "while it is the person's turn the page has an I'm done button (and Skip on the row)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "the row of the paper it works on is highlighted, says what happens and has its Skip button",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "both PDFs went into the project, the second after the person's check (extension-library, extension-library)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "the page says it is done and offers the zip with PDFs, texts and manifest",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a copy of each PDF went to Downloads/sieve-pdfs (4 files)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a link with ?ids= opens tool 5 with the papers loaded (no pasting), as a list of its own, and the address is cleaned so a reload adds nothing",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a link with &project= takes those records of that project (7), so the PDFs go into the project, and says which ids are not in it",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "tool 5 tells the person they can open the papers themselves",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a paper the person opens in a tab of their own is recognised by its DOI and its PDF taken; the page and the article tab both say so",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "behind a check, the page says it is the person's turn on that site (✋ Your turn on 127.0.0.1)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "after the person passes the check in their own tab, the PDF is taken (scanned/tab)",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "a PDF whose address names no DOI",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "an Ovid-style address with words after the DOI",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "auto mode: the paper behind library access is collected with the extension",
+   "ok": true
+  },
+  {
+   "kind": "browser",
+   "file": "extension-e2e.mjs",
+   "name": "no page errors",
+   "ok": true
+  }
+ ]
+}

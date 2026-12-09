@@ -1,0 +1,188 @@
+{
+ "id": "systematic-classic",
+ "type": "systematic",
+ "era": "classic",
+ "citation": "Peters R, Ee N, Peters J, Booth A, Mudway I, Anstey KJ (2019). Air Pollution and Dementia: A Systematic Review. J Alzheimers Dis 70(s1):S145-S163.",
+ "doi": "10.3233/JAD-180631",
+ "pmid": "30775976",
+ "pmcid": "PMC6700631",
+ "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6700631/",
+ "published_online": "2019-02-11",
+ "training_overlap_risk": true,
+ "cited_by": {
+  "count": 364,
+  "source": "Europe PMC REST API citedByCount (EXT_ID:30775976 AND SRC:MED)",
+  "date_checked": "2026-12-07"
+ },
+ "question": "\"Objective: To systematically review the evidence base with respect to the relationship between air pollution and later cognitive decline and dementia.\" (Abstract, Objective). Introduction: \"Our aim was to systematically review the evidence base with respect to the relationship between air pollution and incident cognitive decline and dementia in adult populations and to update our earlier review in this area\"",
+ "question_for_sieve": "In adults, is long-term exposure to air pollution associated with later cognitive decline or incident dementia?",
+ "purpose": "answer",
+ "framework": {
+  "name": "PECO",
+  "elements": {
+   "P": "Adults (age >=18) in longitudinal cohorts",
+   "E": "Exposure to ambient air pollution (aggregate or constituents, e.g. PM2.5, NO2/NOx, CO, ozone, proximity to major roads); not occupational, tobacco smoke, or other pollutants such as organophosphates",
+   "C": "Lower exposure to air pollution",
+   "O": "Incident dementia or cognitive decline measured with formal cognitive assessment, follow-up >=6 months"
+  }
+ },
+ "eligibility": [
+  "Include: longitudinal studies with evidence of some assessment of exposure to air pollution (aggregate assessment or constituent parts)",
+  "Include: use of formal assessment of cognitive function",
+  "Include: report of incident cognitive decline or dementia outcomes",
+  "Include: data from adults (age >=18)",
+  "Include: minimum follow up 6 months",
+  "Exclude: studies reporting only occupational exposure to pollutants",
+  "Exclude: studies reporting exposure to other pollutants, e.g. organophosphates",
+  "Exclude: studies reporting only exposure to smoking (including passive smoking)",
+  "Exclude: non-English publications"
+ ],
+ "search": {
+  "databases": [
+   "MEDLINE",
+   "Embase",
+   "PsycINFO"
+  ],
+  "period_from": null,
+  "date_searched": "2018-09-20",
+  "limits": "English-language publications only; longitudinal studies only; adults >=18; minimum follow-up 6 months. Reference lists of included papers screened. No grey literature.",
+  "quote": "As this was an update of an earlier systematic review the same search terms were used [ 11 ] and the databases MEDLINE, Embase, and PsychINFO ® were searched from inception to the 20 September 2018."
+ },
+ "included": [
+  {
+   "first_author": "Chen",
+   "year": 2017,
+   "title": "Exposure to ambient air pollution and the incidence of dementia: A population-based cohort study",
+   "pmid": "28917207",
+   "doi": "10.1016/j.envint.2017.08.020",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Chen",
+   "year": 2017,
+   "title": "Living near major roads and the incidence of dementia, Parkinson's disease, and multiple sclerosis: A population-based cohort study",
+   "pmid": "28063597",
+   "doi": "10.1016/S0140-6736(16)32399-6",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Weuve",
+   "year": 2012,
+   "title": "Exposure to particulate air pollution and cognitive decline in older women",
+   "pmid": "22332151",
+   "doi": "10.1001/archinternmed.2011.683",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Loop",
+   "year": 2013,
+   "title": "Fine particulate matter and incident cognitive impairment in the REasons for Geographic and Racial Differences in Stroke (REGARDS) cohort",
+   "pmid": "24086422",
+   "doi": "10.1371/journal.pone.0075001",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Tonne",
+   "year": 2014,
+   "title": "Traffic-related air pollution in relation to cognitive function in older adults",
+   "pmid": "25036434",
+   "doi": "10.1097/EDE.0000000000000144",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Carey",
+   "year": 2018,
+   "title": "Are noise and air pollution related to the incidence of dementia? A cohort study in London, England",
+   "pmid": "30206085",
+   "doi": "10.1136/bmjopen-2018-022404",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Cleary",
+   "year": 2018,
+   "title": "Association of low-level ozone with cognitive decline in older adults",
+   "pmid": "29103040",
+   "doi": "10.3233/JAD-170658",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Oudin",
+   "year": 2016,
+   "title": "Traffic-related air pollution and dementia incidence in northern Sweden: A longitudinal study",
+   "pmid": "26305859",
+   "doi": "10.1289/ehp.1408322",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Jung",
+   "year": 2015,
+   "title": "Ozone, particulate matter, and newly diagnosed Alzheimer's disease: A population-based cohort study in Taiwan",
+   "pmid": "25310992",
+   "doi": "10.3233/JAD-140855",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Chang",
+   "year": 2014,
+   "title": "Increased risk of dementia in patients exposed to nitrogen dioxide and carbon monoxide: A population-based retrospective cohort study",
+   "pmid": "25115939",
+   "doi": "10.1371/journal.pone.0103078",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Cacciottolo",
+   "year": 2017,
+   "title": "Particulate air pollutants, APOE alleles and their contributions to cognitive impairment in older women and to amyloidogenesis in experimental models",
+   "pmid": "28140404",
+   "doi": "10.1038/tp.2016.280",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Oudin",
+   "year": 2017,
+   "title": "Is long-term exposure to air pollution associated with episodic memory? A longitudinal study from northern Sweden",
+   "pmid": "28986549",
+   "doi": "10.1038/s41598-017-13048-1",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Oudin",
+   "year": 2018,
+   "title": "Association between air pollution from residential wood burning and dementia incidence in a longitudinal study in Northern Sweden",
+   "pmid": "29897947",
+   "doi": "10.1371/journal.pone.0198283",
+   "in_pubmed": true
+  }
+ ],
+ "n_included": 13,
+ "main_conclusion": {
+  "quote": "Evidence is emerging that greater exposure to airborne pollutants is associated with increased risk of dementia.",
+  "location": "Abstract, Conclusion"
+ },
+ "key_findings": [
+  {
+   "quote": "Greater exposure to PM2.5, NO2/NOx, and CO were all associated with increased risk of dementia. The evidence for air pollutant exposure and cognitive decline was more equivocal.",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "Overall, the evidence from longitudinal cohort studies pointed towards an association between greater exposure to pollutants, in particular PM2.5, NO2/NOx and increased risk of dementia. The evidence for cognitive decline was more equivocal than that for the dementia outcomes.",
+   "location": "Discussion, first paragraph"
+  },
+  {
+   "quote": "The pattern was mixed for O3 with studies reporting positive and negative associations with exposure and increased risk and one reporting no association. Results for CO, PM2.5–10, and PM10 were too few to allow strong conclusions.",
+   "location": "Discussion, first paragraph"
+  },
+  {
+   "quote": "This is further limited by the use of varied methods for the assessment of exposure to air pollution in the included articles and the data were too disparate to be combined in a meta-analysis.",
+   "location": "Discussion, Strengths and limitations"
+  }
+ ],
+ "direction": "Greater exposure to air pollution (PM2.5, NO2/NOx, CO) associated with increased dementia risk ('evidence is emerging'); evidence for cognitive decline equivocal; narrative synthesis, no meta-analysis",
+ "notes": "Chosen because it is a genuine systematic review without meta-analysis (PROSPERO CRD42018094299, 'standard systematic review methodology'/'standard Cochrane methodology', double screening, CASP-based validity appraisal), CC BY-NC 4.0 in PMC, narrow question, 13 included longitudinal studies all in PubMed, and Europe PMC citedByCount 364 (2026-12-07). Training overlap risk is set true because it is a 2019 paper the model has very likely seen. The 13 included papers are references 8, 9 and 21-31 ('13 were included [ 8, 9, 21–31 ]', Results); three of them (Oudin 2016, 2017, 2018) report the Swedish Betula cohort, and the two Taiwanese and two Ontario papers draw on the same national databases, so the 13 papers are not 13 independent cohorts. An excluded fourth Betula paper (Andersson 2018, noise focus) is not in the list. This is an update of the authors' earlier review (Peters 2015, Age Ageing, search to 1 November 2013); 'All of the articles that we identified had been published in the last five years, and 11 of the 13 ... since our last systematic review'. The PMC record says 'Prepublished 2019 Feb 11' (used as published_online); Europe PMC gives firstPublicationDate 2019-01-01 (year placeholder); the issue is the 2019 vol 70 supplement 1. Abstract says 'from their inception to September 2018'; Methods give the exact end date 20 September 2018. 13/13 resolved to PMIDs and DOIs via PubMed. The PMC HTML page returned a browser-check page to automated fetching; content was read from the Europe PMC full-text XML of the same PMC record.",
+ "verified_from": [
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6700631/fullTextXML",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30775976%20AND%20SRC:MED&format=json&resultType=core",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi (title/author/journal queries for each included study)",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi (PubMed records of each resolved PMID)"
+ ]
+}

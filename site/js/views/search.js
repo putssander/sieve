@@ -1,13 +1,15 @@
-import { stepIntro } from "../disclosure.js";
+import { stepIntro, fromOtherTool } from "../disclosure.js";
 import { termHelp } from "../explain.js";
 // Step 2: build the search string as concept blocks and tune it against PubMed:
 // counts, recall on a validation set and a hold-out set, why articles are missed,
 // per-term contribution, MeSH of known articles, a precision sample, versions and translations.
 
 import { h, clear, toast, copy, fmt, pct, wilson, today, slug, sleep } from "../util.js";
-import { card, btn, help, field, input, textarea, select, row, table, runPanel, modal, progress, badge } from "../ui.js";
-import { pmQuery, pmBlock, blockTerms, toOvid, toWos, diffBlocks } from "../query.js";
-import { pmCount, pmHits, pmSummaries, pmFetch, pmIds } from "../apis.js";
+import { card, btn, help, field, input, textarea, select, row, table, runPanel, modal, progress, badge, laterLine } from "../ui.js";
+import { pmQuery, pmBlock, blockTerms, toOvid, toWos, toCochrane, diffBlocks } from "../query.js";
+import { epmcQuery } from "../scan.js";
+import { knownArticles } from "../dedup.js";
+import { pmCount, pmHits, pmSummaries, pmFetch, pmIds, europePmcPage } from "../apis.js";
 import { strategiesCard } from "./strategies.js";
 import { parseStrategyText, translateStrategy, formatTranslation } from "../strategy.js";
 import { SYSTEM_SEARCH, searchFromProtocolPrompt, searchBlocksSchema, suggestTermsPrompt, suggestSchema, titleJudgePrompt, titleJudgeSchema } from "../prompts.js";
@@ -17,60 +19,89 @@ export function render(m, ctx) {
   m.append(stepIntro("search", "Build the string as concept blocks (terms within a block are OR-ed, include blocks are AND-ed, exclude blocks are removed with NOT). "
     + "Test changes in PubMed to improve coverage and understand your screening workload. Finding all your known papers does not guarantee that you have found every relevant study."));
 
-  // Jump bar: the page is long, and the known articles drive every test.
-  const sections = [];
-  const sec = (id, label, el) => { el.id = `sec-${id}`; sections.push([id, label]); m.append(el); return el; };
-  const nav = h("nav", { class: "jumpbar" });
-  m.append(nav);
+  // Tabs: one part of the search at a time. Each tab with a check carries the same yellow/green mark as the
+  // "Done when" list; clicking an item in that list opens its tab.
+  const tabKey = `search-tab:${p.id}`;
+  const hasQuery = () => !!pmQuery(S.blocks) || S.strategies?.length > 0;
+  const first = !S.blocks.length && !S.validation.length && !S.holdout.length && !S.strategies?.length ? "known"
+    : !hasQuery() ? "build" : !S.last ? "test" : !S.versions.length ? "versions" : "test";
+  let tab = sessionStorage.getItem(tabKey) || first;
+  const TABS = [["known", ["Known papers ", h("span", { class: "known-count" }, `(${S.validation.length + S.holdout.length})`)]], ["build", "Build", 0], ["test", "Test in PubMed", 1],
+    ["versions", `Versions${S.versions.length ? ` (${S.versions.length})` : ""}`, 2], ["databases", "Other databases"], ["checks", "More checks"]];
+  const panes = {}, buttons = {};
+  const bar = h("div", { class: "step-tabs", role: "tablist" }, TABS.map(([id, label, check], i) => (buttons[id] = h("button", { role: "tab", "data-tab": id, onclick: () => show(id) },
+    check !== undefined ? h("span", { class: "check-mark", "data-check": String(check), "aria-hidden": "true" }) : h("span", { class: "step-tab-n" }, String(i + 1)), label))));
+  function show(id) {
+    tab = panes[id] ? id : "build"; sessionStorage.setItem(tabKey, tab);
+    for (const [k, el] of Object.entries(panes)) el.hidden = k !== tab;
+    for (const [k, el] of Object.entries(buttons)) { el.classList.toggle("on", k === tab); el.setAttribute("aria-selected", String(k === tab)); }
+  }
+  const pane = id => (panes[id] = h("div", { class: "step-pane", "data-tab-pane": id, role: "tabpanel" }));
 
-  // ---------------------------------------------------------------- known articles (first: everything is tested against them)
-  sec("known", `Known articles (${S.validation.length} + ${S.holdout.length})`, h("section", { class: "card known" },
-    h("h3", {}, "Check your search against papers you already know"),
-    help("Use one group of relevant papers to improve your search. Keep a different group aside to check whether it also finds papers you did not use to build it. Select an ⓘ button for an explanation."),
-    h("div", { class: "grid2" }, pmidSetCard(ctx, "validation", `Validation set (${S.validation.length})`, "Use these known relevant papers while improving your search."),
-      pmidSetCard(ctx, "holdout", `Hold-out set (${S.holdout.length})`, ["Keep aside while building the search. Helps check for ", termHelp("overfitting", "overfitting"), "."]))));
+  // ---------------------------------------------------------------- from another tool: a strategy written for a database
+  const useStrategies = S.strategies?.length > 0 || S.start === "strategy";
+  m.append(fromOtherTool("search", "Have a search strategy written for a database, e.g. a librarian's Ovid MEDLINE or Embase strategy? Load or paste it: Sieve reads it, translates it for other databases and can turn it into PubMed blocks.",
+    !useStrategies && btn("Load a database strategy", () => { S.start = "strategy"; sessionStorage.setItem(tabKey, "build"); ctx.save(); ctx.rerender(); }, "primary")));
+  m.append(bar);
 
-  // ---------------------------------------------------------------- blocks
+  // ---------------------------------------------------------------- 1 known papers (before building: every test checks them)
+  m.appendChild(pane("known")).append(knownCard(ctx));
+
+  // ---------------------------------------------------------------- 2 build: concept blocks and/or database strategies
+  const build = m.appendChild(pane("build"));
   const blocksEl = h("div", { class: "blocks" });
   const drawBlocks = () => {
     clear(blocksEl);
     S.blocks.forEach((b, i) => blocksEl.append(blockEditor(ctx, b, i, drawBlocks)));
+    gateTest();
   };
-  drawBlocks();
-  // A strategy loaded from a ticket comes first when there are no PubMed blocks yet.
-  const strategies = strategiesCard(ctx);
-  const strategiesFirst = S.strategies?.length && !S.blocks.length;
-  if (strategiesFirst) sec("strategies", "Database strategies", strategies);
-  sec("blocks", "PubMed blocks", card(termHelp("blocks", "Concept blocks (PubMed)"),
+  const strategies = useStrategies ? strategiesCard(ctx) : null;
+  const blocksCard = card(termHelp("blocks", "Concept blocks (PubMed)"),
     row(btn("+ Include block", () => { S.blocks.push({ id: uid(S.blocks, "block"), label: "New concept", role: "include", terms: [] }); ctx.save(); drawBlocks(); }),
       btn("+ Exclude block", () => { S.blocks.push({ id: uid(S.blocks, "excl"), label: "Exclude: …", role: "exclude", terms: [] }); ctx.save(); drawBlocks(); }),
       h("span", { class: "spacer" }),
-      btn("Draft blocks from protocol", () => draftBlocks(ctx), "")),
+      btn("Draft blocks from protocol", () => draftBlocks(ctx), S.blocks.length ? "" : "primary")),
     help("One term per line in PubMed syntax: ", h("code", {}, '"machine learning"[tiab]'), " · ", h("code", {}, "Artificial Intelligence[Mesh]"), " · ", h("code", {}, "implement*[ti]"),
       " · proximity: ", h("code", {}, "NEAR/4(AI | machine learning ; implemented | deployed)[tiab]"), ". Lines starting with # are ignored (handy to switch a term off)."),
-    blocksEl));
+    blocksEl);
+  if (strategies && !S.blocks.length) build.append(strategies, blocksCard); else build.append(blocksCard, ...(strategies ? [strategies] : []));
 
-  if (!strategiesFirst) sec("strategies", "Database strategies", strategies);
-
-  // ---------------------------------------------------------------- test
+  // ---------------------------------------------------------------- 3 test: once the blocks have terms (updates while you type)
+  const test = m.appendChild(pane("test"));
   const testEl = h("div");
+  const testCard = card("Test in PubMed", testEl);
+  const testLater = laterLine("Test in PubMed", "after the blocks in Build have terms (a database strategy: turn it into PubMed blocks first)");
+  function gateTest() { const on = !!pmQuery(S.blocks); testCard.hidden = !on; testLater.hidden = on; }
+  blocksEl.addEventListener("input", () => gateTest());
   drawTest(testEl, ctx);
-  sec("test", "Test in PubMed", card("Test in PubMed", testEl));
+  test.append(testCard, testLater);
+  drawBlocks();
 
-  // ---------------------------------------------------------------- diagnostics
-  const diag = h("div");
-  sec("diagnostics", "Diagnostics", card("Term diagnostics",
-    help("For each term: records it brings in (within the rest of the query), records ONLY this term brings in (its unique contribution, i.e. what you lose by removing it), "
-      + "and known relevant articles that depend on it. A term that finds none of your known papers may still find other relevant studies: inspect its results before removing it."),
-    row(field("Block", select("", [["", "choose a block…"], ...S.blocks.filter(b => b.enabled !== false).map(b => [b.id, b.label])], v => v && termDiagnostics(ctx, v, diag)))),
-    diag));
+  // ---------------------------------------------------------------- 4 versions
+  const versions = m.appendChild(pane("versions"));
+  if (S.versions.length) versions.append(versionsCard(ctx));
+  else if (S.last) versions.append(card("Versions", help("Save the search you just tested as a version. Each version keeps the string, the date and how many known papers it found, so you can report how the search changed."),
+    row(btn("Save the last test as a version", () => saveVersion(ctx), "primary"))));
+  else versions.append(laterLine("Versions", "after the first test in PubMed"));
 
-  sec("mesh", "MeSH", meshCard(ctx));
-  sec("sample", "Precision sample", sampleCard(ctx));
-  sec("versions", "Versions", versionsCard(ctx));
-  sec("translations", "Translations (blocks)", translationsCard(ctx));
-  nav.append(h("span", { class: "muted small" }, "Jump to:"), ...sections.map(([id, label]) =>
-    h("button", { class: "btn ghost sm", onclick: () => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }) }, label)));
+  // ---------------------------------------------------------------- 5 other databases: translations, where to run them, how to check them
+  m.appendChild(pane("databases")).append(pmQuery(S.blocks) ? translationsCard(ctx)
+    : laterLine("Translations for other databases", useStrategies ? "for a database strategy: see its translations under Build" : "after the first terms in the blocks"));
+
+  // ---------------------------------------------------------------- 6 more checks: after the first test
+  const more = m.appendChild(pane("checks"));
+  if (!S.last) more.append(laterLine("Term diagnostics, MeSH and precision sample", "after the first test in PubMed"));
+  else {
+    const diag = h("div");
+    more.append(card("Term diagnostics",
+      help("For each term: records it brings in (within the rest of the query), records ONLY this term brings in (its unique contribution, i.e. what you lose by removing it), "
+        + "and known relevant articles that depend on it. A term that finds none of your known papers may still find other relevant studies: inspect its results before removing it."),
+      row(field("Block", select("", [["", "choose a block…"], ...S.blocks.filter(b => b.enabled !== false).map(b => [b.id, b.label])], v => v && termDiagnostics(ctx, v, diag)))),
+      diag));
+    if (S.validation.length + S.holdout.length) more.append(meshCard(ctx));
+    more.append(sampleCard(ctx));
+  }
+  show(tab);
 }
 
 function uid(list, base) { let i = list.length + 1; while (list.some(b => b.id === `${base}${i}`)) i++; return `${base}${i}`; }
@@ -183,23 +214,84 @@ function saveVersion(ctx) {
 }
 
 // ------------------------------------------------------------------ validation / hold-out
-function pmidSetCard(ctx, key, title, desc) {
+// Papers you already know: find them by title, author and year, DOI or PMID (a PubMed search) instead of typing
+// PMIDs. Each paper is either used while building the search (validation set) or kept aside to check it afterwards
+// (hold-out set). A pasted list of PMIDs or DOIs still works, in the fold-out.
+function knownCard(ctx) {
   const S = ctx.project.search;
-  const ta = textarea(S[key].map(v => `${v.pmid}${v.label ? "  " + v.label : ""}`).join("\n"), () => {}, { rows: 8, class: "code", placeholder: "one PMID per line, optionally followed by a label" });
-  return card(termHelp(key, title), help(desc), help("Enter one ", termHelp("pmid"), " per line; an optional title can follow it."),
-    ta,
-    row(btn("Save & look up titles", async () => {
-      const lines = ta.value.split("\n").map(l => l.trim()).filter(Boolean);
-      const items = lines.map(l => { const m = l.match(/^(\d{5,9})\s*(.*)$/); return m && { pmid: m[1], label: m[2] }; }).filter(Boolean);
-      const prev = Object.fromEntries(S[key].map(v => [v.pmid, v]));
+  const all = () => [...S.validation.map(v => ["validation", v]), ...S.holdout.map(v => ["holdout", v])];
+  const has = pmid => all().some(([, v]) => v.pmid === pmid);
+  const add = (sum, set = "validation") => {
+    if (has(sum.pmid)) return false;
+    S[set].push({ pmid: sum.pmid, label: sum.title || "", title: sum.title || "", doi: sum.doi || "", year: sum.year || "", first: sum.first || "", journal: sum.journal || "" });
+    return true;
+  };
+  const resEl = h("div", { class: "known-results" }), listEl = h("div", { class: "known-list" });
+  const q = input("", () => {}, { type: "search", class: "known-q", "aria-label": "Find a paper in PubMed",
+    placeholder: "Title words, author and year, DOI or PMID, e.g. Topol 2019 high-performance medicine",
+    onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); find(); } } });
+
+  async function find() {
+    const text = q.value.trim();
+    if (!text) return;
+    clear(resEl).append(h("p", { class: "muted small" }, "Searching PubMed…"));
+    try {
+      const doi = text.match(/10\.\d{4,9}\/\S+/)?.[0];
+      const term = /^\d{5,9}$/.test(text) ? `${text}[pmid]` : doi ? `"${doi.replace(/[.,;]$/, "")}"[aid]` : text;
+      const ids = await pmIds(term, 6, 0, "relevance");
+      const sums = ids.length ? await pmSummaries(ids) : {};
+      clear(resEl);
+      if (!ids.length) { resEl.append(help("PubMed finds nothing for this. Try fewer words, the first author's surname and the year, or the DOI. Papers that are not in PubMed cannot be tested here; you can still check them in step 3 (Records).")); return; }
+      resEl.append(h("ul", { class: "known-hits" }, ids.map(id => sums[id]).filter(Boolean).map(r => {
+        const b = btn(has(r.pmid) ? "Added ✓" : "Add", () => { if (add(r)) { ctx.save(); drawList(); } b.textContent = "Added ✓"; b.disabled = true; }, has(r.pmid) ? "ghost" : "");
+        b.disabled = has(r.pmid);
+        return h("li", {}, paperLine(r), b);
+      })));
+    } catch (e) { clear(resEl).append(h("p", { class: "err-text" }, `PubMed: ${e.message}`)); }
+  }
+
+  function drawList() {
+    clear(listEl);
+    const items = all();
+    document.querySelectorAll(".known-count").forEach(el => (el.textContent = `(${items.length})`));
+    if (!items.length) { listEl.append(h("p", { class: "muted small" }, "No papers yet. Two to ten varied, clearly relevant papers are plenty to start with.")); return; }
+    listEl.append(h("ul", { class: "known-items" }, items.map(([set, v]) => h("li", {},
+      paperLine(v),
+      select(set, [["validation", "Use while building"], ["holdout", "Keep aside to check"]], to => {
+        S[set] = S[set].filter(x => x !== v); S[to].push(v); ctx.save(); drawList();
+      }, { "aria-label": "How to use this paper" }),
+      h("button", { class: "btn ghost sm", title: "Remove", "aria-label": "Remove", onclick: () => { S[set] = S[set].filter(x => x !== v); ctx.save(); drawList(); } }, "×")))),
+      help(`${S.validation.length} used while building · ${S.holdout.length} kept aside. `, h("strong", {}, "Keep aside to check"),
+        ": a few papers you do not look at while improving the search. If it finds them too, the search is not just tuned to the papers you used (", termHelp("overfitting", "overfitting"), ")."));
+  }
+
+  // Paste a list: PMIDs and DOIs, one per line or anywhere in a reference list.
+  const ta = textarea("", () => {}, { rows: 5, class: "code", placeholder: "PMIDs or DOIs, one per line (a pasted reference list works too)" });
+  const paste = h("details", { class: "known-paste" }, h("summary", {}, "Paste a list of PMIDs or DOIs instead"), ta,
+    row(btn("Add all", async () => {
+      const txt = ta.value;
+      const dois = [...new Set((txt.match(/10\.\d{4,9}\/[^\s"<>]+/g) || []).map(d => d.replace(/[.,;)\]]+$/, "")))];
+      const pmids = [...new Set(txt.replace(/10\.\d{4,9}\/[^\s"<>]+/g, " ").match(/\b\d{6,9}\b/g) || [])];
       try {
-        // Titles and DOIs are looked up so the records step can match these articles in every database export.
-        const sums = await pmSummaries(items.filter(i => !i.label || !prev[i.pmid]?.doi).map(i => i.pmid));
-        S[key] = items.map(i => ({ ...prev[i.pmid], pmid: i.pmid, label: i.label || sums[i.pmid]?.title || prev[i.pmid]?.label || "", title: sums[i.pmid]?.title || prev[i.pmid]?.title || "",
-          doi: prev[i.pmid]?.doi || sums[i.pmid]?.doi || "", year: prev[i.pmid]?.year || sums[i.pmid]?.year || "" }));
-        ctx.save(); toast(`${S[key].length} articles`); ctx.rerender();
+        for (const d of dois) { const id = (await pmIds(`"${d}"[aid]`, 1))[0]; if (id) pmids.push(id); }
+        const sums = await pmSummaries([...new Set(pmids)]);
+        const n = Object.values(sums).filter(r => add(r)).length;
+        ctx.save(); ta.value = ""; drawList();
+        toast(`${n} paper${n === 1 ? "" : "s"} added${dois.length + pmids.length > Object.keys(sums).length ? "; some were not found in PubMed" : ""}`);
       } catch (e) { toast(e.message, "err"); }
-    }), h("span", { class: "muted small" }, `${S[key].length} articles`)));
+    })));
+
+  drawList();
+  return h("section", { class: "card known" },
+    h("h3", {}, "Papers you already know"),
+    help("Add relevant papers you already have, e.g. from your supervisor or a key review. Every test then shows whether the search finds them."),
+    h("div", { class: "known-find" }, q, btn("Find", find, "primary")),
+    resEl, listEl, paste);
+}
+
+function paperLine(r) {
+  return h("div", { class: "known-paper" }, h("span", { class: "known-title" }, r.title || r.label || `PMID ${r.pmid}`),
+    h("span", { class: "muted small" }, [r.first, r.journal, r.year, `PMID ${r.pmid}`].filter(Boolean).join(" · ")));
 }
 
 // ------------------------------------------------------------------ per-term diagnostics
@@ -365,23 +457,94 @@ function showDiff(v, current) {
 }
 
 // ------------------------------------------------------------------ translations
+// Per database: the translated string, where to run it, and how to check it. Subscription databases (Ovid, Web of
+// Science, EBSCO) need the user's own library login, so Sieve opens the search page and the user pastes the string;
+// open databases with a public search link get the string filled in (Europe PMC, ACM DL), and Europe PMC is tested
+// here directly: its hit count and which known papers it finds. The check for every database is the same: export
+// the results, import them in step 4, and "Recall per database" shows which known papers each string missed.
+const DBS = [
+  { id: "medline", label: "Ovid MEDLINE", access: "subscription", url: "https://ovidsp.ovid.com/", how: "Log in through your library (many libraries have their own Ovid link), choose Ovid MEDLINE, open Advanced Search and paste one line at a time: the history builds up as #1, #2 …" },
+  { id: "embase", label: "Embase (Ovid)", access: "subscription", url: "https://ovidsp.ovid.com/", how: "Log in through your library, choose Embase and paste one line at a time. Embase.com uses a different syntax: use the Ovid version or ask your librarian." },
+  { id: "wos", label: "Web of Science", access: "subscription", url: "https://www.webofscience.com/wos/woscc/advanced-search", how: "Opens the Advanced Search of the Core Collection (log in through your library). Paste the lines one at a time; combine them in the search history with the #numbers shown." },
+  { id: "psycinfo", label: "PsycInfo (EBSCO)", access: "subscription", url: "https://search.ebscohost.com/", how: "Log in through your library, choose APA PsycInfo, switch to Advanced Search and paste one line at a time; combine them under Search History." },
+  { id: "cochrane", label: "Cochrane Library", access: "free to search", url: "https://www.cochranelibrary.com/advanced-search/search-manager", how: "Opens the Search Manager (searching is free; full reviews may need access). Add each line as a new row; the last line combines them." },
+  { id: "acm", label: "ACM DL", access: "free to search", url: "https://dl.acm.org/search/advanced", fill: q => `https://dl.acm.org/action/doSearch?fillQuickSearch=false&target=advanced&expand=dl&AllField=${encodeURIComponent(q)}`, how: "Opens the ACM Digital Library with the whole string filled in. Check the field codes in Edit Search." },
+  { id: "epmc", label: "Europe PMC", access: "open", url: "https://europepmc.org/advancesearch", fill: q => `https://europepmc.org/search?query=${encodeURIComponent(q)}`, how: "Opens Europe PMC with the string filled in, and can be tested right here (count and known papers)." },
+];
+
+function translationOf(S, id) {
+  if (id === "wos") return { ...toWos(S.blocks), single: null };
+  if (id === "medline" || id === "embase") return { ...toOvid(S.blocks, id), single: null };
+  if (id === "cochrane") return { ...toCochrane(S.blocks), single: null };
+  if (id === "epmc") {
+    const q = epmcQuery(S.blocks, { sources: "" });
+    const dropped = S.blocks.filter(b => b.enabled !== false && b.role === "exclude").length;
+    return { text: q, single: q, warnings: [
+      "Subject headings are searched as MESH:\"…\" OR TITLE_ABS:\"…\"; publication types and other PubMed-only fields have no safe equivalent and are left out.",
+      ...(dropped ? [`${dropped} exclusion block${dropped === 1 ? "" : "s"} (NOT) left out: screen those records out instead.`] : []),
+    ] };
+  }
+  return viaStrategy(S, id);
+}
+
 function translationsCard(ctx) {
   const S = ctx.project.search;
+  const key = `tr-db:${ctx.project.id}`;
   const out = h("div");
-  const show = which => {
-    const r = which === "wos" ? toWos(S.blocks) : which === "medline" || which === "embase" ? toOvid(S.blocks, which) : viaStrategy(S, which);
-    clear(out).append(row(btn("Copy", () => copy(r.text), "sm")), h("pre", {}, r.text),
-      r.warnings.length && h("ul", { class: "small" }, r.warnings.map(w => h("li", { class: "muted" }, w))));
+  const pick = h("div", { class: "row" });
+  const show = id => {
+    sessionStorage.setItem(key, id);
+    pick.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.db === id));
+    const db = DBS.find(d => d.id === id);
+    let r;
+    try { r = translationOf(S, id); } catch (e) { clear(out).append(h("p", { class: "muted" }, `Could not translate: ${e.message}`)); return; }
+    if (!r.text) { clear(out).append(h("p", { class: "muted" }, "Nothing to translate yet: add terms to the blocks first.")); return; }
+    const single = r.single ?? null;
+    const link = db.fill && single ? db.fill(single) : db.url;
+    const testHost = h("div");
+    const known = knownArticles(ctx.project);
+    clear(out).append(
+      h("ol", { class: "steps small" },
+        h("li", {}, btn("Copy the string", () => copy(single || r.text), "sm"), " ", h("span", { class: "muted" }, single ? "(one string)" : "(line by line)")),
+        h("li", {}, h("a", { class: "btn sm", href: link, target: "_blank", rel: "noopener" }, `Open ${db.label} ↗`), " ", badge(db.access, db.access === "subscription" ? "warn" : "ok"), " ", h("span", { class: "muted" }, db.how)),
+        h("li", {}, "Run it and write down the count of every line (it goes in the search table of your report)."),
+        h("li", {}, "Export all results (RIS) and import them in step 4. ", h("strong", {}, "Recall per database"), " there shows which of your ", known.length ? `${known.length} known papers` : "known papers", " this string found: that is the check of the translation.")),
+      id === "epmc" ? row(btn("Test here: count and known papers", () => testEpmc(single, known, testHost), "primary sm")) : null, testHost,
+      h("pre", {}, r.text),
+      r.warnings?.length ? h("ul", { class: "small" }, r.warnings.map(w => h("li", { class: "muted" }, w))) : null);
   };
-  return card("Translations for other databases",
-    help("Generated from the blocks. Always run them line by line in the database and record the counts: field codes and subject headings differ."),
-    row(btn("Ovid MEDLINE", () => show("medline")), btn("Embase (Ovid)", () => show("embase")), btn("Web of Science", () => show("wos")),
-      btn("PsycInfo (EBSCO)", () => show("psycinfo")), btn("ACM DL", () => show("acm")),
-      btn("→ as database strategy", () => {
-        const st = parseStrategyText(toOvid(S.blocks, "medline").text, "From the PubMed blocks (Ovid MEDLINE)");
-        (S.strategies ||= []).push({ ...st, id: `st-blocks-${Date.now().toString(36)}`, imported: today(), source: "concept blocks" });
-        ctx.save(); ctx.rerender(); toast("Added under Database strategies: check it with the assistant there");
-      }, "ghost")), out);
+  DBS.forEach(d => { const b = btn(d.label, () => show(d.id), "sm"); b.dataset.db = d.id; pick.append(b); });
+  const c = card("Translations for other databases",
+    help("Generated from the blocks by rules that follow each platform's search help. They are not run in the subscription databases for you: run them there, record the counts, and let the known-paper check in step 4 tell you whether each string works. Field codes and subject headings differ, so adjust where the warnings say so."),
+    pick, out,
+    row(btn("→ as database strategy", () => {
+      const st = parseStrategyText(toOvid(S.blocks, "medline").text, "From the PubMed blocks (Ovid MEDLINE)");
+      (S.strategies ||= []).push({ ...st, id: `st-blocks-${Date.now().toString(36)}`, imported: today(), source: "concept blocks" });
+      ctx.save(); ctx.rerender(); toast("Added under Database strategies: check it with the assistant there");
+    }, "ghost sm"), h("span", { class: "muted small" }, "to edit the lines by hand, with the line-by-line translator")));
+  show(sessionStorage.getItem(key) || "medline");
+  return c;
+}
+
+// Europe PMC is open: run the translated string and see which known papers it finds (by PMID or DOI).
+async function testEpmc(q, known, host) {
+  clear(host).append(h("p", { class: "muted small" }, "Searching Europe PMC…"));
+  try {
+    const all = await europePmcPage(q, 1);
+    const ids = known.filter(k => k.pmid || k.doi);
+    let found = new Set();
+    if (ids.length) {
+      const idq = ids.map(k => (k.pmid ? `(EXT_ID:${k.pmid} AND SRC:MED)` : `DOI:"${k.doi}"`)).join(" OR ");
+      const res = await europePmcPage(`(${q}) AND (${idq})`, ids.length + 5);
+      const pm = new Set(res.results.map(x => x.pmid).filter(Boolean)), dois = new Set(res.results.map(x => String(x.doi || "").toLowerCase()).filter(Boolean));
+      found = new Set(ids.filter(k => (k.pmid && pm.has(String(k.pmid))) || (k.doi && dois.has(k.doi.toLowerCase()))));
+    }
+    clear(host).append(
+      h("p", {}, h("strong", {}, fmt(all.count)), " records in Europe PMC",
+        ids.length ? [" · ", badge(`${found.size} of ${ids.length} known papers found`, found.size === ids.length ? "ok" : "warn")] : h("span", { class: "muted small" }, " · add known papers (tab 1) to check recall")),
+      ids.length && found.size < ids.length ? h("ul", { class: "small" }, ids.filter(k => !found.has(k)).map(k => h("li", {}, "missed: ", k.title || k.doi || k.pmid, k.pmid ? h("span", { class: "muted" }, ` · PMID ${k.pmid}`) : ""))) : null,
+      help("A missed paper may not be in Europe PMC at all, or the string misses it: search its PMID or title there to tell which."));
+  } catch (e) { clear(host).append(h("p", { class: "muted small" }, `Europe PMC did not answer (${e.message}); try again later.`)); }
 }
 
 // PsycInfo and ACM go through the line-strategy translator: blocks → Ovid MEDLINE lines → target.

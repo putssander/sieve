@@ -1,0 +1,142 @@
+{
+ "results": [
+  {
+   "finding": "In the only randomised comparison, 100 doctoral researchers were assigned to a three-day structured writing retreat or a waitlist; the retreat reduced psychological distress (d = 1.57) and improved emotional (d = 1.84), psychological (d = 1.55) and social (d = 0.71) wellbeing. Writing confidence was not measured. [37887691]",
+   "components": {
+    "methodological_limitations": {
+     "concern": "minor",
+     "reason": "One preregistered randomised trial with a waitlist control [37887691]; outcomes were self-reported, participants could not be blinded and follow-up was two weeks."
+    },
+    "coherence": {
+     "concern": "none_or_very_minor",
+     "reason": ""
+    },
+    "adequacy": {
+     "concern": "serious",
+     "reason": "A single study [37887691]; the finding rests on one trial of 100 doctoral researchers in one programme, with no replication."
+    },
+    "relevance": {
+     "concern": "serious",
+     "reason": "The trial studied a structured writing retreat and mental health, not peer writing groups or writing confidence, which the review question asks about [37887691]."
+    }
+   },
+   "confidence": "low",
+   "explanation": "One well-conducted trial supports the effect on distress and wellbeing, but it rests on a single study and is only indirectly relevant to peer writing groups and writing confidence."
+  },
+  {
+   "finding": "In that trial, the productivity participants experienced during the retreat predicted lower distress (β = −0.29) and better wellbeing, so productivity, not confidence, is the writing-related mechanism studied. [37887691]",
+   "components": {
+    "methodological_limitations": {
+     "concern": "moderate",
+     "reason": "A secondary, correlational analysis within the trial [37887691]: perceived productivity was self-reported and not randomised, so it cannot show a mechanism."
+    },
+    "coherence": {
+     "concern": "none_or_very_minor",
+     "reason": ""
+    },
+    "adequacy": {
+     "concern": "serious",
+     "reason": "Data from one study only [37887691]."
+    },
+    "relevance": {
+     "concern": "serious",
+     "reason": "Productivity during a retreat is not writing confidence, and a retreat is not a peer writing group [37887691]."
+    }
+   },
+   "confidence": "very_low",
+   "explanation": "A single correlational analysis, indirect to the question, gives very little confidence that productivity is the relevant mechanism."
+  },
+  {
+   "finding": "A 15-day facilitated writing group programme for 20 master's thesis students lowered thesis procrastination from 72.3 to 67.3 directly after the programme and to 62.0 two weeks later (single group, double pretest). [34641947]",
+   "components": {
+    "methodological_limitations": {
+     "concern": "serious",
+     "reason": "Single group without a control group, 20 participants, two-week follow-up [34641947]; the double pretest only partly controls for time and regression to the mean."
+    },
+    "coherence": {
+     "concern": "none_or_very_minor",
+     "reason": ""
+    },
+    "adequacy": {
+     "concern": "serious",
+     "reason": "One small study [34641947]."
+    },
+    "relevance": {
+     "concern": "moderate",
+     "reason": "Master's thesis students rather than doctoral students, and procrastination rather than writing confidence [34641947]."
+    }
+   },
+   "confidence": "very_low",
+   "explanation": "One small uncontrolled study, of a related but different outcome and population."
+  },
+  {
+   "finding": "Retreat and group programmes report writing output rather than confidence: 11 manuscripts from 7 graduate students and 24 manuscripts from 14 trainees and 2 faculty in one psychology lab, and 60 of 81 planned publications (74%) published after six retreats, where research students were 18 of 112 attendees. [29177187, 39218864]",
+   "components": {
+    "methodological_limitations": {
+     "concern": "serious",
+     "reason": "Descriptive programme reports and post-retreat self-report without pretest or comparison [29177187]; a publication audit by the organisers [39218864]."
+    },
+    "coherence": {
+     "concern": "minor",
+     "reason": "Both report output, but counted differently (manuscripts drafted [29177187] versus publications [39218864])."
+    },
+    "adequacy": {
+     "concern": "moderate",
+     "reason": "Two studies, one small (7 to 16 participants) [29177187]; research students were a minority of attendees in the other [39218864]."
+    },
+    "relevance": {
+     "concern": "serious",
+     "reason": "Retreats rather than peer writing groups, mostly staff or lab members rather than doctoral students alone, and writing output rather than confidence [29177187, 39218864]."
+    }
+   },
+   "confidence": "low",
+   "explanation": "Consistent reports of output from two descriptive studies, with serious methodological limitations and limited relevance to doctoral students' confidence."
+  },
+  {
+   "finding": "Qualitative and reflective accounts describe accountability, flow-like writing, valued peer feedback and increased scholarly productivity, from 4 to 14 participants each. [31345510, 23937950]",
+   "components": {
+    "methodological_limitations": {
+     "concern": "moderate",
+     "reason": "One focus group study with a stated phenomenological approach [23937950]; the other is a reflective account by group members judged on its abstract only [31345510]."
+    },
+    "coherence": {
+     "concern": "minor",
+     "reason": "The accounts point the same way (accountability, peer feedback, productivity), though some participants felt unable to give feedback [23937950]."
+    },
+    "adequacy": {
+     "concern": "serious",
+     "reason": "Two small studies with 4 and 14 participants, one available as an abstract only [31345510, 23937950]."
+    },
+    "relevance": {
+     "concern": "moderate",
+     "reason": "Writing groups for PhD nursing students [31345510] and dictation with writing teams for junior scientists, not all doctoral students [23937950]."
+    }
+   },
+   "confidence": "low",
+   "explanation": "The themes are coherent, but they rest on two small studies, one known only from its abstract, with partial relevance to the question."
+  },
+  {
+   "finding": "Writing confidence appears only as an aim or a suggested benefit (a virtual writing community for 20 master's and PhD students, a retreat series, a dictation programme); the two papers without an open full text were judged on their abstracts. [40915763, 39218864, 23937950]",
+   "components": {
+    "methodological_limitations": {
+     "concern": "serious",
+     "reason": "Abstract-only reflection [40915763]; a suggestion by the authors without data on confidence [23937950]; confidence named as an aim but not measured [39218864]."
+    },
+    "coherence": {
+     "concern": "none_or_very_minor",
+     "reason": ""
+    },
+    "adequacy": {
+     "concern": "serious",
+     "reason": "None of the three studies measured writing confidence [40915763, 39218864, 23937950]."
+    },
+    "relevance": {
+     "concern": "minor",
+     "reason": "The papers address writing confidence only as an aim or a hoped-for benefit of group writing [40915763, 39218864, 23937950]."
+    }
+   },
+   "confidence": "low",
+   "explanation": "The finding that confidence is named but not measured is well supported by what the papers report, but it rests on thin data, partly abstracts only."
+  }
+ ]
+}

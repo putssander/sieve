@@ -4,7 +4,10 @@
 import { PURPOSES } from "./review-plan.js";
 
 export const DECISIONS = ["Include", "Exclude", "Exclude, but save for snowballing", "Unclear"];
-export const SYSTEM_SCREEN = "You are a careful systematic-review screening assistant. You screen papers against fixed eligibility criteria and return ONLY JSON matching the requested schema.";
+// The "checks" instruction is here, not only in the schema: local servers (vLLM, Ollama) enforce a schema without showing
+// its descriptions to the model, which then fills the field with filler. The system text is not part of the answer
+// fingerprints (scanKeys), so recorded answers still replay.
+export const SYSTEM_SCREEN = "You are a careful systematic-review screening assistant. You screen papers against fixed eligibility criteria and return ONLY JSON matching the requested schema. Start with \"checks\": for every criterion one short line with the deciding fact copied from the source and whether it meets the criterion (e.g. \"[design] 11 patients; more than 10: Yes\"; compare numbers carefully). Only then judge each criterion; the decision comes last and follows from the criteria.";
 export const SYSTEM_EXTRACT = "You are a careful systematic-review data-extraction assistant. You extract only what the paper reports, with short verbatim quotes as evidence, and return ONLY JSON matching the requested schema.";
 export const SYSTEM_SEARCH = "You are an expert information specialist who builds and peer-reviews (PRESS) systematic search strategies. Return ONLY JSON matching the requested schema.";
 
@@ -18,7 +21,8 @@ const batch = (item) => obj({ results: arr(item) });
 // and a text that is still too long keeps its beginning (abstract, methods) plus the paragraphs with the
 // most results content (metric names, numbers, tables), in their original order, gaps marked "[…]".
 const RESULT_WORDS = /\b(precision|recall|f1|f-?score|f-?measure|auroc|auc|roc|sensitivity|specificity|ppv|npv|accuracy|kappa|micro|macro|table)\b/gi;
-export function fitText(text, max) {
+// focus: optional extra words (e.g. from the eligibility criteria) whose paragraphs and table rows are kept first.
+export function fitText(text, max, focus = null) {
   let t = String(text || "");
   const refs = [...t.matchAll(/\n\s*(references|bibliography|literature cited|reference list)\s*\n/gi)].pop();
   if (refs && refs.index > t.length * 0.5) t = `${t.slice(0, refs.index)}\n[reference list omitted]`;
@@ -27,12 +31,30 @@ export function fitText(text, max) {
   const keep = new Set();
   let used = 0, i = 0;
   for (; i < paras.length && used + paras[i].length + 2 <= max * 0.45; i++) { keep.add(i); used += paras[i].length + 2; }
-  const score = s => (s.match(RESULT_WORDS) || []).length * 3 + (s.match(/\d+(?:\.\d+)?\s*%|\b0\.\d{2,}\b/g) || []).length;
-  const ranked = paras.map((s, k) => ({ k, s, n: score(s) })).filter(x => x.k >= i && x.n > 0).sort((a, b) => b.n - a.n || a.k - b.k);
+  // Focus words count by rarity in this text (a word in most paragraphs, like "patients", adds little; "bacteria" in
+  // three paragraphs adds much), and paragraphs rank by density, so a short table row with the answer beats a long
+  // paragraph that merely repeats common words.
+  const hits = s => (focus ? (s.match(focus) || []).map(w => w.toLowerCase()) : []);
+  const df = new Map();
+  for (const s of paras) for (const w of new Set(hits(s))) df.set(w, (df.get(w) || 0) + 1);
+  const idf = w => Math.log((paras.length + 1) / ((df.get(w) || 0) + 1));
+  const score = s => (s.match(RESULT_WORDS) || []).length * 3 + hits(s).reduce((sum, w) => sum + idf(w) * 2, 0) + (s.match(/\d+(?:\.\d+)?\s*%|\b0\.\d{2,}\b/g) || []).length;
+  // Without focus words the ranking is the original one (by score), so every prompt, and its recorded answer, stays the same.
+  const ranked = paras.map((s, k) => ({ k, s, n: score(s) })).filter(x => x.k >= i && x.n > 0)
+    .map(x => ({ ...x, d: focus ? x.n / Math.sqrt(x.s.length + 40) : x.n })).sort((a, b) => b.d - a.d || a.k - b.k);
   for (const x of ranked) { if (used + x.s.length + 2 > max) continue; keep.add(x.k); used += x.s.length + 2; }
   const ks = [...keep].sort((a, b) => a - b);
   return ks.map((k, j) => (j && k !== ks[j - 1] + 1 ? "[…]\n\n" : "") + paras[k]).join("\n\n");
 }
+
+// The full texts behind the excerpts in recent prompts, so a call to a model with a small context window can
+// shorten just the excerpts (llm.js fitToContext) while the prompt, and its fingerprint, stay the same everywhere else.
+const excerpts = new Map();
+function rememberExcerpt(fitted, text) {
+  excerpts.delete(fitted); excerpts.set(fitted, text);
+  while (excerpts.size > 64) excerpts.delete(excerpts.keys().next().value);
+}
+export const excerptsIn = prompt => [...excerpts].filter(([fitted]) => fitted.length > 400 && prompt.includes(fitted));
 
 export function sourceBlock(rec, text = "", maxChars = 16000) {
   const lines = [
@@ -45,7 +67,7 @@ export function sourceBlock(rec, text = "", maxChars = 16000) {
     rec.doi && `DOI: ${rec.doi}`,
     `ABSTRACT: ${rec.abstract || "(no abstract available)"}`,
   ];
-  if (text) lines.push(`FULL_TEXT_EXCERPT: ${fitText(text, maxChars)}`);
+  if (text) { const fitted = fitText(text, maxChars); rememberExcerpt(fitted, text); lines.push(`FULL_TEXT_EXCERPT: ${fitted}`); }
   return lines.filter(Boolean).join("\n");
 }
 
@@ -53,16 +75,32 @@ export function sourceBlock(rec, text = "", maxChars = 16000) {
 export function screeningSchema(project) {
   const ids = project.criteria.map(c => c.id);
   const decisions = project.criteria.some(c => c.fail_decision === DECISIONS[2]) ? DECISIONS : DECISIONS.filter(d => d !== DECISIONS[2]);
+  // Order matters: models write the fields in this order, so the facts ("checks") come before the judgements and the
+  // decision comes last. With the decision first, a model commits before it has reasoned (reproduction of Langford
+  // 2020: "12 patients ... not more than 10", then "Wait, 12 is more than 10" after the No was already written).
   return obj({
     id: str("PAPER_ID exactly as given"),
-    decision: { type: "string", enum: decisions },
+    checks: str("Before judging: one short line per criterion with the deciding fact from the source and whether it meets the criterion, e.g. '[design] 12 patients; more than 10: Yes'"),
     criteria: obj(Object.fromEntries(ids.map(id => [id, { type: "string", enum: ["Yes", "No", "Unclear"] }]))),
     failed_criteria: arr(obj({ criterion: { type: "string", enum: ids }, evidence_quote: str("<= 25 words, verbatim from the source"), interpretation: str() })),
+    decision: { type: "string", enum: decisions },
     primary_exclusion_reason: str("Single main reason; 'N/A' if included"),
     eligibility_evidence: str("If included: one short paragraph with short verbatim quotes per criterion; otherwise ''"),
     screening_note: str(),
     needs_human_review: { type: "boolean" },
   });
+}
+
+// The decision follows from the criteria by the rule the prompt states (SCREEN_RULES); a model's own decision field is
+// not trusted when it disagrees. Returns the decision and, if the model's differed, what it said.
+export function decisionFromCriteria(project, json) {
+  const judged = project.criteria.map(c => [c, json?.criteria?.[c.id]]);
+  if (!json?.criteria || judged.some(([, v]) => !["Yes", "No", "Unclear"].includes(v))) return { decision: json?.decision, changed: null };
+  const no = judged.find(([, v]) => v === "No");
+  const decision = no ? (no[0].fail_decision === DECISIONS[2] ? DECISIONS[2] : "Exclude") : judged.every(([, v]) => v === "Yes") ? "Include" : "Unclear";
+  const said = String(json.decision || "");
+  const same = said.toLowerCase().startsWith(decision.toLowerCase().slice(0, 4)) && (decision !== "Exclude" || !/snowball/i.test(said));
+  return { decision, changed: same ? null : said };
 }
 
 function criteriaText(project) {

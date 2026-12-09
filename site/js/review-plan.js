@@ -58,6 +58,61 @@ export const REVIEW_TYPES = {
   },
 };
 
+// What a protocol follows per review type: the protocol standard (with its version), the method it rests on, where to
+// register it and the reporting checklist. Step 1 starts from these. DOIs checked against Crossref (2026-12-08).
+const CH = "https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current";
+export const TYPE_PROTOCOLS = {
+  systematic: {
+    protocol: { name: "PRISMA-P 2015", url: "https://www.prisma-statement.org/protocols", cite: "Moher D et al. Syst Rev 2015;4:1" },
+    method: { name: "Cochrane Handbook v6.5.1 (2025)", url: CH },
+    register: { name: "PROSPERO (health outcomes) or OSF Registries", url: "https://www.crd.york.ac.uk/prospero/" },
+    report: { name: "PRISMA 2020", url: "https://www.prisma-statement.org/prisma-2020" },
+  },
+  scoping: {
+    protocol: { name: "JBI scoping review protocol guidance 2022", url: "https://doi.org/10.11124/JBIES-21-00242", cite: "Peters MDJ et al. JBI Evid Synth 2022;20(4):953-68" },
+    method: { name: "JBI scoping review guidance 2020", url: "https://doi.org/10.11124/JBIES-20-00167", cite: "Peters MDJ et al. JBI Evid Synth 2020;18(10):2119-26" },
+    register: { name: "OSF Registries (PROSPERO does not register scoping reviews)", url: "https://osf.io/registries" },
+    report: { name: "PRISMA-ScR 2018", url: "https://www.prisma-statement.org/scoping" },
+  },
+  narrative: {
+    protocol: null,
+    note: "No protocol standard: write down how you will choose and organise the literature.",
+    method: { name: "SANRA 2019 (quality of narrative reviews)", url: "https://doi.org/10.1186/s41073-019-0064-8", cite: "Baethge C et al. Res Integr Peer Rev 2019;4:5" },
+    register: null,
+    report: { name: "your discipline's or journal's guidance" },
+  },
+  rapid: {
+    protocol: { name: "Cochrane rapid review guidance 2024", url: "https://doi.org/10.1136/bmj-2023-076335", cite: "Garritty C et al. BMJ 2024;384:e076335" },
+    method: { name: "Cochrane Handbook v6.5.1 (2025), streamlined as planned", url: CH },
+    register: { name: "PROSPERO (health outcomes) or OSF Registries", url: "https://www.crd.york.ac.uk/prospero/" },
+    report: { name: "PRISMA 2020, with the streamlined methods reported", url: "https://www.prisma-statement.org/prisma-2020" },
+  },
+  umbrella: {
+    protocol: { name: "JBI umbrella review method 2015", url: "https://doi.org/10.1097/XEB.0000000000000055", cite: "Aromataris E et al. Int J Evid Based Healthc 2015;13(3):132-40" },
+    method: { name: "Cochrane Handbook v6.5.1 (2025), ch. V: overviews of reviews", url: `${CH}/chapter-v` },
+    register: { name: "PROSPERO (health outcomes) or OSF Registries", url: "https://www.crd.york.ac.uk/prospero/" },
+    report: { name: "PRIOR 2022", url: "https://doi.org/10.1136/bmj-2022-070849", cite: "Gates M et al. BMJ 2022;378:e070849" },
+  },
+};
+// Step 1 starts from the review type; the purpose is kept for prompts and advice: an update when the review is kept
+// current, otherwise the usual purpose of that type.
+export const TYPE_PURPOSE = { systematic: "answer", scoping: "map", narrative: "background", rapid: "decision", umbrella: "answer" };
+
+// Every review type uses the same eight steps in Sieve; what differs is how much each step asks. One letter per step
+// (protocol, search, records, verify, full text, screening, extraction, report): f = full, l = lighter, o = optional.
+// Systematic, rapid, scoping and the quick scan follow the per-step comparison in methods.js (Cochrane Handbook and
+// MECIR; Garritty et al. 2024; JBI Manual and PRISMA-ScR). Narrative and umbrella reviews have no route of their own
+// there: their notes say so instead of inventing one.
+export const PATH_STEPS = ["Protocol", "Search", "Records", "Verify", "Full text", "Screening", "Extraction", "Report"];
+export const TYPE_PATHS = {
+  systematic: { steps: "ffffffff", note: "Every step in full: two people screen full texts and extract outcome data; risk of bias with a validated tool." },
+  rapid: { steps: "flfffllf", note: "Streamlined, decided in advance: at least two databases; one person screens after a pilot, a second verifies extraction." },
+  scoping: { steps: "fffffflf", note: "Chart what studies did rather than pool their results; quality appraisal is optional." },
+  narrative: { steps: "llofflll", note: "No fixed route: explain how you chose and organised the literature; no exhaustive search claimed." },
+  umbrella: { steps: "ffffffff", note: "Every step in full, but you search for reviews, not studies, appraise each review and check their overlap." },
+  scan: { steps: "flfolllf", note: "Open databases only, open-access texts only, no reference checks; labelled an evidence scan, not a review." },
+};
+
 export const QUESTION_EXAMPLES = [
   { id: "writing", name: "Education", question: "Do peer writing groups improve doctoral students’ writing confidence compared with working alone?", purpose: "answer", type: "systematic" },
   { id: "implementation", name: "Health & technology", question: "How are implementation frameworks used to introduce AI in hospitals, and where are the research gaps?", purpose: "map", type: "scoping" },
@@ -90,6 +145,7 @@ export function applyReviewPlan(protocol, draft) {
   protocol.question = draft.question.trim();
   protocol.purpose = draft.purpose;
   protocol.review_type = draft.type;
+  protocol.type_chosen = true;         // chosen by a person (the default type alone is not a choice)
   protocol.maintenance = draft.purpose === "update" ? draft.maintenance || "update" : "one-off";
   if (draft.exampleId) protocol.starter_example = draft.exampleId;
   else delete protocol.starter_example;

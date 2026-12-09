@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="ui.css"><title>Sieve full texts</title></head>
+<body class="popup">
+  <header><img src="icons/icon-48.png" alt="" width="24" height="24"><b>Sieve · full texts</b> <span id="version" class="muted small"></span></header>
+  <p class="muted">Collects the PDFs of papers in your review: open-access copies first, then through your own access in this browser, one paper at a time.</p>
+  <div id="access" hidden class="note warn">
+    <p><b>One permission first.</b> To open article pages in this browser, Sieve needs permission to read them.</p>
+    <button id="allow" class="primary">Allow</button>
+  </div>
+  <div id="state" class="state" role="status" aria-live="polite"></div>
+  <div id="needs" class="note warn" hidden><p><b>Your turn:</b> <span id="needsText"></span></p><p id="countdown" class="muted small"></p><button id="continue" class="primary">I'm done, continue</button> <button id="skip">Skip this paper</button></div>
+  <label for="dois"><b>1.</b> Paste DOIs (one per line)</label>
+  <textarea id="dois" rows="5" placeholder="10.1093/jamia/ocz018&#10;10.1002/cpt.70100"></textarea>
+  <p id="doiCount" class="muted small"></p>
+  <div class="row"><button id="start" class="primary">2. Get the PDFs</button><button id="stop" disabled>Stop</button><a href="#" id="settings">Settings</a></div>
+  <p id="routes" class="muted small"></p>
+  <p class="small"><b>Subscription papers:</b> be on the university network or connect to the university VPN first (or set your library link in Settings). Publishers recognise your access by your network.</p>
+  <p class="muted small">The PDFs are saved in your Downloads folder, in <span id="folder">sieve-pdfs</span>. In Sieve: Full text → “Add a folder…”, or import them in EndNote / Zotero.</p>
+  <div id="result"></div>
+  <details id="logBox" hidden><summary class="small">Details: what Sieve tried per paper</summary><ol id="log" class="small log"></ol></details>
+  <div id="status" hidden></div>
+  <script src="popup.js"></script>
+</body></html>

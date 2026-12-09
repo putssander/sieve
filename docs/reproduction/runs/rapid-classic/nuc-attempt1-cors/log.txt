@@ -1,0 +1,8 @@
+2026-12-07T12:33:57.087Z rapid-classic · gemma4-12b
+project p-mxd95374: question typed on the home page, purpose answer, type rapid, quick scan opened
+saved on the project: type rapid, purpose answer, period {"from":"2019-01-01","to":"2020-04-16"}
+auto mode started
+auto mode is no longer running and did not finish
+auto mode stopped after 0.5 min · 0 AI calls · 0 records
+recall: found 0/24, kept 0/24, full text 0/24, cited 0/24 · cost $0.00
+report: docs/reproduction/rapid-classic.nuc.md

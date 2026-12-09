@@ -1,0 +1,11 @@
+2026-12-07T12:11:42.211Z rapid-classic · gpt-6.1-terra
+project p-mxd8ch7b: question typed on the home page, purpose answer, type rapid, quick scan opened
+saved on the project: type rapid, purpose answer, period {"from":"2019-01-01","to":"2020-04-16"}
+auto mode started
+  · Plan drafted
+  · Search: PubMed and Europe PMC, live
+  · Summary…
+  · Introduction and discussion…
+auto mode finished after 2.0 min · 3 AI calls · 0 records
+recall: found 0/24, kept 0/24, full text 0/24, cited 0/24 · cost $0.00
+report: docs/reproduction/rapid-classic.md

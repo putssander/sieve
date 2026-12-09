@@ -1,0 +1,193 @@
+{
+  "id": "umbrella-classic",
+  "type": "umbrella",
+  "era": "classic",
+  "citation": "Stiglic N, Viner RM (2019). Effects of screentime on the health and well-being of children and adolescents: a systematic review of reviews. BMJ Open 9(1):e023191.",
+  "doi": "10.1136/bmjopen-2018-023191",
+  "pmid": "30606703",
+  "pmcid": "PMC6326346",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6326346/",
+  "published_online": "2019-01-03",
+  "training_overlap_risk": true,
+  "cited_by": {
+    "count": 647,
+    "source": "Europe PMC REST API citedByCount (EXT_ID:30606703 SRC:MED)",
+    "date_checked": "2026-12-07"
+  },
+  "question": "\"Our review question was 'What is the evidence for health and well-being effects of screentime in children and adolescents?'\" (Methods, Review question). Abstract, Objectives: \"To systematically examine the evidence of harms and benefits relating to time spent on screens for children and young people's (CYP) health and well-being, to inform policy.\"",
+  "question_for_sieve": "What are the effects of screen time on the health and well-being of children and adolescents?",
+  "purpose": "answer",
+  "framework": {
+    "name": "PECO",
+    "elements": {
+      "P": "Children or adolescents aged 0-18 years (wider age ranges eligible if children/adolescents reported separately)",
+      "E": "Screentime: time spent on screens of any type (television, computer, video games, mobile), self-reported or measured, separated from other sedentary behaviour",
+      "C": "Lower or no screentime (implicit; associations across levels of screentime)",
+      "O": "Any health or well-being outcome (body composition, diet/energy intake, mental health, cardiovascular risk, fitness, cognition/attainment, sleep, pain, asthma)"
+    }
+  },
+  "eligibility": [
+    "Systematic reviews that systematically searched and reviewed the literature using prespecified protocols",
+    "Examined children or adolescents from 0 to 18 years (wider age range eligible if data on children/adolescents provided separately)",
+    "Assessed and reported screentime (time on screens of any type, self-report or measured/observed)",
+    "Examined health and well-being impacts on children or adolescents",
+    "Excluded: reviews in which screentime was not defined adequately or not separated from other sedentary behaviour (reviews of overall sedentary behaviour included only if screentime findings were reported separately)",
+    "Where authors updated a review that included all previous studies, only the later review was included"
+  ],
+  "search": {
+    "databases": [
+      "Medline",
+      "Embase",
+      "PsycINFO",
+      "CINAHL"
+    ],
+    "period_from": null,
+    "date_searched": "2018-02",
+    "limits": "\"We did not limit studies by date or language.\" Publication type limited to 'systematic review, with or without meta-analysis'. Identified relevant reviews were hand-searched for additional references.",
+    "quote": "We searched electronic databases (Medline, Embase, PsycINFO and CINAHL) in February 2018.",
+    "date_note": "The review gives the month only (\"in February 2018\"); the run ends the period on 2018-02-28."
+  },
+  "appraisal": "Adapted version of AMSTAR; reviews characterised as high, medium or low quality using stated criteria (1 high, 9 medium, 3 low). Quality of primary studies was not assessed. Overlap: Table 1 reports for each review the percentage of its studies also included in any other included review (0% to 22%); no formal overlap statistic and no reviews excluded for overlap, except that where authors updated a review including all previous studies only the later review was included. No quantitative pooling across reviews; strength of evidence graded by consistency across reviews weighted by AMSTAR quality and primary-study design (strong / moderately strong / moderate / weak).",
+  "included": [
+    {
+      "first_author": "Marsh",
+      "year": 2013,
+      "title": "The non-advertising effects of screen-based sedentary activities on acute eating behaviours in children, adolescents, and young adults. A systematic review",
+      "pmid": "24001394",
+      "doi": "10.1016/j.appet.2013.08.017",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Costigan",
+      "year": 2013,
+      "title": "The health indicators associated with screen-based sedentary behavior among adolescent girls: a systematic review",
+      "pmid": "23299000",
+      "doi": "10.1016/j.jadohealth.2012.07.018",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Duch",
+      "year": 2013,
+      "title": "Screen time use in children under 3 years old: a systematic review of correlates",
+      "pmid": "23967799",
+      "doi": "10.1186/1479-5868-10-102",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Tremblay",
+      "year": 2011,
+      "title": "Systematic review of sedentary behaviour and health indicators in school-aged children and youth",
+      "pmid": "21936895",
+      "doi": "10.1186/1479-5868-8-98",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "van Ekris",
+      "year": 2016,
+      "title": "An evidence-update on the prospective relationship between childhood sedentary behaviour and biomedical health indicators: a systematic review and meta-analysis",
+      "pmid": "27256486",
+      "doi": "10.1111/obr.12426",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Carson",
+      "year": 2016,
+      "title": "Systematic review of sedentary behaviour and health indicators in school-aged children and youth: an update",
+      "pmid": "27306432",
+      "doi": "10.1139/apnm-2015-0630",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "LeBlanc",
+      "year": 2012,
+      "title": "Systematic review of sedentary behaviour and health indicators in the early years (aged 0-4 years)",
+      "pmid": "22765839",
+      "doi": "10.1139/h2012-063",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Pearson",
+      "year": 2011,
+      "title": "Sedentary behavior and dietary intake in children, adolescents, and adults. A systematic review",
+      "pmid": "21767726",
+      "doi": "10.1016/j.amepre.2011.05.002",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Hoare",
+      "year": 2016,
+      "title": "The associations between sedentary behaviour and mental health among adolescents: a systematic review",
+      "pmid": "27717387",
+      "doi": "10.1186/s12966-016-0432-4",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Suchert",
+      "year": 2015,
+      "title": "Sedentary behavior and indicators of mental health in school-aged children and adolescents: A systematic review",
+      "pmid": "25895839",
+      "doi": "10.1016/j.ypmed.2015.03.026",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Wu",
+      "year": 2017,
+      "title": "The influence of physical activity, sedentary behavior on health-related quality of life among the general population of children and adolescents: A systematic review",
+      "pmid": "29121640",
+      "doi": "10.1371/journal.pone.0187668",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "de Oliveira",
+      "year": 2016,
+      "title": "Physical Activity, Sedentary Behavior, Cardiorespiratory Fitness and Metabolic Syndrome in Adolescents: Systematic Review and Meta-Analysis of Observational Evidence",
+      "pmid": "27997601",
+      "doi": "10.1371/journal.pone.0168503",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Hale",
+      "year": 2015,
+      "title": "Screen time and sleep among school-aged children and adolescents: a systematic literature review",
+      "pmid": "25193149",
+      "doi": "10.1016/j.smrv.2014.07.007",
+      "in_pubmed": true
+    }
+  ],
+  "n_included": 13,
+  "main_conclusion": {
+    "quote": "There is evidence that higher levels of screentime is associated with a variety of health harms for CYP, with evidence strongest for adiposity, unhealthy diet, depressive symptoms and quality of life. Evidence to guide policy on safe CYP screentime exposure is limited.",
+    "location": "Abstract, Conclusions"
+  },
+  "key_findings": [
+    {
+      "quote": "We found moderately strong evidence for associations between screentime and greater obesity/adiposity and higher depressive symptoms; moderate evidence for an association between screentime and higher energy intake, less healthy diet quality and poorer quality of life.",
+      "location": "Abstract, Results"
+    },
+    {
+      "quote": "There was no or insufficient evidence for an association of screentime with eating disorders or suicidal ideation, individual cardiovascular risk factors, asthma prevalence or pain.",
+      "location": "Abstract, Results"
+    },
+    {
+      "quote": "Evidence for threshold effects was weak. We found weak evidence that small amounts of daily screen use is not harmful and may have some benefits.",
+      "location": "Abstract, Results"
+    },
+    {
+      "quote": "13 reviews were identified (1 high quality, 9 medium and 3 low quality).",
+      "location": "Abstract, Results"
+    },
+    {
+      "quote": "These data broadly support policy action to limit screen use by CYP because of evidence of health harms across a broad range of domains of physical and mental health.",
+      "location": "Main text, Conclusions"
+    }
+  ],
+  "direction": "Higher screentime associated with health harms in children/adolescents, strongest (moderately strong) for adiposity and depressive symptoms, moderate for unhealthy diet and lower quality of life; weak or no evidence for other outcomes and for a safe threshold.",
+  "notes": "Chosen because: 647 citations (Europe PMC citedByCount, checked 2026-12-07), CC BY open access in PMC, authors call it a 'systematic review of reviews' and state 'Systematic reviews of reviews (RoR or umbrella reviews)' (Introduction); only 13 included reviews, all resolved to PubMed (13/13 PMIDs: 11 via DOI search, de Oliveira 2016 and Hale & Guan 2015 via title/author search because the reference list gives no DOI); PROSPERO CRD42018089483. Its exposure-outcome question is broader than an intervention question (any health outcome), so Sieve screening must judge many outcome domains. date_searched set to null because the paper gives only the month ('in February 2018'); for a Sieve run use 2018-02-28 as the end of the search window (no lower bound: no date limit). Only 13 reviews from 161 full texts means many on-topic sedentary-behaviour reviews were excluded because they did not separate screentime from other sedentary behaviour; Sieve keeping such reviews would be a disagreement in eligibility judgement, not necessarily a miss. Source inconsistencies: Table 1 cites Suchert et al as reference 10 (Tremblay's number) while Table 2 and the reference list give 21; Table 2 spells Duch as 'Dutch'; reference 23 is garbled in the reference list ('Goncalves de Oliveira R, Pinto Guedes D, Activity P, et al. Cardiorespiratory Fitness and Metabolic Syndrome...'), the PubMed record (PMID 27997601) has first author de Oliveira RG and the full title used here; reference 24 (Hale & Guan) is titled 'A systematic review' in the reference list but 'a systematic literature review' in PubMed (PubMed title used). Abstract Conclusions say 'There is evidence', the main-text Conclusions say 'There is considerable evidence'. Purpose set to 'answer' (the review question); the authors' stated aim is 'to inform policy', so 'decision' is a defensible alternative. training_overlap_risk is true by design (2019 classic). Published online date from Europe PMC firstPublicationDate and the article's pub-date (3 January 2019).",
+  "verified_from": [
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE%3A%28%22umbrella%20review%22%20OR%20%22overview%20of%20systematic%20reviews%22%20OR%20%22review%20of%20reviews%22%20OR%20%22overview%20of%20reviews%22%29%20AND%20OPEN_ACCESS%3Ay%20AND%20IN_PMC%3Ay&format=json&resultType=lite&pageSize=40&sort=CITED%20desc",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6326346/fullTextXML",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30606703%20AND%20SRC:MED&format=json&resultType=core",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=<doi>[doi]&retmode=json (one query per included review DOI)",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=27997601,27540566,25193149&retmode=json"
+  ]
+}

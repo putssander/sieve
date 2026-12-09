@@ -1,0 +1,14 @@
+2026-12-07T15:14:17.104Z records: 5043 (docs/reproduction/runs/rapid-classic/full-nuc-trial/records.jsonl, local only)
+2026-12-07T15:14:17.113Z second reader: gpt-6.2-sol reads the full texts kept by run "nuc-trial" · budget $2
+2026-12-07T15:14:17.131Z ft: 33 papers, 0 answered earlier, 33 to screen with gpt-6.2-sol (6 at a time)
+2026-12-07T15:15:21.097Z ft: done in 1.1 min · 0 errors
+2026-12-07T15:15:21.098Z title/abstract: kept 80 of 123; included studies kept 23 of 23 found
+2026-12-07T15:15:21.139Z recall: search 23/24, title/abstract 23/24, full text 10/24, included 7/24 · extra candidates 0 · $0.49
+2026-12-07T15:15:21.139Z report: docs/reproduction/rapid-classic.full-sol-trial.md
+2026-12-07T15:15:54.578Z records: 5043 (docs/reproduction/runs/rapid-classic/full-nuc-trial/records.jsonl, local only)
+2026-12-07T15:15:54.585Z second reader: gpt-6.2-sol reads the full texts kept by run "nuc-trial" · budget $2
+2026-12-07T15:15:54.628Z ft: 33 papers, 0 answered earlier, 33 to screen with gpt-6.2-sol (6 at a time)
+2026-12-07T15:17:00.261Z ft: done in 1.1 min · 0 errors
+2026-12-07T15:17:00.262Z title/abstract: kept 80 of 123; included studies kept 23 of 23 found
+2026-12-07T15:17:00.279Z recall: search 23/24, title/abstract 23/24, full text 10/24, included 7/24 · extra candidates 0 · $0.50
+2026-12-07T15:17:00.279Z report: docs/reproduction/rapid-classic.full-sol-trial.md

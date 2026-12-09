@@ -1,19 +1,21 @@
-import { stepIntro } from "../disclosure.js";
+import { stepIntro, fromOtherTool } from "../disclosure.js";
 // Step 7: data extraction. The form (fields, groups, answer options, core items) is imported from
 // an Excel extraction sheet or built here; models fill it with a quote per value; you verify cell by
 // cell; the result is exported in the form's own layout and summarised in pivot tables.
 
 import { h, clear, toast, pickFile, XLSX, slug, quoteInSource, esc, fmt } from "../util.js";
-import { card, btn, help, row, table, modal, badge, select, input, textarea, field, runPanel } from "../ui.js";
+import { card, btn, help, row, table, modal, badge, select, input, textarea, field, runPanel, needsFirst, laterLine, stepTabs } from "../ui.js";
 import { SYSTEM_EXTRACT, extractionPrompt, extractionSchema, extractionBatchSchema, applicableFields, sourceBlock, recordValue, modelFields } from "../prompts.js";
 import { getText } from "../store.js";
 import { active } from "./records.js";
 import { checkRun, agreement } from "../extractcheck.js";
 import { showEvidence } from "./evidence.js";
 import { consensus, isInclude, sourceText } from "./screening.js";
-import { robCard } from "./rob.js";
+import { robCard, robDone } from "./rob.js";
 import { secondReviewerCard } from "./team.js";
+import { synthesisCard } from "./synthesis.js";
 
+const SECOND_INTRO = "Outcome data by two people independently (MECIR C46, mandatory; C45 for study characteristics), risk of bias by two people (C53). Rapid reviews: a second person verifies critical data and risk of bias (rec. 12, 16). The second reviewer works in a blind copy.";
 const EMPTY = v => v === undefined || v === null || v === "" ;
 const isNR = v => /^(nr|na|n\/a|not reported|-)$/i.test(String(v || "").trim());
 
@@ -41,26 +43,42 @@ export async function render(m, ctx) {
   ex.human ||= {};
   m.append(stepIntro("extraction", "Import your extraction sheet as the form, let a model propose every value with a verbatim quote, then verify cell by cell. "
     + "Green = verified by you · red = models disagree · ❝✗ = quote not found in the text."));
-  m.append(formCard(ctx));
-  if (!ex.fields.length) return;
-
+  m.append(fromOtherTool("extraction", "Have an extraction form already, e.g. an Excel sheet or a form from Covidence or SRDR+? Import it: its columns become the fields Sieve fills in and you verify.",
+    btn("Import form from Excel", () => importForm(ctx), ex.fields.length ? "" : "primary")));
+  if (!active(p).length) { m.append(needsFirst("There are no records yet: import your search results in step 3, then screen them in step 6.", `#/p/${p.id}/records`, "Go to step 3: Records")); return; }
   const recs = included(p);
+  if (!recs.length) {
+    m.append(h("section", { class: "card needs-first" }, h("p", {}, "No included studies yet: decide which records to include in step 6 first."),
+      row(h("a", { class: "btn primary", href: `#/p/${p.id}/screening` }, "Go to step 6: Screening"),
+        btn(`Screened outside Sieve? Include all ${active(p).length} records`, () => {
+          if (!confirm(`Mark all ${active(p).length} unique records as included (full text), with the note "screened outside Sieve"?`)) return;
+          for (const r of active(p)) {
+            p.screening.human[r.rid] ||= { decision: "Include", note: "screened outside Sieve" };
+            (p.screening.human_ft ||= {})[r.rid] = { decision: "Include", note: "screened outside Sieve" };
+          }
+          ctx.save(); ctx.rerender();
+        }, "ghost"))));
+    return;
+  }
   const texts = {};
   await Promise.all(recs.map(async r => (texts[r.rid] = await getText(p.id, r.rid))));
-  const host = h("div");
-  m.append(card(`Extract · ${recs.length} included records`,
-    !recs.length ? h("div", {}, help("No included records yet: include records in step 6 (your decision, or models that agree)."),
-      active(p).length ? row(btn(`These ${active(p).length} records were screened outside Sieve: include them all`, () => {
-        if (!confirm(`Mark all ${active(p).length} unique records as included (full text), with the note "screened outside Sieve"?`)) return;
-        for (const r of active(p)) {
-          p.screening.human[r.rid] ||= { decision: "Include", note: "screened outside Sieve" };
-          (p.screening.human_ft ||= {})[r.rid] = { decision: "Include", note: "screened outside Sieve" };
-        }
-        ctx.save(); ctx.rerender();
-      }, "primary"), h("span", { class: "muted small" }, "use this when you start at extraction with an already screened list")) : null) : null,
-    recs.length ? host : null));
-  if (recs.length) {
-    const runs = Object.keys(ex.runs);
+
+  // Tabs: one part of the extraction at a time; the first unfinished part opens.
+  const runs = Object.keys(ex.runs);
+  const checked = recs.filter(r => Object.values(ex.human[r.rid] || {}).some(v => !EMPTY(v))).length;
+  const first = !ex.fields.length ? "form" : !runs.length && !checked ? "extract" : checked < recs.length ? "verify" : !robDone(p, recs) ? "rob" : "verify";
+  const T = stepTabs(`extraction-tab:${p.id}`, [["form", `Form${ex.fields.length ? ` (${ex.fields.length} fields)` : ""}`, 0], ["extract", "Extract with AI"],
+    ["verify", "Verify values", 1], ["rob", "Risk of bias", 2], ["people", "Second reviewer"], ["tables", "Summary tables"], ["synthesis", "Meta-analysis"]], first);
+  m.append(T.bar);
+  m.appendChild(T.pane("form")).append(formCard(ctx));
+  const later = (what) => laterLine(what, "after the form has fields (tab 1)");
+
+  // 2 extract: a model proposes every value with a quote
+  const extract = m.appendChild(T.pane("extract"));
+  if (!ex.fields.length) extract.append(later("Let a model propose the values"));
+  else {
+    const host = h("div");
+    extract.append(card(`Extract · ${recs.length} included records`, host));
     const pick = recs.filter(r => !runs.some(id => ex.runs[id].results?.[r.rid]));
     host.append(help(`Records not yet extracted by any run: ${pick.length}. `, ex.core_until_year ? `Papers up to ${ex.core_until_year} get only the core (bold) items.` : ""));
     host.append(runPanel({
@@ -76,18 +94,30 @@ export async function render(m, ctx) {
       save: (id, json, run) => { (ex.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, results: {} }).results[id] = json; },
       done: () => ctx.save(),
     }));
-    host.append(row(btn("Refresh grid", () => ctx.rerender(), "ghost")));
-    m.append(checkCard(ctx, texts));
-    m.append(gridCard(ctx, recs, texts));
-    m.append(pivotCard(ctx, recs));
+    host.append(row(btn("Show the values to verify", () => { sessionStorage.setItem(`extraction-tab:${p.id}`, "verify"); ctx.rerender(); }, "ghost"),
+      h("span", { class: "muted small" }, "or verify without a model: type the values in the grid yourself")));
+    if (runs.length) extract.append(checkCard(ctx, texts));
   }
-  if (recs.length) {
-    m.append(robCard(ctx, recs, { texts }));
-    const second = secondReviewerCard(ctx, { screening: [], extraction: recs.map(r => r.rid), rob: recs.map(r => r.rid), page: "extraction" },
-      { title: "Second reviewer: extraction and risk of bias", fields: ex.fields,
-        intro: "Outcome data by two people independently (MECIR C46, mandatory; C45 for study characteristics), risk of bias by two people (C53). Rapid reviews: a second person verifies critical data and risk of bias (rec. 12, 16). The second reviewer works in a blind copy." });
-    if (second) m.append(second);
-  }
+
+  // 3 verify: the task: every value checked by you
+  const verify = m.appendChild(T.pane("verify"));
+  verify.append(ex.fields.length ? gridCard(ctx, recs, texts) : later("Check the values of each study"));
+
+  // 4 risk of bias (needs no form)
+  m.appendChild(T.pane("rob")).append(robCard(ctx, recs, { texts }));
+
+  // 5 a second person: extraction and risk of bias
+  const second = secondReviewerCard(ctx, { screening: [], extraction: recs.map(r => r.rid), rob: recs.map(r => r.rid), page: "extraction" },
+    { title: "Second reviewer: extraction and risk of bias", fields: ex.fields,
+      intro: SECOND_INTRO });
+  m.appendChild(T.pane("people")).append(second || h("p", { class: "muted" }, "This is a reviewer's copy: send your values back from the banner at the top."));
+
+  // 6 summary tables
+  m.appendChild(T.pane("tables")).append(ex.fields.length ? pivotCard(ctx, recs) : later("Summary tables"));
+
+  // 7 meta-analysis per outcome (numbers from the extraction fields or typed)
+  m.appendChild(T.pane("synthesis")).append(synthesisCard(ctx, recs));
+  T.open();
 }
 
 // ------------------------------------------------------------------ form
@@ -95,7 +125,7 @@ function formCard(ctx) {
   const ex = ctx.project.extraction;
   const groups = [...new Set(ex.fields.map(f => f.group || ""))];
   return card("Extraction form",
-    row(btn("Import form from Excel", () => importForm(ctx), "primary"), btn("+ Field", () => editField(ctx, null)),
+    row(btn("+ Field", () => editField(ctx, null), ctx.project.extraction.fields.length ? "" : "primary"),
       ex.fields.length > 0 && field("Core items only for papers up to year", input(ex.core_until_year || "", v => { ex.core_until_year = v; ctx.save(); }, { type: "number", style: { maxWidth: "110px" } }),
         ex.core_rule || "leave empty to extract all fields for every paper")),
     field("General instructions for the extractor", textarea(ex.instructions, v => { ex.instructions = v; ctx.save(); }, { rows: 2 })),

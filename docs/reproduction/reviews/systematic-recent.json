@@ -1,0 +1,218 @@
+{
+ "id": "systematic-recent",
+ "type": "systematic",
+ "era": "recent",
+ "citation": "Desai R, Kent H, Azman D, Bakker L, Belli A, He L, Human M, Kothari KU, Magner-Parsons B, Melville M, Smith N, Spector A, Williams H, Charlesworth GM (2026). Effectiveness of treatments for traumatic brain injury on reducing risk of cognitive decline or dementia: a systematic review. BMJ Neurol Open 8(2):e001757.",
+ "doi": "10.1136/bmjno-2026-001757",
+ "pmid": "43048026",
+ "pmcid": "PMC13775657",
+ "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13775657/",
+ "published_online": "2026-11-13",
+ "training_overlap_risk": false,
+ "cited_by": {
+  "count": 0,
+  "source": "Europe PMC REST API citedByCount (EXT_ID:43048026 AND SRC:MED)",
+  "date_checked": "2026-12-07"
+ },
+ "question": "\"Specifically, we sought to answer the question: for adults who have experienced a brain injury, are pharmacological and/or non-pharmacological treatments effective in reducing the risk of cognitive decline and/or dementia?\" (Introduction, last paragraph). Abstract, Background: \"Commissioned by the WHO, this review evaluated the effectiveness of post-TBI interventions on cognitive outcomes and dementia risk.\"",
+ "question_for_sieve": "In adults with a history of traumatic brain injury, do pharmacological, surgical or non-pharmacological treatments reduce the risk of later cognitive decline or dementia?",
+ "purpose": "answer",
+ "framework": {
+  "name": "PICO",
+  "elements": {
+   "P": "Adults (aged 21 and over; mixed-age studies allowed if lower age limit 16+) with a history of traumatic brain injury",
+   "I": "Post-TBI interventions: pharmacological (e.g. sertraline, statins, ACE inhibitors), surgical (decompressive craniectomy) and non-pharmacological/psychosocial (memory rehabilitation, cognitive training, Tai Chi, mindfulness, exercise)",
+   "C": "No intervention or treatment as usual (placebo and active controls such as craniotomy only also appear in included studies)",
+   "O": "Cognitive function, incident mild cognitive impairment or dementia, with at least 12 months follow-up"
+  }
+ },
+ "eligibility": [
+  "Include: participants aged 21 years and over with a history of TBI (diagnosed, from administrative data, or self-report)",
+  "Include: RCTs, non-randomised intervention studies, and observational studies (prospective/retrospective cohorts, nested case-control, quasi-experimental) that controlled for confounders",
+  "Include: a no-intervention comparator or treatment-as-usual group",
+  "Include: at least one primary outcome: cognitive function, incident MCI, or dementia (including subtypes)",
+  "Exclude: acquired brain injury only, or TBI not separable from other causes of ABI (such as stroke)",
+  "Exclude: interventions based primarily on traditional or complementary medicine",
+  "Exclude: follow-up shorter than 12 months",
+  "Exclude: studies solely recruiting participants aged 21 and under (mixed-age studies included if lower age limit 16+)",
+  "Exclude: drugs solely used to treat common sequelae of TBI (e.g. epilepsy)",
+  "No language restrictions"
+ ],
+ "search": {
+  "databases": [
+   "MEDLINE",
+   "Embase",
+   "PsycINFO",
+   "Cochrane Library"
+  ],
+  "period_from": null,
+  "date_searched": "2025-02-07",
+  "limits": "No language restrictions. Designs: RCTs, non-randomised intervention studies, observational cohort/nested case-control/quasi-experimental studies controlling for confounders; adults 21+; follow-up >=12 months. Forward and backward citation searching of included studies.",
+  "quote": "Searches were conducted via Elsevier from inception to 6 February 2025 for Embase and to 7 February 2025 for MEDLINE, PsycINFO and Cochrane databases."
+ },
+ "included": [
+  {
+   "first_author": "das Nair",
+   "year": 2019,
+   "title": "A group memory rehabilitation programme for people with traumatic brain injuries: the ReMemBrIn RCT",
+   "pmid": "31032782",
+   "doi": "10.3310/hta23160",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Dubiel",
+   "year": 2018,
+   "title": "Phase 2 Randomized, Placebo-Controlled Clinical Trial of Recombinant Human Growth Hormone (rhGH) During Rehabilitation From Traumatic Brain Injury",
+   "pmid": "30250451",
+   "doi": "10.3389/fendo.2018.00520",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "High",
+   "year": 2010,
+   "title": "Effect of growth hormone replacement therapy on cognition after traumatic brain injury",
+   "pmid": "20578825",
+   "doi": "10.1089/neu.2009.1253",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Johansson",
+   "year": 2020,
+   "title": "Follow-up after 5.5 years of treatment with methylphenidate for mental fatigue and cognitive function after a mild traumatic brain injury",
+   "pmid": "31657646",
+   "doi": "10.1080/02699052.2019.1683898",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Juan",
+   "year": 2019,
+   "title": "Decreased Risk of Dementia Among Patients With Traumatic Brain Injury Receiving Acupuncture Treatment: A Population-Based Retrospective Cohort Study",
+   "pmid": "30829815",
+   "doi": "10.1097/HTR.0000000000000464",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Lepeintre",
+   "year": 2004,
+   "title": "Neuroprotective effect of gacyclidine. A multicenter double-blind pilot trial in patients with acute traumatic brain injury",
+   "pmid": "15213636",
+   "doi": null,
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Moreau",
+   "year": 2013,
+   "title": "Growth hormone replacement therapy in patients with traumatic brain injury",
+   "pmid": "23323993",
+   "doi": "10.1089/neu.2012.2705",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Zafonte",
+   "year": 2020,
+   "title": "Huperzine A for the treatment of cognitive, mood, and functional deficits after moderate and severe TBI (HUP-TBI): results of a Phase II randomized controlled pilot study: implications for understanding the placebo effect",
+   "pmid": "31638455",
+   "doi": "10.1080/02699052.2019.1677941",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Baños",
+   "year": 2010,
+   "title": "Impact of early administration of sertraline on cognitive and behavioral recovery in the first year after moderate to severe traumatic brain injury",
+   "pmid": "20220529",
+   "doi": "10.1097/HTR.0b013e3181d6c715",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Li",
+   "year": 2020,
+   "title": "Beneficial association of angiotensin-converting enzyme inhibitors and statins on the occurrence of possible Alzheimer's disease after traumatic brain injury",
+   "pmid": "32220235",
+   "doi": "10.1186/s13195-020-00589-3",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Redelmeier",
+   "year": 2019,
+   "title": "Association Between Statin Use and Risk of Dementia After a Concussion",
+   "pmid": "31107515",
+   "doi": "10.1001/jamaneurol.2019.1148",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Guo",
+   "year": 2022,
+   "title": "Decompressive Craniectomy vs. Craniotomy Only for Traumatic Brain Injury: A Propensity-Matched Study of Long-Term Outcomes in Neuropsychology",
+   "pmid": "35350401",
+   "doi": "10.3389/fneur.2022.813140",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "das Nair",
+   "year": 2019,
+   "title": "Clinical and cost effectiveness of memory rehabilitation following traumatic brain injury: a pragmatic cluster randomized controlled trial",
+   "pmid": "30977398",
+   "doi": "10.1177/0269215519840069",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Hwang",
+   "year": 2020,
+   "title": "Effects of Computerized Cognitive Training and Tai Chi on Cognitive Performance in Older Adults With Traumatic Brain Injury",
+   "pmid": "31479083",
+   "doi": "10.1097/HTR.0000000000000533",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "McMillan",
+   "year": 2002,
+   "title": "Brief mindfulness training for attentional problems after traumatic brain injury: A randomised control treatment trial",
+   "pmid": null,
+   "doi": "10.1080/09602010143000202",
+   "in_pubmed": false
+  },
+  {
+   "first_author": "Twamley",
+   "year": 2015,
+   "title": "CogSMART Compensatory Cognitive Training for Traumatic Brain Injury: Effects Over 1 Year",
+   "pmid": "25033034",
+   "doi": "10.1097/HTR.0000000000000076",
+   "in_pubmed": true
+  }
+ ],
+ "n_included": 16,
+ "main_conclusion": {
+  "quote": "The available evidence was insufficient to determine whether any specific post-TBI interventions are effective for reducing the risk of cognitive decline or dementia. Substantial gaps remain for long-term outcomes, women and low-income settings.",
+  "location": "Abstract, Conclusion"
+ },
+ "key_findings": [
+  {
+   "quote": "16 studies met inclusion criteria, of which eight were included in the Grading of Recommendations Assessment, Development and Evaluation (GRADE) synthesis. Two studies reported dementia outcomes and none reported incident MCI. Across all studies, the evidence for reducing dementia risk or improving cognition was of low or very low certainty.",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "Overall, the evidence for pharmacological interventions was of very low certainty, meaning that their effects on subsequent dementia risk and cognition remain uncertain.",
+   "location": "Results, GRADE synthesis, Pharmacological interventions"
+  },
+  {
+   "quote": "Overall, the evidence for psychosocial interventions was of low or very low certainty, meaning that no firm conclusions could be drawn regarding their effects on long-term cognition.",
+   "location": "Results, GRADE synthesis, Psychosocial interventions"
+  },
+  {
+   "quote": "Although some observational evidence suggested an association between cardiovascular-related pharmacological treatments and lower dementia risk following TBI, the overall uncertainty surrounding these findings means no firm conclusions can be drawn.",
+   "location": "Discussion, first paragraph"
+  },
+  {
+   "quote": "Current evidence does not support recommending any specific post-traumatic brain injury intervention for reducing cognitive decline or dementia risk.",
+   "location": "Key messages box, How this study might affect research, practice or policy"
+  }
+ ],
+ "direction": "No post-TBI intervention shown to reduce cognitive decline or dementia risk: evidence insufficient, low/very low certainty (some very-low-certainty observational signals for statins/ACE inhibitors)",
+ "notes": "Chosen because it is a genuine systematic review (PRISMA 2020, PROSPERO CRD420251027658, WHO Handbook methods, duplicate screening, RoB 2/ROBINS-I, GRADE), CC BY in PMC, published 2026-11-13 (accepted 2026-10-13), i.e. after the model release, with 16 included studies and a clear (null/insufficient-evidence) conclusion. The 16 included studies are references 23-38 of the paper: 8 were synthesised in GRADE (refs 31-38) and 8 were included but excluded from GRADE (refs 23-30: insufficient data, overlapping sample, or interventions later deemed ineligible - growth hormone x3, traditional/complementary medicine x2). Included list order follows the reference list. Refs 23 (HTA report, PMID 31032782) and 35 (Clin Rehabil, PMID 30977398) are two reports of the same ReMemBrIn trial. McMillan 2002 (Neuropsychol Rehabil 12:117-25) returned no hit in PubMed (DOI, title or author/journal/year search; that journal has no 2002 records in PubMed) nor in Europe PMC, so pmid=null and in_pubmed=false; its DOI is taken from the paper's reference list. Lepeintre 2004 (Neurochirurgie) has no DOI in the paper or PubMed record (doi=null). The Zafonte 2020 DOI is truncated in the PMC reference list; the full DOI is from its PubMed record. 15/16 resolved to PMIDs. PROSPERO protocol allowed paediatric populations but the review was restricted to adults; the intervention scope is broad (drugs, surgery, rehabilitation), so a single PubMed query may find these studies hard to retrieve. Search period for Sieve: database inception to 2025-02-07. Europe PMC citedByCount was 0 on 2026-12-07 (new paper). The PMC HTML page returned a browser-check page to automated fetching; content was read from the Europe PMC full-text XML of the same PMC record.",
+ "verified_from": [
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13775657/fullTextXML",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:43048026%20AND%20SRC:MED&format=json&resultType=core",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi (DOI/title queries for each included study)",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi (PubMed records of each resolved PMID)"
+ ]
+}

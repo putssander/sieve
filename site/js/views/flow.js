@@ -17,12 +17,13 @@ export function counts(p) {
   const notRetrieved = sought.filter(x => { const f = p.fulltext[x.r.rid]; return !f || f.failed; });
   const ftExcl = sought.map(x => p.screening.human_ft?.[x.r.rid]).filter(d => d && isInclude(d.decision) === false);
   const reasons = {};
-  ftExcl.forEach(d => (reasons[d.reason || "reason not recorded"] = (reasons[d.reason || "reason not recorded"] || 0) + 1));
+  const NONE = "reason not recorded";
+  ftExcl.forEach(d => { const k = (d.reason || "").trim() || NONE; reasons[k] = (reasons[k] || 0) + 1; });
   const registers = p.records.filter(r => r.is_register).length;
   return {
     bySource, identified: p.records.length, registers, databases: p.records.length - registers, duplicates: p.records.length - recs.length, screened: recs.length,
     taExcluded: taExcluded.length, taHuman: ta.filter(x => x.human).length, sought: sought.length, notRetrieved: notRetrieved.length,
-    assessed: sought.length - notRetrieved.length, ftExcluded: ftExcl.length, reasons, included: included(p).length,
+    assessed: sought.length - notRetrieved.length, ftExcluded: ftExcl.length, reasons, ftNoReason: reasons[NONE] || 0, included: included(p).length,
   };
 }
 
@@ -85,8 +86,13 @@ export function prisma(c) {
   box(20, 210, 330, 50, ["Reports sought for retrieval", `n = ${fmt(c.sought)}`]);
   box(420, 210, 320, 50, ["Reports not retrieved", `n = ${fmt(c.notRetrieved)}`]);
   box(20, 300, 330, 50, ["Reports assessed for eligibility", `n = ${fmt(c.assessed)}`]);
-  const rs = Object.entries(c.reasons).slice(0, 5);
-  box(420, 300, 320, 40 + Math.max(1, rs.length) * 16, [`Reports excluded: n = ${fmt(c.ftExcluded)}`, ...rs.map(([r, n]) => `· ${r.slice(0, 38)}: ${n}`)]);
+  // Reasons by count (PRISMA 2020 lists "Reason 1 (n = ), Reason 2 (n = )"); the rest together, "not recorded" last.
+  const named = Object.entries(c.reasons).filter(([r]) => r !== "reason not recorded").sort((a, b) => b[1] - a[1]);
+  const MAX = 6;
+  const rs = named.length > MAX ? [...named.slice(0, MAX - 1), [`other reasons (${named.length - MAX + 1})`, named.slice(MAX - 1).reduce((s, x) => s + x[1], 0)]] : named;
+  if (c.ftNoReason) rs.push(["reason not recorded", c.ftNoReason]);
+  const cut = t => (t.length > 36 ? `${t.slice(0, 35)}…` : t);
+  box(420, 300, 320, 40 + Math.max(1, rs.length) * 16, [`Reports excluded: n = ${fmt(c.ftExcluded)}`, ...rs.map(([r, n]) => `· ${cut(r)}: n = ${n}`)]);
   box(20, 420, 330, 50, ["Studies included in review", `n = ${fmt(c.included)}`]);
   arrow(185, 80, 185, 118); arrow(350, 50, 418, 50); arrow(185, 170, 185, 208); arrow(350, 145, 418, 145);
   arrow(185, 260, 185, 298); arrow(350, 235, 418, 235); arrow(185, 350, 185, 418); arrow(350, 325, 418, 325);

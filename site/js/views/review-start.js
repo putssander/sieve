@@ -2,7 +2,8 @@ import { h, toast } from "../util.js";
 import { btn, field, textarea, select } from "../ui.js";
 import { stageIcon } from "../icons.js";
 import { disclosure } from "../disclosure.js";
-import { PURPOSES, REVIEW_TYPES, QUESTION_EXAMPLES, suggestedType } from "../review-plan.js";
+import { PURPOSES, REVIEW_TYPES, QUESTION_EXAMPLES, TYPE_PATHS, TYPE_PROTOCOLS, TYPE_PURPOSE, suggestedType } from "../review-plan.js";
+import { illustration, pathStrip, pathLegend } from "../illustrations.js";
 
 export function reviewStarter({ initial = {}, home = false, resumeHref = "", walkthrough = null, onChange = () => {}, onStart, onScan } = {}) {
   const first = QUESTION_EXAMPLES[0];
@@ -152,7 +153,11 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
       h("button", { type: "button", "data-review-type": key, class: draft.type === key ? "selected" : "", "aria-pressed": String(draft.type === key), onclick: () => {
         pause(); draft.type = key; draft.framework = t.framework; compareOpen = true; drawPlan(); planHost.querySelector(`[data-review-type="${key}"]`).focus(); onChange({ ...draft }, "type");
       } }, h("span", {}, t.label), h("small", {}, t.short), key === recommendation && h("span", { class: "suggested-label" }, "Starting suggestion"))));
-    const details = h("div", { class: "review-type-detail" }, h("div", { class: "eyebrow" }, "Your review, your choice"),
+    const details = h("div", { class: "review-type-detail" },
+      h("div", { class: "review-type-visual" }, h("div", { class: "il-frame" }, illustration(draft.type)),
+        h("div", { class: "review-type-route" }, h("span", { class: "small muted" }, "The eight steps for this type"), pathStrip(draft.type), pathLegend(),
+          h("p", { class: "small" }, TYPE_PATHS[draft.type]?.note))),
+      h("div", { class: "eyebrow" }, "Your review, your choice"),
       h("h3", {}, type.label), h("p", {}, type.why),
       h("dl", { class: "review-type-facts" }, h("dt", {}, stageIcon("protocol"), "Shape the question"), h("dd", {}, type.question),
         h("dt", {}, stageIcon("report"), "Reporting"), h("dd", {}, type.reporting,
@@ -165,8 +170,8 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
       })), h("p", { class: "review-choice-note" }, "Keep the underlying review type of the original review unless you deliberately change the method. “Living” describes ongoing updates. Sieve does not monitor new publications automatically."));
     const fullPlan = h("div", { class: "review-plan" }, picker, details);
     if (!home) planHost.append(fullPlan);
-    else planHost.append(h("div", { class: "home-review-suggestion" },
-      h("strong", {}, stageIcon("verify"), type.label), h("p", {}, type.short)));
+    else planHost.append(h("div", { class: "home-review-suggestion" }, h("div", { class: "il-frame" }, illustration(draft.type)),
+      h("div", {}, h("strong", {}, stageIcon("verify"), type.label), h("p", {}, type.short), pathStrip(draft.type))));
     if (home) planHost.append(h("div", { class: "review-start-actions" },
       btn(["Start my review", stageIcon("arrow")], async e => {
         pause();
@@ -204,5 +209,72 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
   else root.append(purposeSection, planHost, methodGuidance);
   drawPurpose(); drawPlan(); updatePlayback(); updateIndicators();
   if (home) { document.addEventListener("visibilitychange", visibilityChanged); schedule(); }
-  return { el: root, destroy };
+  // From the home page's review-type cards: show that type in the comparison, opened and in view.
+  function selectType(key) {
+    if (!REVIEW_TYPES[key]) return;
+    pause();
+    if (!draft.purpose) draft.purpose = PURPOSES.find(p => p.suggested === key)?.id || "answer";
+    draft.type = key; draft.framework = REVIEW_TYPES[key].framework; compareOpen = true;
+    drawPurpose(); drawPlan(); onChange({ ...draft }, "type");
+    const target = planHost.querySelector(".home-type-comparison") || planHost;
+    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    planHost.querySelector(`[data-review-type="${key}"]`)?.focus({ preventScroll: true });
+  }
+  return { el: root, destroy, selectType };
+}
+
+// Step 1 of a project: start from the review type and the protocol standard it follows (with its version), then the
+// question. Background (why this type, what it means for the work, the eight-step route) is folded away.
+export function protocolStarter({ initial = {}, onChange = () => {} } = {}) {
+  const draft = { question: initial.question || "", type: REVIEW_TYPES[initial.type] ? initial.type : "systematic",
+    framework: initial.framework || REVIEW_TYPES[initial.type || "systematic"]?.framework, purpose: initial.purpose || "",
+    maintenance: ["update", "living"].includes(initial.maintenance) ? initial.maintenance : "one-off", exampleId: null };
+  const purposeOf = () => (draft.maintenance !== "one-off" ? "update" : draft.purpose && draft.purpose !== "update" ? draft.purpose : TYPE_PURPOSE[draft.type]);
+  draft.purpose = purposeOf();
+  const ref = x => x?.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", title: x.cite || x.name }, x.name, " ↗") : x?.name || "";
+  const typesHost = h("div", { class: "proto-types", role: "radiogroup", "aria-label": "Review type and its protocol" });
+  const detailHost = h("div", { class: "proto-detail" });
+  function draw() {
+    typesHost.replaceChildren(...Object.entries(REVIEW_TYPES).map(([key, t]) => {
+      const pr = TYPE_PROTOCOLS[key];
+      return h("button", { type: "button", role: "radio", "data-review-type": key, class: `proto-type${draft.type === key ? " selected" : ""}`, "aria-checked": String(draft.type === key),
+        onclick: () => {
+          // A click on the selected card confirms it (and keeps a framework you changed); another card changes the type.
+          if (draft.type !== key) { draft.type = key; draft.framework = t.framework; }
+          draft.purpose = draft.maintenance !== "one-off" ? "update" : TYPE_PURPOSE[key];
+          draw(); typesHost.querySelector(`[data-review-type="${key}"]`).focus(); onChange({ ...draft }, "type");
+        } },
+        h("strong", {}, t.label), h("small", {}, t.short),
+        h("span", { class: "proto-std" }, pr.protocol ? `Protocol: ${pr.protocol.name}` : "No protocol standard"));
+    }));
+    const t = REVIEW_TYPES[draft.type], pr = TYPE_PROTOCOLS[draft.type];
+    detailHost.replaceChildren(
+      // The eight steps of the chosen type, always in view: what changes per step for this type.
+      h("div", { class: "review-type-route proto-route" }, h("span", { class: "small muted" }, `The eight steps for a ${t.label.toLowerCase()}`), pathStrip(draft.type, { labels: true }),
+        TYPE_PATHS[draft.type]?.note && h("p", { class: "small" }, TYPE_PATHS[draft.type].note)),
+      h("dl", { class: "proto-refs" },
+        h("dt", {}, "Protocol"), h("dd", {}, pr.protocol ? ref(pr.protocol) : pr.note, pr.protocol?.cite ? h("span", { class: "muted small" }, ` · ${pr.protocol.cite}`) : null),
+        h("dt", {}, draft.type === "narrative" ? "Quality" : "Method"), h("dd", {}, ref(pr.method)),
+        pr.register && h("dt", {}, "Register"), pr.register && h("dd", {}, ref(pr.register)),
+        h("dt", {}, "Report with"), h("dd", {}, ref(pr.report))),
+      field("New review, update or living review?", select(draft.maintenance, [["one-off", "A new review"], ["update", "An update of an existing review"], ["living", "A living review (planned ongoing updates)"]], v => {
+        draft.maintenance = v; draft.purpose = purposeOf(); onChange({ ...draft }, "maintenance");
+      })),
+      disclosure("info", `What a ${t.label.toLowerCase()} asks of you`, "Why this type, the work and appraisal",
+        h("p", {}, t.why), h("p", {}, h("strong", {}, "Question. "), t.question), h("p", {}, h("strong", {}, "The work. "), t.work),
+        h("p", {}, h("strong", {}, "Appraisal. "), t.appraisal)));
+  }
+  const question = textarea(draft.question, v => { draft.question = v; showType(); onChange({ ...draft }, "question"); },
+    { rows: 3, required: true, placeholder: "What do you want to find out?", "aria-label": "Your review question" });
+  // ① the question first; ② the review type once there is a question (it is chosen for that question).
+  const typeSection = h("div", {}, h("h3", { class: "proto-h" }, h("span", { class: "proto-n", "data-check": "1" }, "2"), "Choose the review type for this question: it sets the protocol you follow"), typesHost, detailHost);
+  const typeLater = h("div", { class: "proto-later" }, h("span", { class: "proto-n" }, "2"), h("span", {}, h("strong", {}, "Choose the review type"), " · after you write the question"));
+  function showType() { const on = !!draft.question.trim(); typeSection.hidden = !on; typeLater.hidden = on; }
+  const root = h("section", { class: "protocol-start", "aria-label": "Question and review type" },
+    h("h3", { class: "proto-h" }, h("span", { class: "proto-n", "data-check": "0" }, "1"), "Write your review question"), question,
+    h("p", { class: "small muted proto-q-hint" }, "A draft is enough: you can sharpen it once you have chosen the review type and its parts."),
+    typeLater, typeSection);
+  showType();
+  draw();
+  return { el: root };
 }

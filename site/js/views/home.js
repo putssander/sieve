@@ -9,23 +9,17 @@ import { openExample, startScan, pickScanExample } from "./example.js";
 import { platformStrip } from "../brand.js";
 import { reviewStarter } from "./review-start.js";
 import { applyReviewPlan } from "../review-plan.js";
+import { supportsBand } from "./supports.js";
 
 let destroyStarter;
 export function cleanup() { destroyStarter?.(); destroyStarter = null; }
 
 export async function render(m, ctx) {
   cleanup();
-  const createProject = async () => {
-    const name = prompt("Name of the review", "My review");
-    if (!name) return;
-    const p = emptyProject(name);
-    await saveProject(p);
-    ctx.go(`#/p/${p.id}/protocol`);
-  };
   const projects = await listProjects();
   const overview = h("section", { class: "workflow-overview home-workflow" },
-    h("div", { class: "section-heading" }, h("div", {}, h("h2", {}, "A clear path through your review"), h("p", { class: "muted" }, "Explore any step before you begin.")),
-      row(btn("Try an example", () => openExample(ctx, "protocol"), "ghost sm"), btn([stageIcon("scan"), "See an example scan"], () => pickScanExample(ctx), "ghost sm"))),
+    h("div", { class: "section-heading" }, h("div", {}, h("h2", {}, "The eight steps of a review"), h("p", { class: "muted" }, "Open any step to see what you do there, before you start.")),
+      row(h("a", { class: "btn ghost sm", href: "#/tools", title: "Deduplicate, set reviews aside, prioritised screening, citation search: each on its own, no project needed" }, "Review tools"), btn("Try an example", () => openExample(ctx, "protocol"), "ghost sm"), btn([stageIcon("scan"), "See an example scan"], () => pickScanExample(ctx), "ghost sm"))),
     h("nav", { class: "pipeline", "aria-label": "Explore the eight steps" }, STEPS.map(s => h("a", { class: "pstep", href: `#/guide/${s.id}`, title: `${s.n}. ${s.label}: ${s.sub}` },
       stageIcon(s.id), h("span", {}, h("b", {}, s.label), h("small", {}, s.sub))))));
   const starter = reviewStarter({ home: true, resumeHref: projects.length ? `#/p/${projects[0].id}/protocol` : "",
@@ -37,8 +31,23 @@ export async function render(m, ctx) {
     },
     onScan: draft => startScan(ctx, draft, draft.exampleId || null) });
   destroyStarter = starter.destroy;
-  m.append(starter.el, overview);
+  m.append(starter.el, supportsBand(ctx, { onType: starter.selectType }), overview);
 
+  const { list, demos } = await projectsParts(ctx, projects);
+  const projectsPanel = disclosure("folder", `Your projects (${projects.length})`, "", list);
+  if (demos) projectsPanel.lastElementChild.append(demos);
+  m.append(h("div", { class: "home-bottom-row" }, projectsPanel, platformStrip()));
+}
+
+// The project list (new, from a document, import; open, export, delete) and the local example projects.
+async function projectsParts(ctx, projects) {
+  const createProject = async () => {
+    const name = prompt("Name of the review", "My review");
+    if (!name) return;
+    const p = emptyProject(name);
+    await saveProject(p);
+    ctx.go(`#/p/${p.id}/protocol`);
+  };
   const list = card(null,
     row(btn("New project", createProject, "primary"),
     btn("New project from a document…", async () => {
@@ -78,20 +87,27 @@ export async function render(m, ctx) {
     help("Have a search ticket, protocol or PICO form already? ", h("strong", {}, "New project from a document"),
       " fills in the question, PICO, known articles and search tables, and the assistant drafts the rest (copy-paste, no key needed)."),
     help("Projects save in this browser. Export a project file to back up your work or share it with a co-reviewer.")));
-  const projectsPanel = disclosure("folder", `Your projects (${projects.length})`, "", list);
-  m.append(h("div", { class: "home-bottom-row" }, projectsPanel, platformStrip()));
-
   // Demo projects are generated locally by `python -m sieve build-demo`.
   let demos = [];
   try { const r = await fetch("demo/index.json", { cache: "no-store" }); if (r.ok) demos = await r.json(); } catch { /* none */ }
-  if (demos.length) projectsPanel.lastElementChild.append(disclosure("fulltext", "More example projects", "Explore with sample data",
+  const demoEl = !demos.length ? null : disclosure("fulltext", "More example projects", "Explore with sample data",
     help("Opening a demo copies it into your browser; you can change it freely."),
     demos.map(d => h("div", { class: "route" }, h("h4", {}, d.name), h("p", { class: "muted" }, d.description),
       btn("Open demo", async () => {
-        const r = await fetch(`demo/${d.file}`, { cache: "no-store" });
-        const p = await importProject(await r.json());
-        toast(`Loaded ${p.name}`);
+        const had = d.id && await loadProject(d.id);   // already here: open it, never overwrite the work done in it
+        const p = had || await importProject(await (await fetch(`demo/${d.file}`, { cache: "no-store" })).json());
+        toast(had ? `${p.name} is already in this browser: opened it` : `Loaded ${p.name}`);
         ctx.go(`#/p/${p.id}/${p.search.blocks.length ? "search" : "screening"}`);
-      }, "primary")))));
+      }, "primary"))));
+  return { list, demos: demoEl };
+}
 
+// #/projects: the projects in this browser, first thing on the page (where "Switch project" leads).
+export async function renderProjects(m, ctx) {
+  const projects = await listProjects();
+  m.append(h("header", { class: "page-head" }, h("div", { class: "kicker" }, "Saved in this browser"), h("h1", {}, "Your projects")));
+  const { list, demos } = await projectsParts(ctx, projects);
+  m.append(list);
+  if (demos) m.append(demos);
+  m.append(help("Starting a new review from a question? ", h("a", { href: "#/" }, "Start page"), "."));
 }

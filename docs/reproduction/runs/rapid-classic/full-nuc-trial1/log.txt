@@ -1,0 +1,22 @@
+2026-12-07T13:44:03.858Z search: 5611 PubMed records · (("COVID-19"[tiab] OR "SARS-CoV-2"[tiab] OR "2019-nCoV"[tiab] OR "novel coronavirus"[tiab] OR "coronavirus disease 2019"[tiab] OR COVID-19[Mesh] OR SARS-CoV-2[Mesh])) AND ("2019/01/01"[dp] : "3000/12/31"[dp]) AND ("1800/01/01"[edat] : "2020/04/16"[edat])
+2026-12-07T13:44:51.239Z records: 5587 (docs/reproduction/runs/rapid-classic/full-nuc-trial/records.jsonl, local only)
+2026-12-07T13:44:51.251Z tiab: 123 papers, 0 answered earlier, 123 to screen with gemma4-12b (6 at a time)
+2026-12-07T13:47:26.696Z   tiab: 100/118 · 9.3 s per paper per lane
+2026-12-07T13:48:02.308Z tiab: done in 3.2 min · 0 errors
+2026-12-07T13:48:02.310Z title/abstract: kept 49 of 123; included studies kept 20 of 23 found
+2026-12-07T13:55:27.773Z records: 5587 (docs/reproduction/runs/rapid-classic/full-nuc-trial/records.jsonl, local only)
+2026-12-07T13:55:27.802Z tiab: 123 papers, 0 answered earlier, 123 to screen with gemma4-12b (6 at a time)
+2026-12-07T13:58:09.113Z   tiab: 100/118 · 9.7 s per paper per lane
+2026-12-07T13:58:44.929Z tiab: done in 3.3 min · 0 errors
+2026-12-07T13:58:44.931Z title/abstract: kept 68 of 123; included studies kept 21 of 23 found
+2026-12-07T14:03:38.363Z records: 5587 (docs/reproduction/runs/rapid-classic/full-nuc-trial/records.jsonl, local only)
+2026-12-07T14:03:38.379Z tiab: 123 papers, 0 answered earlier, 123 to screen with gemma4-12b (6 at a time)
+2026-12-07T14:06:43.783Z   tiab: 100/118 · 11.1 s per paper per lane
+2026-12-07T14:07:23.043Z tiab: done in 3.7 min · 0 errors
+2026-12-07T14:07:23.045Z title/abstract: kept 83 of 123; included studies kept 23 of 23 found
+2026-12-07T14:10:08.381Z   full texts: 50/83, 31 found
+2026-12-07T14:20:46.074Z full texts: 37 of 83 kept papers (PMC or Europe PMC open access) · 3 lookups failed (network), retried on the next run
+2026-12-07T14:20:46.096Z ft: 37 papers, 0 answered earlier, 37 to screen with gemma4-12b (6 at a time)
+2026-12-07T14:22:40.500Z ft: done in 1.9 min · 0 errors
+2026-12-07T14:22:40.544Z recall: search 23/24, title/abstract 23/24, full text 12/24, included 7/24 · extra candidates 3 · $0.00
+2026-12-07T14:22:40.544Z report: docs/reproduction/rapid-classic.full-nuc-trial.md

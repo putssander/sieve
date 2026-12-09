@@ -10,21 +10,22 @@ import { h, clear, toast, download, copy, fmt } from "../util.js";
 import { card, btn, help, row, field, textarea, select, badge, runPanel, activeBackend, progress, table } from "../ui.js";
 import { stageIcon } from "../icons.js";
 import { getText } from "../store.js";
-import { pmQuery } from "../query.js";
 import { pmCount, pmIds, pmFetch, europePmcPage } from "../apis.js";
 import { ctgovQuery, ctgovSearch, ctgovToRecord } from "../registers.js";
 import { REVIEW_TYPES } from "../review-plan.js";
 import { SYSTEM_SCREEN, screeningPrompt, screeningSchema, screeningBatchSchema, sourceBlock,
-  SYSTEM_EXTRACT, extractionPrompt, extractionSchema, extractionBatchSchema, modelFields, recordValue } from "../prompts.js";
-import { SCAN_STAGES, SCAN_EXAMPLES, SYSTEM_SCAN, scanPlanPrompt, scanPlanSchema, applyScanPlan, epmcQuery, epmcToRecord,
-  scanSummaryPrompt, scanSummarySchema, scanLimits, summaryMarkdown, surname, scanKeys, aiUseDisclosure, goDeeperAdvice } from "../scan.js";
+  SYSTEM_EXTRACT, extractionPrompt, extractionSchema, extractionBatchSchema, modelFields, recordValue, decisionFromCriteria } from "../prompts.js";
+import { SCAN_STAGES, SCAN_EXAMPLES, SYSTEM_SCAN, scanPlanPrompt, scanPlanSchema, applyScanPlan, epmcToRecord, scanQueries, periodClauses,
+  scanSummaryPrompt, scanSummarySchema, scanLimits, summaryMarkdown, surname, scanKeys, aiUseDisclosure, goDeeperAdvice, defaultCaps } from "../scan.js";
 import { screenCheckCard, extractCheckCard, calibrationResult, disclosureInfo, screeningComplete, screenMode, SCREEN_MODES } from "./scan-check.js";
 import { active, addRecords } from "./records.js";
 import { isInclude } from "./screening.js";
 import { fetchAuto } from "./fulltext.js";
 import { counts, prisma, criteriaFlowChart } from "./flow.js";
-import { robCard, robDone, robOverallLabel, humanRob, toolFor } from "./rob.js";
-import { certaintyCard, certaintyDone, findingKey } from "./certainty.js";
+import { robCard, robDone, robOverallLabel, humanRob, toolFor, robState, aiRob } from "./rob.js";
+import { robKey } from "../rob.js";
+import { certaintyKey } from "../certainty.js";
+import { certaintyCard, certaintyDone, certaintyLabel, certaintyState, findingKey } from "./certainty.js";
 import { secondReviewerCard, blindCopyBanner } from "./team.js";
 import { isBlindCopy, compareScreening, compareExtraction, reviewers } from "../team.js";
 import { aiFlags } from "./scan-check.js";
@@ -91,7 +92,9 @@ export function papersForSummary(p, texts) {
 // ------------------------------------------------------------------ saving answers (from a run or from the cache)
 export function saveScreen(p, rid, json, run, key) {
   const R = (p.screening.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, stage: "ta", results: {} });
-  R.results[rid] = json._error ? json : { ...json, decision: normDecision(json.decision), _key: key };
+  if (json._error) { R.results[rid] = json; return; }
+  const d = decisionFromCriteria(p, json);
+  R.results[rid] = { ...json, decision: normDecision(d.decision), ...(d.changed && { model_decision: d.changed }), _key: key };
 }
 export function saveExtract(p, rid, json, run, key) {
   (p.extraction.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, results: {} }).results[rid] = json._error ? json : { ...json, _key: key };
@@ -137,6 +140,26 @@ export function applyCachedSummary(p, cache, texts) {
   return true;
 }
 
+// Drafts only: the AI's risk-of-bias judgements and certainty ratings; the person still judges and rates.
+export function applyCachedRob(p, cache, texts) {
+  const rob = robState(p);
+  let hit = 0, miss = 0;
+  for (const r of scanSelected(p)) {
+    if (humanRob(p, r.rid) || aiRob(p, r, texts[r.rid]).fresh) continue;
+    const t = toolFor(p, r.rid), key = robKey(p, t, r, texts[r.rid]), a = cache?.answers?.[key];
+    if (a) { (rob.runs.example ||= { ...cacheRun(cache), results: {} }).results[r.rid] = { ...a, tool: t.id, _key: key }; hit++; } else miss++;
+  }
+  return { hit, miss };
+}
+export function applyCachedCertainty(p, cache, texts) {
+  const c = certaintyState(p), findings = scanFindings(p);
+  if (!findings.length) return false;
+  const key = certaintyKey(p, c.approach, findings, papersForSummary(p, texts)), a = cache?.answers?.[key];
+  if (!a) return false;
+  if (c.ai?._key !== key) c.ai = { ...a, approach: c.approach, model: `${cache.model} (example answer)`, date: cache.date, _key: key };
+  return true;
+}
+
 // ------------------------------------------------------------------ example cache
 const caches = {};
 export async function loadCache(id) {
@@ -177,6 +200,7 @@ export function facts(p, texts) {
   return { identified: c.identified, duplicates: c.duplicates, screened: c.screened, humanChecked: c.taHuman,
     selected: sel.length, withText: sel.filter(r => hasText(p, r.rid)).length, calibration: cal, screenMode: screenMode(p),
     extractChecked: sel.filter(r => extractChecked(p, r, texts)).length, second: secondFacts(p, recs, sel), rob: robFacts(p, sel), certainty: certaintyFacts(p),
+    robDrafts: sel.filter(r => aiRob(p, r, texts?.[r.rid]).fresh).length, certaintyDraft: !!p.certainty?.ai && scanFindings(p).length > 0,
     disclosure: aiUseDisclosure({ ...info, rob: robInfo(p, sel), certainty: p.certainty?.ai && certaintyFacts(p) ? { approach: certaintyFacts(p), model: p.certainty.ai.model } : null }) };
 }
 const aiOfScan = (p, recs) => rid => aiTA(p, recs.find(r => r.rid === rid));
@@ -202,8 +226,7 @@ function robInfo(p, sel) {
   return models.length ? { models, n: done.length, changed: done.reduce((k, r) => k + (humanRob(p, r.rid).ai_changed || 0), 0) } : null;
 }
 function certaintyFacts(p) {
-  const f = scanFindings(p);
-  return f.length && certaintyDone(p, f) ? (p.certainty.approach === "cerqual" ? "GRADE-CERQual" : "GRADE") : null;
+  return certaintyLabel(p, scanFindings(p)) || null;
 }
 export const scanFindings = p => (p.scan?.summary?.findings || []).map(x => ({ finding: x.statement, paper_ids: x.paper_ids || [] }));
 
@@ -226,6 +249,7 @@ export async function render(m, ctx) {
   if (isBlindCopy(p)) return secondWork(m, ctx);
   const cache = await loadCache(p.scan.example);
   if (cache && !p.scan.caps) p.scan.caps = { ...cache.caps };
+  if (cache?.period && !p.scan.period) p.scan.period = { ...cache.period };
   showExamples = !cache;
   const texts = await loadTexts(p, scanSelected(p));
   const st = stageState(p, texts);
@@ -255,7 +279,7 @@ export async function render(m, ctx) {
   if (st.screen) {
     m.append(textsStage(ctx, st));
     m.append(extractStage(ctx, st, cache, texts));
-    if (st.extract) m.append(appraiseStage(ctx, st, texts));
+    if (st.extract) m.append(appraiseStage(ctx, st, texts, cache));
     m.append(summaryStage(ctx, st, cache, texts));
     m.append(continueCard(ctx, texts));
   }
@@ -274,7 +298,7 @@ export async function play(ctx, cache) {
     return stop("plan", "The question differs from the example: ask your AI route for the plan.");
   if (!p.scan.plan?.approved) return stop("plan", "Your turn: check the plan and approve it, then play on.", "ok");
   if (!p.scan.search && !p.records.length) {
-    const pq = pmQuery(p.search.blocks), eq = epmcQuery(p.search.blocks);
+    const { pq, eq } = scanQueries(p);
     if (cache.search?.key !== scanKeys.search(pq, eq, p.scan.caps)) return stop("search", "The search differs from the example: run it live.");
     toast("Loading the example search…");
     await runSearch(quiet, pq, eq, null, cache.search);
@@ -288,11 +312,19 @@ export async function play(ctx, cache) {
   const e = applyCachedExtract(p, cache, texts);
   if (e.miss) return stop("extract", `${e.hit} answers replayed; ${e.miss} papers need your AI route (new, changed, or a full text that differs from the example).`);
   if (scanSelected(p).some(r => !extractChecked(p, r, texts))) return stop("extract", "Your turn: check the extracted values against their quotes. Then play on.", "ok");
-  if (!robDone(p, scanSelected(p)) && !p.scan.rob_skipped) return stop("appraise", "Your turn: appraise the studies with the tool for their design, or skip appraisal for this scan (reported as a limitation).", "ok");
+  if (!robDone(p, scanSelected(p)) && !p.scan.rob_skipped) {
+    const rb = applyCachedRob(p, cache, texts);
+    return stop("appraise", `${rb.hit ? "The AI drafts are filled in. " : ""}Your turn: judge every domain of each study (agree with a draft only after checking its quote), or skip appraisal for this scan (reported as a limitation).`, "ok");
+  }
   if (!p.scan.summary || p.scan.summary._key !== scanKeys.summary(p, papersForSummary(p, texts))) {
     if (!applyCachedSummary(p, cache, texts)) return stop("summary", "Your checked data differ from the example: write the summary with your AI route.");
   }
   if (!p.scan.summary.approved) return stop("summary", "Your turn: check the summary against the papers and approve it.", "ok");
+  const findings = scanFindings(p);
+  if (findings.length && !certaintyDone(p, findings)) {
+    const hit = applyCachedCertainty(p, cache, texts);
+    return stop("summary", hit ? "The AI draft of the certainty ratings is filled in. Your turn: rate the certainty of each finding, with a reason for every concern." : "Your summary differs from the example: rate the certainty yourself, or ask your AI route for a draft.", "ok");
+  }
   stop("summary", "Example complete", "ok");
 }
 
@@ -322,7 +354,7 @@ function planStage(ctx, st, cache) {
       h("div", {}, h("h4", {}, "Search blocks · AND"), h("ul", {}, p.search.blocks.filter(b => b.enabled !== false).map(b => h("li", {}, h("strong", {}, b.label), ": ", h("span", { class: "mono small" }, b.terms.join(" OR "))))),
         h("a", { class: "small", href: `#/p/${p.id}/search` }, "Tune with live counts in step 2 →")),
       h("div", {}, h("h4", {}, "Data fields"), h("ul", {}, p.extraction.fields.map(f => h("li", {}, h("strong", {}, f.label), f.description ? `: ${f.description}` : ""))),
-        h("a", { class: "small", href: `#/p/${p.id}/extraction` }, "Edit the form in step 7 →"))));
+        h("a", { class: "small", href: `#/p/${p.id}/extraction`, onclick: () => sessionStorage.setItem(`extraction-tab:${p.id}`, "form") }, "Edit the form in step 7 →"))));
     if (p.scan.plan?.notes) body.push(help(h("strong", {}, "Check first: "), p.scan.plan.notes));
     if (p.scan.plan?.model) body.push(h("p", { class: "muted small" }, `Drafted by ${p.scan.plan.model}, ${p.scan.plan.date}.`));
     if (!p.scan.plan?.approved) body.push(h("div", { class: "scan-approve" },
@@ -351,8 +383,8 @@ function planStage(ctx, st, cache) {
 function searchStage(ctx, st, cache) {
   const p = ctx.project;
   const manual = activeBackend().kind === "manual";
-  p.scan.caps ||= manual ? { pubmed: 60, europepmc: 40 } : { pubmed: 200, europepmc: 100 };
-  const pq = pmQuery(p.search.blocks), eq = epmcQuery(p.search.blocks);
+  p.scan.caps ||= defaultCaps(manual);
+  const { pq, eq } = scanQueries(p);
   const countsEl = h("span", { class: "muted small" });
   const prog = progress();
   const capSel = key => select(String(p.scan.caps[key]), [20, 40, 60, 100, 200, 400].map(n => [String(n), `${n} most relevant`]), v => { p.scan.caps[key] = Number(v); ctx.save(); ctx.rerender(); });
@@ -361,6 +393,7 @@ function searchStage(ctx, st, cache) {
   const body = [
     h("details", { class: "inline" }, h("summary", {}, "The two queries"), h("h4", {}, "PubMed"), h("pre", {}, pq || "(no blocks)"),
       h("h4", {}, "Europe PMC: preprints and PubMed Central articles not in PubMed"), h("pre", {}, eq || "(no blocks)")),
+    periodField(ctx),
     h("label", { class: "check small" }, h("input", { type: "checkbox", checked: !!p.scan.caps.registers, onchange: e => { p.scan.caps.registers = e.target.checked ? 50 : 0; ctx.save(); ctx.rerender(); } }),
       " Also search ClinicalTrials.gov: registered trials, completed or not (MECIR C27; relevant for interventions)"),
     row(field("PubMed", capSel("pubmed")), field("Europe PMC", capSel("europepmc")),
@@ -381,6 +414,33 @@ function searchStage(ctx, st, cache) {
     `${fmt(p.records.length)} records, ${fmt(p.records.filter(r => r.duplicate_of).length)} duplicates linked. `, h("a", { href: `#/p/${p.id}/records` }, "See records →")));
   else if (p.records.length) body.push(help(`${fmt(p.records.length)} records are already in this project; the scan screens those too.`));
   return stageCard(2, SCAN_STAGES[1], st.search, ...body);
+}
+
+// Optional publication period, applied to every database (scanQueries, periodClauses in scan.js).
+// The record caps per database, shown before an auto-mode run (the search stage has its own selects).
+export function capsField(ctx, manual) {
+  const p = ctx.project;
+  p.scan.caps ||= defaultCaps(manual);
+  const sel = (key, label) => field(label, h("select", { "data-caps": key, onchange: e => { p.scan.caps[key] = Number(e.target.value); ctx.save(); } },
+    [20, 40, 60, 100, 200, 400].map(n => h("option", { value: String(n), selected: p.scan.caps[key] === n }, `${n} most relevant`))));
+  return h("div", { class: "scan-caps" }, row(sel("pubmed", "PubMed records"), sel("europepmc", "Europe PMC records")),
+    help("A quick scan screens the most relevant records of each database, not all of them. More records find more studies and cost more AI calls (one per record for screening)."));
+}
+
+export function periodField(ctx) {
+  const p = ctx.project, per = p.scan.period || {};
+  const set = (k, v) => {
+    p.scan.period = { ...(p.scan.period || {}), [k]: v };
+    if (!p.scan.period.from && !p.scan.period.to) delete p.scan.period;
+    ctx.save(); ctx.rerender();
+  };
+  const added = per.basis === "added";
+  const input = (k, label) => field(label, h("input", { type: "date", value: per[k] || "", "data-period": k, onchange: e => set(k, e.target.value) }));
+  const basis = field("Up to means", h("select", { "data-period": "basis", onchange: e => set("basis", e.target.value === "added" ? "added" : undefined) },
+    h("option", { value: "published", selected: !added }, "published up to that date"),
+    h("option", { value: "added", selected: added }, "in the databases on that date (search date)")));
+  return h("div", { class: "scan-period" }, row(input("from", "Published from"), input("to", added ? "Search date" : "Published up to"), basis),
+    help("Optional: limits every database to this period. To repeat or update a search run on a given date, choose \"in the databases on that date\" and enter that search date: papers printed later but already online were found then, and later papers dated in the same year were not. Leave both dates empty to search everything."));
 }
 
 // PRESS 2015 (McGowan et al.): six elements for peer review of a search strategy. Cochrane rapid review rec. 6:
@@ -427,28 +487,34 @@ export async function runSearch(ctx, pq, eq, prog, frozen = null) {
     const have = new Set(p.records.map(r => r.pmid).filter(Boolean));
     const pm = (await pmFetch(ids.filter(id => !have.has(id)))).map(r => ({ ...r, rid: r.pmid, source: "PubMed (scan)" }));
     prog?.set(1, 3, "Europe PMC");
-    const e = frozen ? { count: frozen.europepmc.count, results: null } : eq ? await europePmcPage(eq, caps.europepmc) : { count: 0, results: [] };
-    const epRecs = frozen ? await epmcByIds(frozen.europepmc.ids) : e.results.map(epmcToRecord);
+    // A failing Europe PMC (or register) search no longer loses the PubMed records: it is recorded and reported.
+    let e, epRecs, epError = "";
+    try {
+      e = frozen ? { count: frozen.europepmc.count, results: null } : eq ? await europePmcPage(eq, caps.europepmc) : { count: 0, results: [] };
+      epRecs = frozen ? await epmcByIds(frozen.europepmc.ids) : e.results.map(epmcToRecord);
+    } catch (err) { epError = err.message; e = { count: 0, results: [] }; epRecs = []; toast(`Europe PMC: ${err.message}. The PubMed records are kept; search again later to add Europe PMC.`, "warn"); }
     const seen = new Set(p.records.map(r => r.europepmc_id).filter(Boolean));
     const ep = epRecs.filter(r => !seen.has(r.europepmc_id) && !(r.pmid && have.has(r.pmid))).map(r => ({ ...r, source: "Europe PMC (scan)" }));
     let reg = null, regRecs = [];
-    if (caps.registers && !frozen) {
+    if (caps.registers && !frozen) try {
       prog?.set(2, 3, "ClinicalTrials.gov");
-      const term = ctgovQuery(p.search.blocks);
+      const pc = periodClauses(p.scan.period), base = ctgovQuery(p.search.blocks);
+      const term = pc && base ? `(${base}) AND ${pc.ctgov}` : base;
       const res = await ctgovSearch(term, caps.registers);
       const haveNct = new Set(p.records.map(r => r.nct_id).filter(Boolean));
       regRecs = res.results.map(ctgovToRecord).filter(r => !haveNct.has(r.nct_id)).map(r => ({ ...r, source: "ClinicalTrials.gov (scan)" }));
       reg = { query: term, count: res.count, fetched: res.results.length };
-    }
+    } catch (err) { reg = { query: "", count: 0, fetched: 0, error: err.message }; toast(`ClinicalTrials.gov: ${err.message}`, "warn"); }
     prog?.set(2, 3, "deduplicating");
     const date = frozen ? frozen.date : today();
     p.scan.search = { date, key: scanKeys.search(pq, eq, caps), from_example: !!frozen,
-      pubmed: { query: pq, count, fetched: ids.length, ids }, europepmc: { query: eq, count: e.count, fetched: epRecs.length, ids: epRecs.map(r => r.europepmc_id) }, ...(reg ? { registers: reg } : {}) };
+      pubmed: { query: pq, count, fetched: ids.length, ids }, europepmc: { query: eq, count: e.count, fetched: epRecs.length, ids: epRecs.map(r => r.europepmc_id), ...(epError ? { error: epError } : {}) }, ...(reg ? { registers: reg } : {}) };
     p.search.versions.push({ name: `Evidence scan ${date}`, date, count, recall: p.search.validation.length ? "not tested" : "–", query: pq,
       blocks: structuredClone(p.search.blocks), note: `evidence scan: ${ids.length} most relevant PubMed records; Europe PMC ${epRecs.length} of ${e.count}${frozen ? " (example search)" : ""}` });
     prog?.set(3, 3, "done");
     addRecords(ctx, [...pm, ...ep, ...regRecs], frozen ? "example search" : "scan");
-  } catch (err) { toast(err.message, "err"); }
+    return { ok: true, epError };
+  } catch (err) { toast(err.message, "err"); return { ok: false, error: err.message }; }
 }
 
 // ------------------------------------------------------------------ 3 · screen
@@ -545,14 +611,17 @@ function extractStage(ctx, st, cache, texts) {
   if (done.length) body.push(table([
     { label: "Paper", cls: "title", render: r => h("span", {}, h("strong", {}, r.rid), " ", String(r.title).slice(0, 70), texts[r.rid] ? "" : h("span", { class: "muted small" }, " · abstract only")) },
     ...fields.slice(0, 6).map(f => ({ label: f.label, render: r => { const v = scanValue(p, r, f, info.get(r.rid).fresh); return EMPTY(v) ? h("span", { class: "muted" }, v || "–") : String(v).slice(0, 80); } })),
-  ], done, { limit: 50 }), help(h("a", { href: `#/p/${p.id}/extraction` }, "All values, quotes and run checks in step 7 →")));
+  ], done, { limit: 50 }), help(h("a", { href: `#/p/${p.id}/extraction`, onclick: () => sessionStorage.setItem(`extraction-tab:${p.id}`, "verify") }, "All values, quotes and run checks in step 7 →")));
   return stageCard(5, SCAN_STAGES[4], st.extract, ...body);
 }
 
 // ------------------------------------------------------------------ 6 · appraise
-function appraiseStage(ctx, st, texts) {
+function appraiseStage(ctx, st, texts, cache) {
   const p = ctx.project, sel = scanSelected(p);
   const body = [];
+  const cachedRob = cache ? sel.filter(r => !humanRob(p, r.rid) && !aiRob(p, r, texts[r.rid]).fresh && cache.answers?.[robKey(p, toolFor(p, r.rid), r, texts[r.rid])]).length : 0;
+  if (cachedRob && !p.scan.rob_skipped) body.push(row(cachedBtn(`Use the example drafts (${cachedRob} studies)`, () => { applyCachedRob(p, cache, texts); ctx.save(); ctx.rerender(); }),
+    h("span", { class: "muted small" }, `instant · recorded with ${cache.model} · you still judge every domain`)));
   if (p.scan.rob_skipped && !robDone(p, sel)) {
     body.push(help(`Skipped on ${p.scan.rob_skipped}: the summary reports that the studies were not appraised (rapid review rec. 14-16).`),
       row(btn("Appraise the studies after all", () => { delete p.scan.rob_skipped; ctx.save(); ctx.rerender(); })));
@@ -641,7 +710,13 @@ function summaryStage(ctx, st, cache, texts) {
     done: () => { ctx.save(); ctx.rerender(); },
   });
   body.push(s && !st.summaryStale || hit ? h("details", { class: "advanced" }, h("summary", {}, hit ? "or ask your own AI route" : "Write the summary again (e.g. after checking values)"), panel) : panel);
-  if (s && st.summaryDrafted) body.push(certaintyCard(ctx, scanFindings(p), papers.map(x => ({ ...x, rob: x.rob })), { empty: "The summary has no findings to rate." }));
+  if (s && st.summaryDrafted) {
+    const c = certaintyState(p), findings = scanFindings(p);
+    const ck = findings.length && certaintyKey(p, c.approach, findings, papers);
+    if (cache && ck && c.ai?._key !== ck && cache.answers?.[ck]) body.push(row(cachedBtn("Use the example draft of the certainty ratings", () => { applyCachedCertainty(p, cache, texts); ctx.save(); ctx.rerender(); }),
+      h("span", { class: "muted small" }, `instant · recorded with ${cache.model} · you still rate every finding`)));
+    body.push(certaintyCard(ctx, findings, papers, { empty: "The summary has no findings to rate." }));
+  }
   return stageCard(7, SCAN_STAGES[6], st.summary, ...body);
 }
 

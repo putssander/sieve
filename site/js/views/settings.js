@@ -1,6 +1,6 @@
 import { h, toast, copy, download, today } from "../util.js";
 import { getSettings, setSettings } from "../store.js";
-import { KINDS, CHAT_SITES, SIEVE_GPT_URL, testBackend, listModels, suggestModel } from "../llm.js";
+import { KINDS, CHAT_SITES, PROVIDERS, SIEVE_GPT_URL, testBackend, listModels, suggestModel } from "../llm.js";
 import { card, btn, help, field, input, select, row, badge } from "../ui.js";
 import { localHealth, isLocalPage, localHelperAllowed } from "../apis.js";
 import { GPT_NAME, GPT_DESCRIPTION, GPT_STARTERS, gptInstructions, gptKnowledge } from "../gpt.js";
@@ -42,6 +42,7 @@ export async function render(m, ctx) {
     ["claude", "Claude", "Copy & paste", "manual", { chat: "claude", label: "Copy-paste to Claude" }],
     ["openai", "OpenAI", "API connection", "openai", { label: "OpenAI API" }],
     ["claude", "Claude", "API connection", "anthropic", { label: "Claude API" }],
+    ["gemini", "Another company", "Gemini, Grok, Mistral, DeepSeek, Qwen, Kimi", "compatible", { label: "Google Gemini API", provider: "gemini", baseUrl: PROVIDERS.gemini.baseUrl, model: "" }],
     ["ollama", "Ollama", "Local model", "compatible", { label: "Ollama", baseUrl: "http://localhost:11434/v1" }],
     ["lmstudio", "LM Studio", "Local model", "compatible", { label: "LM Studio", baseUrl: "http://localhost:1234/v1" }],
   ];
@@ -67,21 +68,23 @@ function backendCard(ctx, s, b, save) {
     modelInfo.replaceChildren();
     if (!b.models?.length) return;
     const ok = b.models.includes(b.model);
-    const best = suggestModel(b.kind, b.models.map(id => ({ id })));
+    const best = suggestModel(b.kind, b.models.map(id => ({ id })), b.provider);
     modelInfo.append(row(
       ok ? badge(`available · list of ${b.modelsDate}`, "ok") : badge(b.model ? `"${b.model}" is not offered for this key` : "no model chosen", "warn"),
       best && best !== b.model && btn(`Use ${best}`, () => { b.model = best; b.modelChosen = true; save(); ctx.rerender(); }, "sm")));
   };
   const listId = `models-${b.id}`;
   const loadModels = async e => {
-    if (KINDS[b.kind].needsKey && !b.apiKey) return toast("Paste the API key first", "warn");
+    if ((KINDS[b.kind].needsKey || b.provider) && !b.apiKey) return toast("Paste the API key first", "warn");
     e.target.disabled = true;
     try {
       const got = await listModels(b);
       b.models = got.map(x => x.id); b.modelsDate = today();
+      const ctxOf = got.find(x => x.id === b.model)?.context || (got.length === 1 && got[0].context);
+      if (b.kind === "compatible" && ctxOf) b.contextTokens = ctxOf;
       // Not chosen by you (empty or an automatic pick that is no longer offered): take the newest.
       // A model you chose yourself is kept and flagged below if this key no longer offers it.
-      if (!b.model || (!b.modelChosen && !b.models.includes(b.model))) b.model = suggestModel(b.kind, got);
+      if (!b.model || (!b.modelChosen && !b.models.includes(b.model))) b.model = suggestModel(b.kind, got, b.provider);
       save();
       toast(`${got.length} models available${got.length ? `; newest: ${got[0].id}` : ""}`);
       ctx.rerender();
@@ -91,35 +94,51 @@ function backendCard(ctx, s, b, save) {
   const platform = backendPlatform(b);
   return h("section", { class: `connection-card connection-${platform}${active ? " is-default" : ""}`, id: `connection-${b.id}` },
     h("div", { class: "connection-card-head" }, platformLogo(platform),
-      h("div", { class: "connection-identity" }, h("h3", {}, b.label), h("p", {}, b.kind === "manual" ? "Copy & paste · you send each prompt" : b.kind === "compatible" ? "Your model server" : "API · automatic batches")),
+      h("div", { class: "connection-identity" }, h("h3", {}, b.label), h("p", {}, b.kind === "manual" ? "Copy & paste · you send each prompt" : b.provider ? "API · automatic batches" : b.kind === "compatible" ? "Your model server" : "API · automatic batches")),
       active && h("span", { class: "default-pill" }, stageIcon("verify"), "Default")),
     h("div", { class: "connection-fields" },
     b.kind === "manual" && [
       h("div", { class: "flabel" }, "Where do you like to chat?"),
       h("div", { class: "chat-choice" }, Object.entries(CHAT_SITES).map(([id, chat]) =>
         h("button", { type: "button", class: (b.chat || "chatgpt") === id ? "selected" : "", "aria-pressed": String((b.chat || "chatgpt") === id), onclick: () => {
-          if (/^Copy-paste to (ChatGPT|Claude)$/.test(b.label)) b.label = `Copy-paste to ${chat.label}`;
+          if (/^Copy-paste to /.test(b.label)) b.label = `Copy-paste to ${id === "other" ? b.chatName || "a chat" : chat.label}`;
           b.chat = id; save(); ctx.rerender();
-        } }, platformLogo(id === "claude" ? "claude" : "chatgpt", "", true), chat.label))),
+        } }, platformLogo(id === "sievegpt" ? "chatgpt" : id, "", true), chat.label))),
+      b.chat === "other" ? row(field("Name", input(b.chatName || "", v => { b.chatName = v.trim(); if (/^Copy-paste to /.test(b.label)) b.label = `Copy-paste to ${b.chatName || "a chat"}`; save(); }, { placeholder: "e.g. Copilot, Perplexity, your university's chat" })),
+        field("Address", input(b.gptUrl || "", v => { b.gptUrl = v.trim(); save(); }, { placeholder: "https://…" })))
+        : CHAT_SITES[b.chat || "chatgpt"]?.maker && help(`Run by ${CHAT_SITES[b.chat || "chatgpt"].maker}. What you paste is processed under your own account and that chat's data settings; check them before pasting unpublished material. Choose a reasoning (thinking) model in the chat for the best results.`),
       field("Papers per prompt", input(b.batch ?? 5, v => { b.batch = Number(v) || 1; save(); }, { type: "number", min: 1, max: 30 }),
         "Try 5–10 titles and abstracts, or 1–3 full-text PDFs."),
     ],
     b.kind !== "manual" && [
-      (k.needsKey || b.kind === "compatible") && field(k.needsKey ? "API key" : "API key (optional)", input(b.apiKey, v => {
+      b.provider && [h("div", { class: "flabel" }, "Which company?"),
+        h("div", { class: "chat-choice" }, Object.entries(PROVIDERS).map(([id, pv]) =>
+          h("button", { type: "button", class: b.provider === id ? "selected" : "", "aria-pressed": String(b.provider === id), onclick: () => {
+            if (b.provider === id) return;
+            if (/ API$/.test(b.label)) b.label = `${pv.label} API`;
+            Object.assign(b, { provider: id, baseUrl: pv.baseUrl, model: "", models: [], modelsDate: "", modelChosen: false, apiKey: "" });
+            save(); ctx.rerender();
+          } }, platformLogo(id, "", true), pv.label))),
+        help(`Run by ${PROVIDERS[b.provider].maker}. `, h("a", { href: PROVIDERS[b.provider].key, target: "_blank", rel: "noopener" }, "Make an API key ↗"),
+          " · paste it below and the models load. Calls go straight from this browser; the key stays in this browser.")],
+      (k.needsKey || b.kind === "compatible") && field(k.needsKey || b.provider ? "API key" : "API key (optional)", input(b.apiKey, v => {
         b.apiKey = v.trim(); save();
         clearTimeout(b._t);
-        if ((b.kind === "openai" || b.kind === "anthropic") && b.apiKey.length > 20) b._t = setTimeout(() => listModels(b).then(list => {
-          b.models = list.map(x => x.id); b.modelsDate = today(); if (!b.model) b.model = suggestModel(b.kind, list); delete b._t; save(); ctx.rerender();
+        if ((b.kind === "openai" || b.kind === "anthropic" || b.provider) && b.apiKey.length > 20) b._t = setTimeout(() => listModels(b).then(list => {
+          b.models = list.map(x => x.id); b.modelsDate = today(); if (!b.model) b.model = suggestModel(b.kind, list, b.provider); delete b._t; save(); ctx.rerender();
         }).catch(err => toast(`Could not list models: ${err.message}`, "err")), 800);
-      }, { type: "password", autocomplete: "off", placeholder: k.needsKey ? "Paste your provider key" : "Only if your server needs one" })),
+      }, { type: "password", autocomplete: "off", placeholder: k.needsKey || b.provider ? "Paste your provider key" : "Only if your server needs one" })),
       field("Model", h("div", {},
         input(b.model, v => { b.model = v.trim(); b.modelChosen = true; save(); drawModelInfo(); }, { list: listId, placeholder: b.kind === "openai" ? "paste the key, then Load available models" : "" }),
         h("datalist", { id: listId }, (b.models || []).map(id => h("option", { value: id })))),
-        b.kind === "compatible" ? "the model name the server knows, e.g. qwen3:8b" : "Load the list to see which models your key can use (newest first)."),
+        b.kind === "compatible" && !b.provider ? "the model name the server knows, e.g. qwen3:8b" : "Load the list to see which models your key can use (newest first)."),
       modelInfo,
-      b.kind === "compatible" && field("Server URL", input(b.baseUrl, v => { b.baseUrl = v; save(); }),
-        "Ollama http://localhost:11434/v1 · LM Studio http://localhost:1234/v1 · mlx_lm.server http://localhost:8080/v1 · Colab: the tunnel URL + /v1"),
-      b.kind === "compatible" && !isLocalPage() && help("A server on this computer: Chrome will ask to let this site access apps and services on this device the first time you load the model list, test, or run. That request comes from this route only; allow it if you run the local server."),
+      b.kind === "compatible" && !b.provider && field("Server URL", input(b.baseUrl, v => { b.baseUrl = v; save(); }),
+        ["Ollama http://localhost:11434/v1 · LM Studio http://localhost:1234/v1 · mlx_lm.server http://localhost:8080/v1 · Colab: the tunnel URL + /v1 · ",
+          h("strong", {}, "a model server on another computer"), " (e.g. a GPU machine, through an SSH tunnel): start Sieve with ",
+          h("code", {}, "python -m sieve serve --model-server http://localhost:18000"), " and use ", h("code", {}, "http://127.0.0.1:8765/llm/v1"),
+          ": Sieve passes the requests on, so that server needs no browser (CORS) settings."]),
+      b.kind === "compatible" && !b.provider && !isLocalPage() && help("A server on this computer: Chrome will ask to let this site access apps and services on this device the first time you load the model list, test, or run. That request comes from this route only; allow it if you run the local server."),
       row(btn("Load models", loadModels, "sm"), btn("Test connection", async e => {
         e.target.disabled = true;
         try { const r = await testBackend(b); toast(`OK: ${JSON.stringify(r)}`); }
@@ -131,6 +150,10 @@ function backendCard(ctx, s, b, save) {
       field("Connection name", input(b.label, v => { b.label = v; save(); })),
       b.kind === "manual" ? field("Your own GPT link (optional)", input(b.gptUrl || "", v => { b.gptUrl = v.trim(); save(); }, { placeholder: "https://chatgpt.com/g/g-…" }), "Opens your custom GPT when you choose ChatGPT.") : [
         b.kind === "anthropic" && field("Effort", select(b.effort || "medium", ["low", "medium", "high", "xhigh", "max"], v => { b.effort = v; save(); }), "Higher effort can increase processing time and cost."),
+        b.provider && field("Server URL", input(b.baseUrl, v => { b.baseUrl = v.trim(); save(); }), ["The company's OpenAI-compatible address. If it refuses calls from this page, start Sieve with ",
+          h("code", {}, `python -m sieve serve --model-server ${PROVIDERS[b.provider]?.baseUrl}`), " and use ", h("code", {}, "http://127.0.0.1:8765/llm"), "."]),
+        b.kind === "compatible" && !b.provider && field("Context length (tokens)", input(b.contextTokens || "", v => { b.contextTokens = Number(v) || 0; save(); }, { type: "number", min: 0, step: 1024, placeholder: "unknown" }),
+          "How much text the model reads at once. vLLM reports it (filled in by Load models); for Ollama use the OLLAMA_CONTEXT_LENGTH you started it with. When set, long full texts are shortened to fit and the run says so."),
         field("Parallel requests", input(b.concurrency ?? 2, v => { b.concurrency = Number(v) || 1; save(); }, { type: "number", min: 1, max: 8 })),
       ])),
     h("div", { class: "connection-footer" },

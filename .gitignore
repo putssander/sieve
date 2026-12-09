@@ -15,3 +15,15 @@ __pycache__/
 
 # Example-scan work files: prompts can contain full texts (not ours to publish); only the answers are kept.
 examples/scans/*/*.prompt.txt
+dist/
+
+# Reproduction runs: network logs and projects hold abstracts, full texts and prompts with them (not ours to publish)
+docs/reproduction/runs/**/network.jsonl
+docs/reproduction/runs/**/project.json
+docs/reproduction/runs/**/sieve-project*.json
+docs/reproduction/runs/**/records.jsonl
+docs/reproduction/runs/**/texts/
+
+# browser tests: Europe PMC responses replayed locally (open-access texts stay on this machine)
+tests/.cache/
+synergy_cache.sqlite

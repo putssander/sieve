@@ -58,10 +58,16 @@ export function normalize(p) {
 }
 
 export async function listProjects() {
-  const all = await tx("projects", "readonly", s => s.getAll());
-  return (all || []).map(p => ({ id: p.id, name: p.name, updated: p.updated, n: p.records?.length || 0, demo: !!p.demo }))
+  const all = (await tx("projects", "readonly", s => s.getAll()) || []).filter(p => p && p.format !== TOOL_FORMAT);
+  return all.map(p => ({ id: p.id, name: p.name, updated: p.updated, n: p.records?.length || 0, demo: !!p.demo }))
     .sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
 }
+// Standalone tools (dedup, record types, prioritised screening, citation search) keep their own work here,
+// separate from projects: one session per tool, kept until "Start over".
+export const TOOL_FORMAT = "sieve-tool";
+export const loadTool = key => tx("projects", "readonly", s => s.get(`tool:${key}`));
+export const saveTool = (key, obj) => tx("projects", "readwrite", s => s.put({ ...obj, format: TOOL_FORMAT, key, updated: new Date().toISOString() }, `tool:${key}`));
+export const deleteTool = key => tx("projects", "readwrite", s => s.delete(`tool:${key}`));
 export const loadProject = id => tx("projects", "readonly", s => s.get(id)).then(p => p && normalize(p));
 export async function saveProject(p) { p.updated = new Date().toISOString(); await tx("projects", "readwrite", s => s.put(p, p.id)); }
 export async function deleteProject(id) {
@@ -72,6 +78,22 @@ export async function deleteProject(id) {
 
 export const getText = (pid, rid) => tx("texts", "readonly", s => s.get(`${pid}:${rid}`)).then(t => t || "");
 export const putText = (pid, rid, text) => tx("texts", "readwrite", s => s.put(text, `${pid}:${rid}`));
+// Record IDs with a stored text in this project.
+export const textRids = pid => tx("texts", "readonly", s => s.getAllKeys(IDBKeyRange.bound(`${pid}:`, `${pid}:￿`)))
+  .then(keys => (keys || []).map(k => String(k).slice(pid.length + 1)));
+
+// Write one full-text entry straight into the saved project (read and write in one transaction). Reading a
+// folder of PDFs takes minutes; the entry must not depend on the page or project still being open when it ends.
+export async function setFulltext(pid, rid, meta) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction("projects", "readwrite"), s = t.objectStore("projects");
+    const g = s.get(pid);
+    g.onsuccess = () => { const p = g.result; if (p) { (p.fulltext ||= {})[rid] = meta; p.updated = new Date().toISOString(); s.put(p, pid); } };
+    t.oncomplete = () => res();
+    t.onerror = () => rej(t.error);
+  });
+}
 
 // Import a project file. Embedded full texts (demo files) are moved to the text store.
 export async function importProject(obj, { overwrite = true } = {}) {

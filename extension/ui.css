@@ -1,0 +1,28 @@
+:root { --ink: #25243b; --muted: #6e7086; --line: #e3e3ee; --accent: #6954cf; --soft: #f0eff7; --warn: #fbf1d6; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --ink: #ececf4; --muted: #a5a8bd; --line: #303343; --accent: #bdadff; --soft: #242737; --warn: #3a3016; } body { background: #1c1e2a; } }
+body { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); margin: 0; padding: 14px; }
+body.popup { width: 360px; }
+body.options { max-width: 640px; margin: 0 auto; padding: 24px; font-size: 14px; }
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+h1 { font-size: 20px; margin: 0; }
+.muted { color: var(--muted); } .small { font-size: 12px; }
+textarea, input:not([type=checkbox]) { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
+label { display: block; margin: 8px 0 4px; } .field { display: flex; flex-direction: column; gap: 4px; }
+section { border-top: 1px solid var(--line); padding: 10px 0; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--soft); color: inherit; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.row { display: flex; gap: 8px; align-items: center; margin: 8px 0; } .row a { margin-left: auto; color: var(--accent); }
+.note { background: var(--soft); border-radius: 8px; padding: 8px 10px; margin: 8px 0; } .note.warn { background: var(--warn); }
+.log { padding-left: 18px; max-height: 180px; overflow: auto; }
+code { font-size: 12px; }
+.state { border-radius: 8px; padding: 8px 10px; margin: 8px 0; background: var(--soft); }
+.state p { margin: 2px 0; }
+.state.ok { background: color-mix(in srgb, #16a34a 18%, transparent); border-left: 4px solid #16a34a; }
+.state.part { background: var(--warn); border-left: 4px solid #d97706; }
+.state.bad { background: color-mix(in srgb, #dc2626 16%, transparent); border-left: 4px solid #dc2626; }
+.state.busy { border-left: 4px solid var(--accent); }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 6px 0; }
+.bar .fill { height: 100%; background: var(--accent); transition: width .3s; }
+.fails { padding-left: 18px; margin: 4px 0; } .fails li { margin-bottom: 4px; }
+button:disabled { opacity: .5; cursor: default; }
+details summary { cursor: pointer; color: var(--muted); }

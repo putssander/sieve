@@ -3,7 +3,8 @@
 // blind copy or verifies; the result is a traffic-light table and a summary per domain.
 import { h, clear, toast, quoteInSource, download } from "../util.js";
 import { card, btn, help, row, select, runPanel, badge, modal } from "../ui.js";
-import { ROB_TOOLS, toolOf, levelOf, suggestTool, SYSTEM_ROB, robSchema, robPrompt, robKey, robComplete, robSummary, robAgreement } from "../rob.js";
+import { ROB_TOOLS, toolOf, levelOf, suggestTool, SYSTEM_ROB, robSchema, robPrompt, robKey, robComplete, robSummary, robAgreement,
+  domainLevels, allLevels, applLevels, applicabilityOverall, overallParts } from "../rob.js";
 import { reviewers } from "../team.js";
 import { showEvidence } from "./evidence.js";
 import { sourceText } from "./screening.js";
@@ -29,10 +30,12 @@ export const robDone = (p, recs) => recs.length > 0 && recs.every(r => robComple
 export const robOverall = (p, rid) => { const a = humanRob(p, rid); if (!a) return null; const t = toolFor(p, rid); return a.overall || t.overall(a.domains || {}); };
 export function robOverallLabel(p, rid) {
   const t = toolFor(p, rid), id = robOverall(p, rid);
+  if (t.parts) { const parts = overallParts(t, humanRob(p, rid)); return id && parts.length ? `${t.name}: ${parts.map(x => x.text).join("; ")}` : ""; }
   const l = id && levelOf(t, id, !!t.overallLevels);
   return l ? `${t.name}: ${l.label}` : "";
 }
 
+const applLabel = (t, id) => applLevels(t).find(l => l.id === id)?.label.toLowerCase() || "";
 const cell = (tool, id, overall = false) => {
   const l = id && levelOf(tool, id, overall);
   return l ? h("span", { class: `rob-cell tone-${l.tone}`, title: l.label }, h("span", { class: "rob-sym", "aria-hidden": "true" }, l.sym), h("span", { class: "rob-lbl" }, l.label)) : h("span", { class: "muted" }, "–");
@@ -98,16 +101,21 @@ function robCheck(ctx, recs, texts, info, opts) {
         h("div", { class: "rob-choices", role: "radiogroup", "aria-label": "Overall" }, levels.map(l => h("button", { type: "button", role: "radio", "aria-checked": String((cur.overall || sug) === l.id),
           class: `btn sm rob-choice tone-${l.tone}${(cur.overall || sug) === l.id ? " on" : ""}`, onclick: () => { cur.overall = l.id; drawOverall(); } }, `${l.sym} ${l.label}`))),
         sug && !cur.overall ? h("span", { class: "small muted" }, "follows the rule; click to change") : null,
+        t.parts ? h("div", { class: "small" }, overallParts(t, { domains: cur.domains }).map(x => x.text).join(" · ") || "") : null,
+        t.check?.(cur.domains) && t.domains.every(d => cur.domains[d.id]) ? h("div", { class: "small err-text" }, t.check(cur.domains)) : null,
+        t.applicabilityOverall ? h("div", { class: "small" }, "Overall applicability concerns: ", (t.parts ? t.parts.map(pt => [pt, applicabilityOverall(t, cur.applicability, pt)]).filter(([, v]) => v && v !== "na").map(([pt, v]) => `${pt.label.toLowerCase()} ${applLabel(t, v)}`).join(", ")
+          : applLabel(t, applicabilityOverall(t, cur.applicability))) || "judge applicability for each domain first") : null,
         ai?.overall ? h("span", { class: "small muted" }, ` · AI: ${levelOf(t, ai.overall, !!t.overallLevels)?.label || ai.overall}`) : null));
     };
     const domRow = d => {
       const x = ai?.domains?.[d.id];
       const ok = x?.quote ? quoteInSource(x.quote, src) : null;
       const choices = h("div", { class: "rob-choices", role: "radiogroup", "aria-label": d.label });
-      const drawChoices = () => clear(choices).append(...t.levels.map(l => h("button", { type: "button", role: "radio", "aria-checked": String(cur.domains[d.id] === l.id),
+      const drawChoices = () => clear(choices).append(...domainLevels(t, d).map(l => h("button", { type: "button", role: "radio", "aria-checked": String(cur.domains[d.id] === l.id),
         class: `btn sm rob-choice tone-${l.tone}${cur.domains[d.id] === l.id ? " on" : ""}`, onclick: () => { cur.domains[d.id] = l.id; drawChoices(); drawOverall(); } }, `${l.sym} ${l.label}`)));
       drawChoices();
-      const appl = d.applicability ? h("label", { class: "small" }, "Applicability concerns ", select(cur.applicability[d.id] || "", [["", "–"], ["low", "Low"], ["high", "High"], ["unclear", "Unclear"]], v => { cur.applicability[d.id] = v; })) : null;
+      const appl = d.applicability ? h("label", { class: "small" }, "Applicability concerns ", select(cur.applicability[d.id] || "", [["", "–"], ...applLevels(t).map(l => [l.id, l.label])], v => { cur.applicability[d.id] = v; drawOverall(); }),
+        ai?.applicability?.[d.id] ? h("span", { class: "muted" }, ` AI: ${applLevels(t).find(l => l.id === ai.applicability[d.id])?.label || ai.applicability[d.id]}`) : null) : null;
       return h("div", { class: "rob-domain" },
         h("div", {}, h("strong", {}, `${d.id} · ${d.label}`), h("div", { class: "small muted" }, d.hint)),
         choices, appl,
@@ -126,6 +134,7 @@ function robCheck(ctx, recs, texts, info, opts) {
       ...t.domains.map(domRow), overallEl, notes,
       row(btn(edit ? "Save" : "Save judgements: next study", () => {
         if (!t.domains.every(d => cur.domains[d.id])) return toast("Judge every domain first", "warn");
+        if (t.check?.(cur.domains)) return toast(t.check(cur.domains), "warn");
         const overall = cur.overall || t.overall(cur.domains);
         if (!overall) return toast("Choose the overall judgement", "warn");
         const changed = ai ? t.domains.filter(d => ai.domains?.[d.id]?.judgement && ai.domains[d.id].judgement !== cur.domains[d.id]).length : 0;
@@ -156,13 +165,14 @@ export function robTable(ctx, recs) {
         const sec = others.map(n => ({ n, b: p.team.reviewers[n].rob?.[r.rid] })).find(x => x.b && x.b.tool === t.id);
         const agr = sec ? robAgreement(t, a, sec.b) : null;
         return h("tr", {}, h("td", { class: "title" }, h("a", { href: "#", onclick: e => { e.preventDefault(); robCheck.last?.editStudy?.(r); } }, h("strong", {}, r.rid)), ` ${String(r.title).slice(0, 50)}`),
-          t.domains.map(d => h("td", {}, cell(t, a.domains[d.id]))), h("td", {}, cell(t, a.overall, !!t.overallLevels)),
+          t.domains.map(d => h("td", {}, cell(t, a.domains[d.id]))),
+          h("td", {}, t.parts ? overallParts(t, a).map(x => h("div", { class: "small" }, `${x.label.split(":")[0]}: `, cell(t, x.id, true))) : cell(t, a.overall, !!t.overallLevels)),
           others.length ? h("td", { class: "small" }, !sec ? h("span", { class: "muted" }, "not yet") : agr.diff.length
             ? h("span", {}, badge(`differs on ${agr.diff.join(", ")}`, "warn"), " ", btn("resolve", () => resolveRob(ctx, r, t, a, sec), "ghost sm"))
             : badge(`${sec.n}: same on all ${agr.n}`, "ok")) : null);
       })),
       h("tfoot", {}, h("tr", {}, h("td", { colspan: t.domains.length + 2 + (others.length ? 1 : 0), class: "small muted" },
-        t.domains.map(d => `${d.id} ${d.label}`).join(" · "), " · ", t.levels.map(l => `${l.sym} ${l.label}`).join("  "))))));
+        t.domains.map(d => `${d.id} ${d.label}`).join(" · "), " · ", allLevels(t).map(l => `${l.sym} ${l.label}`).join("  "))))));
   }), row(btn("Download table (CSV)", () => download(`${p.id}-risk-of-bias.csv`, robCsv(p, rows), "text/csv"), "ghost sm")));
 }
 
@@ -175,7 +185,7 @@ function resolveRob(ctx, r, t, a, sec) {
     agr.diff.map(id => {
       const d = t.domains.find(x => x.id === id);
       const group = h("div", { class: "rob-choices", role: "radiogroup", "aria-label": d.label });
-      const draw = () => clear(group).append(...t.levels.map(l => h("button", { type: "button", role: "radio", "aria-checked": String(pick[id] === l.id),
+      const draw = () => clear(group).append(...domainLevels(t, d).map(l => h("button", { type: "button", role: "radio", "aria-checked": String(pick[id] === l.id),
         class: `btn sm rob-choice tone-${l.tone}${pick[id] === l.id ? " on" : ""}`, onclick: () => { pick[id] = l.id; draw(); } }, `${l.sym} ${l.label}`)));
       draw();
       return h("div", { class: "rob-domain" }, h("div", {}, h("strong", {}, `${d.id} · ${d.label}`),
@@ -203,18 +213,19 @@ export function robBars(p, recs) {
   const sum = robSummary(t, list);
   return h("div", { class: "rob-bars", role: "img", "aria-label": `${t.name} summary per domain` },
     h("div", { class: "flow-caption" }, `${t.name}: share of ${list.length} studies per judgement`),
-    sum.map(s => h("div", { class: "rob-bar-row", title: t.levels.map(l => `${l.label}: ${s.n[l.id]}`).join(" · ") },
+    sum.map(s => h("div", { class: "rob-bar-row", title: allLevels(t).filter(l => l.id in s.n).map(l => `${l.label}: ${s.n[l.id]}`).join(" · ") },
       h("span", { class: "flow-label" }, `${s.id} ${s.label}`),
-      h("span", { class: "rob-bar" }, t.levels.filter(l => s.n[l.id]).map(l => h("span", { class: `rob-seg tone-${l.tone}`, style: { width: `${(100 * s.n[l.id]) / s.total}%` } }, s.n[l.id] / s.total >= 0.12 ? l.sym : ""))))),
-    h("div", { class: "rob-legend small" }, t.levels.map(l => h("span", {}, h("span", { class: `rob-swatch tone-${l.tone}` }, l.sym), ` ${l.label}`))));
+      h("span", { class: "rob-bar" }, allLevels(t).filter(l => s.n[l.id]).map(l => h("span", { class: `rob-seg tone-${l.tone}`, style: { width: `${(100 * s.n[l.id]) / s.total}%` } }, s.n[l.id] / s.total >= 0.12 ? l.sym : ""))))),
+    h("div", { class: "rob-legend small" }, allLevels(t).map(l => h("span", {}, h("span", { class: `rob-swatch tone-${l.tone}` }, l.sym), ` ${l.label}`))));
 }
 
 function robCsv(p, rows) {
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
-  const out = [["study", "tool", "domain", "judgement", "overall", "notes", "by", "date"].join(",")];
+  const out = [["study", "tool", "domain", "judgement", "applicability", "overall", "notes", "by", "date"].join(",")];
   for (const r of rows) {
     const a = humanRob(p, r.rid), t = toolFor(p, r.rid);
-    for (const d of t.domains) out.push([r.rid, t.name, `${d.id} ${d.label}`, levelOf(t, a.domains[d.id])?.label, levelOf(t, a.overall, !!t.overallLevels)?.label, a.notes?._ || "", a.by, a.date].map(q).join(","));
+    const overall = overallParts(t, a).map(x => x.text).join("; ");
+    for (const d of t.domains) out.push([r.rid, t.name, `${d.id} ${d.label}`, levelOf(t, a.domains[d.id])?.label, d.applicability ? applLevels(t).find(l => l.id === a.applicability?.[d.id])?.label || "" : "", overall, a.notes?._ || "", a.by, a.date].map(q).join(","));
   }
   return out.join("\n");
 }

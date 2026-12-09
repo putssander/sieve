@@ -14,15 +14,17 @@ export function parseRis(text) {
     if (!m) { if (cur && cur._last && line.trim()) cur[cur._last] += " " + line.trim(); continue; }
     const [, tag, raw] = m;
     const val = raw.trim();
-    if (tag === "TY") { cur = { authors: [], journals: [], _last: null }; continue; }
+    if (tag === "TY") { cur = { authors: [], journals: [], _last: null, ris_type: val }; continue; }
     if (tag === "ER") { if (cur) recs.push(finishRis(cur)); cur = null; continue; }
     if (!cur) continue;
     cur._last = null;
     if (tag === "DB" || tag === "DP") { cur.db = val; continue; }
     if (tag === "AU" || tag === "A1") { cur.authors.push(val); continue; }
+    // Notes (N1): kept only when they carry screening decisions (Rayyan, Sieve), which a decision import reads.
+    if (tag === "N1") { if (/RAYYAN-/.test(val)) cur.notes = cur.notes ? `${cur.notes} | ${val}` : val; continue; }
     if (["JF", "T2", "JO", "J2", "JA", "J1"].includes(tag)) { cur.journals.push([tag, val]); continue; }
     const map = { TI: "title", T1: "title", AB: "abstract", N2: "abstract", PY: "year", Y1: "year", DA: "year", DO: "doi", UR: "link", AN: "accession",
-      VL: "volume", IS: "issue", SP: "pages", EP: "end_page", SN: "issn", C7: "article_number" };
+      VL: "volume", IS: "issue", SP: "pages", EP: "end_page", SN: "issn", C7: "article_number", M3: "doctype", ID: "endnote_id" };
     const k = map[tag];
     if (!k) continue;
     if (!cur[k] || k === "abstract") cur[k] = cur[k] && k === "abstract" ? `${cur[k]} ${val}` : val;
@@ -32,6 +34,8 @@ export function parseRis(text) {
 }
 
 function finishRis({ accession, db, journals, _last, ...r }) {
+  if (db) r.database = db;
+  if (accession) r.accession = accession;
   // Full journal title first (JF/T2), abbreviations (JO/J2/JA/J1) as the alternative name.
   const full = journals.find(([t]) => t === "JF" || t === "T2")?.[1] || "";
   const abbr = journals.find(([t]) => ["J2", "JO", "JA", "J1"].includes(t))?.[1] || "";
@@ -79,4 +83,20 @@ function finishMedline(c) {
     volume: one("VI"), issue: one("IP"), pages: one("PG"), doi,
     pubtypes: c.PT || [],
   };
+}
+
+// RIS export (EndNote, Zotero, ASReview, Rayyan, Covidence read it). Extra fields go into N1 as "key: value".
+export function toRis(records, { notes = [] } = {}) {
+  const line = (tag, v) => (v === undefined || v === null || v === "" ? "" : `${tag}  - ${String(v).replace(/\r?\n/g, " ")}\r\n`);
+  return records.map(r => {
+    const [sp, ep] = String(r.pages || "").split("-");
+    const type = /conference|proceedings/i.test(r.doctype || "") ? "CONF" : /book/i.test(r.doctype || "") ? "CHAP" : "JOUR";
+    return `TY  - ${type}\r\n`
+      + String(r.authors || "").split(/;\s*/).filter(Boolean).map(a => line("AU", a)).join("")
+      + line("TI", r.title) + line("T2", r.journal) + line("J2", r.journal_abbr) + line("PY", r.year) + line("VL", r.volume) + line("IS", r.issue)
+      + line("SP", sp) + line("EP", ep) + line("SN", r.issn) + line("DO", r.doi) + line("AN", r.pmid || r.accession) + line("M3", r.doctype)
+      + line("AB", r.abstract) + line("UR", r.link) + line("DB", r.source)
+      + notes.map(k => (r[k] !== undefined && r[k] !== "" ? line("N1", `${k}: ${r[k]}`) : "")).join("")
+      + "ER  - \r\n";
+  }).join("\r\n");
 }

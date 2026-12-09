@@ -1,0 +1,236 @@
+{
+ "date": "2026-12-07T15:42:53.923Z",
+ "papers": [
+  {
+   "pmid": "32279081",
+   "doi": "10.1093/gerona/glaa089",
+   "title": "Clinical Characteristics and Outcomes of Older Patients with Coronavirus Disease 2019 (COVID-19) in Wuhan, China: A Single-Centered, Retrospective Study.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32267826",
+   "doi": "10.3201/eid2607.200598",
+   "title": "Clinical Characteristics of Patients Hospitalized with Coronavirus Disease, Thailand.",
+   "got": true,
+   "method": "extension-open access",
+   "chars": 23719
+  },
+  {
+   "pmid": "32248675",
+   "doi": "10.51893/2020.2.oa1",
+   "title": "Critically ill patients with COVID-19 in Hong Kong: a multicentre retrospective observational cohort study.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32240670",
+   "doi": "10.1016/j.jinf.2020.03.019",
+   "title": "Coronavirus disease 2019 in elderly patients: Characteristics and prognostic factors based on 4-week follow-up.",
+   "got": true,
+   "method": "extension-publisher",
+   "chars": 31791
+  },
+  {
+   "pmid": "32239761",
+   "doi": "10.1111/all.14309",
+   "title": "COVID-19 in a designated infectious diseases hospital outside Hubei Province, China.",
+   "got": true,
+   "method": "extension-open access",
+   "chars": 41302
+  },
+  {
+   "pmid": "32227758",
+   "doi": "10.1056/NEJMoa2004500",
+   "title": "Covid-19 in Critically Ill Patients in the Seattle Region - Case Series.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32220033",
+   "doi": "10.1111/joim.13063",
+   "title": "Early antiviral treatment contributes to alleviate the severity and improve the prognosis of patients with novel coronavirus disease (COVID-19).",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32211844",
+   "doi": "10.1093/cid/ciaa242",
+   "title": "Analysis of Epidemiological and Clinical Features in Older Patients With Coronavirus Disease 2019 (COVID-19) Outside Wuhan.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32207032",
+   "doi": "10.1007/s11596-020-2172-6",
+   "title": "Clinical Characteristics of Children with Coronavirus Disease 2019 in Hubei, China.",
+   "got": true,
+   "method": "extension-open access",
+   "chars": 25923
+  },
+  {
+   "pmid": "32191259",
+   "doi": "10.1001/jama.2020.4326",
+   "title": "Characteristics and Outcomes of 21 Critically Ill Patients With COVID-19 in Washington State.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32176772",
+   "doi": "10.1093/cid/ciaa272",
+   "title": "Clinical Features of 69 Cases With Coronavirus Disease 2019 in Wuhan, China.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32173725",
+   "doi": "10.1093/cid/ciaa270",
+   "title": "Clinical Characteristics of Refractory Coronavirus Disease 2019 in Wuhan, China.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32171076",
+   "doi": "10.1016/S0140-6736(20)30566-3",
+   "title": "Clinical course and risk factors for mortality of adult inpatients with COVID-19 in Wuhan, China: a retrospective cohort study.",
+   "got": true,
+   "method": "extension-publisher",
+   "chars": 50206
+  },
+  {
+   "pmid": "32167524",
+   "doi": "10.1001/jamainternmed.2020.0994",
+   "title": "Risk Factors Associated With Acute Respiratory Distress Syndrome and Death in Patients With Coronavirus Disease 2019 Pneumonia in Wuhan, China.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32134205",
+   "doi": "10.1002/ppul.24718",
+   "title": "Clinical and CT features in pediatric patients with COVID-19 infection: Different points from adults.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32125362",
+   "doi": "10.1001/jama.2020.3204",
+   "title": "Epidemiologic Features and Clinical Course of Patients Infected With SARS-CoV-2 in Singapore.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32118640",
+   "doi": "10.1097/CM9.0000000000000775",
+   "title": "Analysis of factors associated with disease outcomes in hospitalized patients with 2019 novel coronavirus disease.",
+   "got": true,
+   "method": "extension-publisher",
+   "chars": 40153
+  },
+  {
+   "pmid": "32109279",
+   "doi": "10.1093/cid/ciaa199",
+   "title": "Clinical Characteristics of Imported Cases of Coronavirus Disease 2019 (COVID-19) in Jiangsu Province: A Multicenter Descriptive Study.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32105632",
+   "doi": "10.1016/S2213-2600(20)30079-5",
+   "title": "Clinical course and outcomes of critically ill patients with SARS-CoV-2 pneumonia in Wuhan, China: a single-centered, retrospective, observational study.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32048163",
+   "doi": "10.1007/s11427-020-1643-8",
+   "title": "Clinical and biochemical indexes from 2019-nCoV infected patients linked to viral loads and lung injury.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  },
+  {
+   "pmid": "32007143",
+   "doi": "10.1016/S0140-6736(20)30211-7",
+   "title": "Epidemiological and clinical characteristics of 99 cases of 2019 novel coronavirus pneumonia in Wuhan, China: a descriptive study.",
+   "got": false,
+   "method": "",
+   "chars": 0
+  }
+ ],
+ "needs_person": [
+  {
+   "at": 1796656743807,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796656867188,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796657036588,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796657151179,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796657256997,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796657359434,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796657481034,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796657583121,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796657705447,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796657824495,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796657941432,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  },
+  {
+   "at": 1796658072620,
+   "needs": "The site asks you to confirm in the open tab (Just a moment...). Do that, then click Continue.",
+   "title": ""
+  }
+ ],
+ "modal": "6 of 21 full texts collected"
+}

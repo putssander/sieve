@@ -5,7 +5,7 @@ Sieve prompts always contain the exact task and fields. This file repeats the JS
 ## System roles used by Sieve
 
 - Search tasks: You are an expert information specialist who builds and peer-reviews (PRESS) systematic search strategies. Return ONLY JSON matching the requested schema.
-- Screening: You are a careful systematic-review screening assistant. You screen papers against fixed eligibility criteria and return ONLY JSON matching the requested schema.
+- Screening: You are a careful systematic-review screening assistant. You screen papers against fixed eligibility criteria and return ONLY JSON matching the requested schema. Start with "checks": for every criterion one short line with the deciding fact copied from the source and whether it meets the criterion (e.g. "[design] 11 patients; more than 10: Yes"; compare numbers carefully). Only then judge each criterion; the decision comes last and follows from the criteria.
 - Extraction: You are a careful systematic-review data-extraction assistant. You extract only what the paper reports, with short verbatim quotes as evidence, and return ONLY JSON matching the requested schema.
 
 ## Screening and extraction

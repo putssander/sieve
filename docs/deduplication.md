@@ -60,14 +60,14 @@ is removed). Import the database with the most complete records first (usually P
 
 | Pass | Fields (normalised) | Linked automatically | Sent to the review list |
 |---|---|---|---|
-| DOI | DOI (lower case, without `https://doi.org/`) | titles at least 60% similar | same DOI but different titles (erratum, comment or a wrong DOI) |
-| PMID | PMID | titles at least 60% similar | same PMID but different titles |
+| DOI | DOI (lower case, without `https://doi.org/`) | titles similar (≥ 60% by characters, and half the words in common or an author in common) | same DOI but different titles (erratum, comment or a wrong DOI); different pages and first author (two abstracts in one supplement). Different titles **and** no author in common: kept apart automatically (a supplement DOI shared by many abstracts) |
+| PMID | PMID | as DOI | as DOI |
 | A | first author, year, title, journal | always | short title (< 4 words) with different pages, e.g. two letters titled "Reply" |
 | B | first author, year, title, pages | always | – |
 | C | title, volume, pages | pages are a proper range not starting with 1, and first authors agree | pages missing/single/starting with 1 (correction 2017), or different first authors |
 | D | first author, volume, pages | proper page range | pages missing/single/starting with 1 |
 | E | year, volume, issue, pages | proper page range and title of 4+ words | one page, page 1, or pages starting with a letter; short title |
-| F | title only (4+ words) | never | always, with the page comparison as the reason |
+| F | title only (4+ words) | specific title (6+ words), an author in common, years at most 1 apart, same journal, no conflicting DOIs, pages not conflicting, and no earlier rule sent the pair for checking | the rest, with the page comparison as the reason |
 | G | first author, year, pages | never | same first author, year and (proper) pages |
 | ≈ | almost identical title (≥ 90% similar), year ± 1 | never | always (Sieve addition: typos, punctuation, subtitles) |
 
@@ -77,7 +77,11 @@ Normalisation:
   a range that starts with 1, a single page, or a start with a letter (e-locators such as `e71838`, supplement
   pages such as `S12`) counts as *weak* and is never used for an automatic link in C–E.
 * **Titles**: lower case, punctuation and HTML removed, translated titles in `[brackets]` unwrapped.
-* **Authors**: surname of the first author (`Bramer, Wichor M.`, `Bramer WM`, `W.M. Bramer` → `bramer`).
+* **Titles (CINAHL)**: CINAHL appends the meeting to proceedings titles (`Title...MEDINFO 2019, the 17th World Congress…`);
+  the part after `...` is removed when it contains a year.
+* **Authors**: surname of the first author (`Bramer, Wichor M.`, `Bramer WM`, `W.M. Bramer` → `bramer`). For the
+  DOI/PMID guard and rule F, "an author in common" compares all name parts of the first three authors in any
+  order, because CINAHL sometimes reverses names (`Cheng, Gao` vs `Gao, C.`).
   The paper compares the whole author field; the first surname is more robust across database formats and is
   always combined with other fields.
 * **Journals**: ISSN when present; otherwise the acronym of the full or abbreviated name (`Journal of the
@@ -102,9 +106,23 @@ manual review."*
 
 * The unit tests cover every pass, the 2017 correction, page/author/journal normalisation, the DOI guard,
   decisions being kept, and reading RIS and MEDLINE (.nbib) exports (synthetic records).
-* Not yet done: a comparison on a real project against a librarian's EndNote deduplication with the Bramer
-  method (sensitivity and specificity). Until then, check the overlap table and the review list, and spot-check a
-  sample of automatic links (the record table shows the rule per duplicate).
+* **Compared with a librarian-guided EndNote deduplication (Bramer method) on a real project** (November 2026;
+  16,546 records from Web of Science, Embase, MEDLINE, CINAHL and other Ovid databases; 11,058 kept in
+  EndNote). Every kept record was traced back to its original record. Results:
+  * 10,982 of the 11,058 records kept in EndNote correspond one-to-one to a record kept by Sieve.
+  * 38 duplicate pairs remained in the EndNote set and were linked by Sieve. They had the same DOI, with
+    different page formats (`Article 158` vs `33`, `(no pagination)`) or a missing year.
+  * Sieve's first version wrongly linked 4 pairs: Embase conference abstracts sharing a supplement DOI, and
+    the same abstract presented at two meetings. The DOI guard and rule F were tightened (table above). After
+    that, all 38 links where Sieve and EndNote differ were checked by hand and are true duplicates. The links where
+    both agree (about 4,970) were not checked one by one.
+  * The EndNote run removed 374 records that are not duplicates (325 trial registrations, 24 errata, 25
+    preprints) and 16 papers with no copy kept. Sieve keeps these; tool 2 sets record types aside separately,
+    so PRISMA can report them as "removed for other reasons". Tool 1's *Compare with your own deduplication* step
+    reproduces this comparison and writes the repaired file.
+  * The review list for that project went from 463 to 152 pairs.
+  * Code for the comparison: run `dedupe()` on the original export and match the deduplicated export back by
+    accession number and normalised title.
 * Conference abstracts and the later full article are different records (different journal/pages) and are not
   linked, which is what PRISMA expects. Different versions (preprint vs. journal) usually differ in year and
   pages and end up in the review list via F or ≈.

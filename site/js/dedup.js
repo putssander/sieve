@@ -9,12 +9,50 @@
 // kept record, the first imported), and a fuzzy-title check for typos.
 
 import { normTitle, titleSimilarity, normDoi } from "./util.js";
+import { registrationKeys, sameTrial } from "./registers.js";
 
 // ------------------------------------------------------------------ normalisation
 const ascii = s => String(s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "");
 
 // Titles: translated titles are in [brackets] in MEDLINE/Embase; HTML and final punctuation differ.
-export const titleNorm = t => normTitle(ascii(String(t ?? "").replace(/<[^>]+>/g, " ").replace(/^\[(.*)\]\.?$/, "$1")));
+// CINAHL appends the conference to proceedings titles: "Title...MEDINFO 2019, the 17th World Congress…" (cut off at "...").
+export const titleNorm = t => normTitle(ascii(String(t ?? "").replace(/&nbsp;/gi, " ").replace(/<[^>]+>/g, " ").replace(/^\[(.*)\]\.?$/, "$1")
+  .replace(/\s*\.\.\.(?=[^.]*\b(?:19|20)\d\d\b).*$/, "")));
+
+// Name tokens of the first three authors, in any order ("Cheng, Gao" in CINAHL vs "Gao, C." elsewhere).
+function authorTokens(authors) {
+  return new Set(String(Array.isArray(authors) ? authors.join("; ") : authors || "").split(/;|\n| and /).slice(0, 3)
+    .flatMap(a => ascii(a).toLowerCase().split(/[^a-z]+/)).filter(t => t.length >= 3));
+}
+export function authorsOverlap(a, b) {
+  const A = authorTokens(a.authors), B = authorTokens(b.authors);
+  if (!A.size || !B.size) return null;                       // unknown
+  return [...A].some(t => B.has(t));
+}
+// Word-level title agreement: share of words in common, or one title being the start of the other (subtitle cut off).
+export function titleAgreement(a, b) {
+  const x = titleNorm(a), y = titleNorm(b);
+  if (!x || !y) return 0;
+  const [s, l] = x.length <= y.length ? [x, y] : [y, x];
+  if (s.split(" ").length >= 4 && l.startsWith(s)) return 1;
+  const A = new Set(x.split(" ")), B = new Set(y.split(" "));
+  return [...A].filter(w => B.has(w)).length / new Set([...A, ...B]).size;
+}
+// Same DOI or PMID. Embase lists every conference abstract of a journal supplement under the supplement's DOI, so a
+// shared identifier with unrelated titles and no author in common is a different paper ("distinct"), not a review item.
+function sameIdentifier(what) {
+  return (a, b) => {
+    if (!a.title || !b.title) return "auto";
+    const agree = titleAgreement(a.title, b.title), au = authorsOverlap(a, b);
+    const sim = titleSimilarity(a.title, b.title);
+    if (agree < 0.3 && au === false) return ["distinct", `same ${what} but different titles and authors: a supplement or issue ${what} shared by several abstracts`];
+    // Abstracts in one supplement can share a co-author: different pages and a different first author need a check.
+    const pa = normPages(a.pages, a.end_page).key, pb = normPages(b.pages, b.end_page).key;
+    if (pa && pb && pa !== pb && firstAuthor(a.authors) !== firstAuthor(b.authors) && agree < 0.9) return ["review", `same ${what}, different pages and first author: two abstracts in one supplement?`];
+    if (sim >= 0.6 && (agree >= 0.5 || (au && sim >= 0.75))) return "auto";
+    return ["review", `same ${what} but different titles: erratum, comment or a wrong ${what}?`];
+  };
+}
 
 // First author's surname: "Bramer, Wichor M.", "Bramer WM, Giustini D" (Vancouver), "W.M. Bramer" → "bramer".
 export function firstAuthor(authors) {
@@ -66,6 +104,7 @@ const words = t => titleNorm(t).split(" ").filter(Boolean).length;
 export const RULES = {
   doi: { label: "DOI", what: "same DOI" },
   pmid: { label: "PMID", what: "same PMID" },
+  trial: { label: "Trial", what: "same trial registration number (registers: NCT, EudraCT, ISRCTN…; own or secondary ID)" },
   A: { label: "A", what: "author + year + title + journal" },
   B: { label: "B", what: "author + year + title + pages" },
   C: { label: "C", what: "title + volume + pages" },
@@ -82,10 +121,10 @@ function passes() {
   const shortTitle = (a, b) => words(a.title) < 4 || words(b.title) < 4;
   const pagesDiffer = (a, b) => P(a).key && P(b).key && P(a).key !== P(b).key;
   return [
-    { rule: "doi", keys: r => (r.doi ? [normDoi(r.doi)] : []),
-      decide: (a, b) => (!a.title || !b.title || titleSimilarity(a.title, b.title) >= 0.6 ? "auto" : ["review", "same DOI but different titles: erratum, comment or a wrong DOI?"]) },
+    { rule: "doi", keys: r => (r.doi ? [normDoi(r.doi)] : []), decide: sameIdentifier("DOI") },
+    { rule: "trial", keys: r => (r.is_register ? registrationKeys(r) : []), decide: sameTrial },
     { rule: "pmid", keys: r => (/^\d{5,9}$/.test(String(r.pmid || "")) ? [String(r.pmid)] : []),
-      decide: (a, b) => (!a.title || !b.title || titleSimilarity(a.title, b.title) >= 0.6 ? "auto" : ["review", "same PMID but different titles"]) },
+      decide: sameIdentifier("PMID") },
     { rule: "A", keys: r => (all(AU(r), Y(r), T(r)) ? journalKeys(r).map(j => `${AU(r)}|${Y(r)}|${T(r)}|${j}`) : []),
       decide: (a, b) => (shortTitle(a, b) && pagesDiffer(a, b) ? ["review", "short title, different pages"] : "auto") },
     { rule: "B", keys: r => (all(AU(r), Y(r), T(r), P(r).key) ? [`${AU(r)}|${Y(r)}|${T(r)}|${P(r).key}`] : []), decide: () => "auto" },
@@ -97,14 +136,23 @@ function passes() {
     { rule: "E", keys: r => (all(Y(r), V(r), I(r), P(r).key) ? [`${Y(r)}|${V(r)}|${I(r)}|${P(r).key}`] : []),
       decide: (a, b) => (P(a).weak || P(b).weak ? ["review", "one page, page 1 or a letter: check title and authors"] : shortTitle(a, b) ? ["review", "short title"] : "auto") },
     { rule: "F", keys: r => (T(r) && words(r.title) >= 4 ? [T(r)] : []),
-      decide: (a, b) => (pagesDiffer(a, b) && !P(a).weak && !P(b).weak ? ["review", "same title, different pages: check journal and authors"] : ["review", "same title; pages blank or equal: usually a true duplicate"]) },
+      decide: (a, b) => {
+        if (pagesDiffer(a, b) && !P(a).weak && !P(b).weak) return ["review", "same title, different pages: check journal and authors"];
+        // Bramer: blank or equal pages are "usually true duplicates". Sieve links them when the title is specific
+        // (6+ words), an author name is shared, the years are at most one apart and the DOIs do not conflict.
+        const yd = Y(a) && Y(b) ? Math.abs(Number(Y(a)) - Number(Y(b))) : 0;
+        // Different journals (both known) = the same abstract presented at two meetings: two records, as PRISMA counts them.
+        const ja = journalKeys(a), jb = journalKeys(b), journalsDiffer = ja.length && jb.length && !ja.some(k => jb.includes(k));
+        if (words(a.title) >= 6 && authorsOverlap(a, b) && yd <= 1 && !journalsDiffer && !(a.doi && b.doi && normDoi(a.doi) !== normDoi(b.doi))) return "auto";
+        return ["review", "same title; pages blank or equal: usually a true duplicate"];
+      } },
     { rule: "G", keys: r => (all(AU(r), Y(r)) && P(r).key && !P(r).weak ? [`${AU(r)}|${Y(r)}|${P(r).key}`] : []),
       decide: () => ["review", "same first author, year and pages"] },
   ];
 }
 
 // Links duplicates (r.duplicate_of = kept rid, r.dup_rule = the pass) and returns
-// { linked, byRule, review: [{a, b, rule, reason, sim}] }. Decisions are respected:
+// { linked, byRule, review: [{a, b, rule, reason, sim}], distinctAuto }. Decisions are respected:
 // r.dup_manual === "dup" keeps a hand-made link; `distinct` holds "ridA|ridB" pairs marked different.
 export function dedupe(records, { distinct = [] } = {}) {
   const different = new Set(distinct.flatMap(p => [p, p.split("|").reverse().join("|")]));
@@ -116,7 +164,7 @@ export function dedupe(records, { distinct = [] } = {}) {
     if (r.dup_manual !== "dup") { delete r.duplicate_of; delete r.dup_rule; }
   }
   const root = r => { let x = r, i = 0; while (x?.duplicate_of && i++ < 50) x = byRid.get(x.duplicate_of); return x || r; };
-  const review = [], seenPair = new Set();
+  const review = [], distinctAuto = [], seenPair = new Set();
   const byRule = {};
   for (const pass of passes()) {
     const map = new Map();
@@ -129,8 +177,14 @@ export function dedupe(records, { distinct = [] } = {}) {
         if (!a || a === r) continue;
         const pair = `${a.rid}|${r.rid}`;
         if (different.has(pair)) continue;
-        const d = pass.decide(a, r);
+        let d = pass.decide(a, r);
+        // Two trial registrations with their own, different numbers are never linked on bibliographic fields alone.
+        if (d === "auto" && pass.rule !== "trial" && a.is_register && r.is_register && registrationKeys(a).length && registrationKeys(r).length
+          && !registrationKeys(a).some(k => registrationKeys(r).includes(k))) d = ["review", "two trial registrations with different numbers: same trial registered twice?"];
+        // The title-only rule never overrides a pair a stricter rule already sent for checking (e.g. C, pages starting with 1).
+        if (d === "auto" && pass.rule === "F" && seenPair.has(pair)) continue;
         if (d === "auto") { r.duplicate_of = a.rid; r.dup_rule = pass.rule; byRule[pass.rule] = (byRule[pass.rule] || 0) + 1; linked = true; break; }
+        if (Array.isArray(d) && d[0] === "distinct") { if (!seenPair.has(pair)) { seenPair.add(pair); distinctAuto.push({ a: a.rid, b: r.rid, rule: pass.rule, reason: d[1] }); } continue; }
         if (Array.isArray(d) && !seenPair.has(pair)) { seenPair.add(pair); review.push({ a: a.rid, b: r.rid, rule: pass.rule, reason: d[1] }); }
       }
       if (!linked) for (const k of keys) if (!map.has(k)) map.set(k, r);
@@ -153,7 +207,8 @@ export function dedupe(records, { distinct = [] } = {}) {
   for (const r of records) if (r.duplicate_of && r.dup_manual === "dup") byRule.manual = (byRule.manual || 0) + 1;
   // Pairs whose records are already linked (by a later, stricter outcome) need no review.
   const open = review.filter(x => byRid.get(x.a) && byRid.get(x.b) && root(byRid.get(x.a)) !== root(byRid.get(x.b)));
-  return { linked, byRule, review: open };
+  // distinctAuto: pairs with a shared identifier that are clearly different papers (kept apart, listed for transparency).
+  return { linked, byRule, review: open, distinctAuto };
 }
 
 // Kept for callers that only need the number linked.

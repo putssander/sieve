@@ -1,0 +1,252 @@
+{
+ "id": "narrative-classic",
+ "type": "narrative",
+ "era": "classic",
+ "citation": "Turner S, Mota N, Bolton J, Sareen J (2018). Self-medication with alcohol or drugs for mood and anxiety disorders: A narrative review of the epidemiological literature. Depress Anxiety 35(9):851-860.",
+ "doi": "10.1002/da.22771",
+ "pmid": "29999576",
+ "pmcid": "PMC6175215",
+ "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6175215/",
+ "published_online": "2018-07-12",
+ "training_overlap_risk": true,
+ "cited_by": {
+  "count": 306,
+  "source": "Europe PMC REST API citedByCount (search EXT_ID:29999576 AND SRC:MED, resultType=core)",
+  "date_checked": "2026-12-07"
+ },
+ "question": "The aim of this review is to present: (a) the prevalence of self‐reported SM in the general population; (b) sociodemographic factors associated with SM; (c) cross‐sectional epidemiological studies that examine the comorbidity between MD/AD and SUD using age‐of‐onset data; (d) longitudinal studies that examine the relationship between MD/AD and SUD among those who self‐report SM for symptoms of MD/AD and, (e) the clinical implications resulting from the current findings. (Introduction, final paragraph; SM = self-medication, MD/AD = mood/anxiety disorders, SUD = substance use disorders)",
+ "question_for_sieve": "In general-population epidemiological studies, how common is self-medication with alcohol or drugs for mood and anxiety disorders, and does it lead to later substance use disorders?",
+ "purpose": "answer",
+ "framework": {
+  "name": "Open",
+  "elements": {
+   "population": "general population (non-clinical, epidemiological samples) with mood or anxiety disorders or symptoms",
+   "exposure": "self-reported self-medication with alcohol and/or drugs; temporal onset of mood/anxiety disorders",
+   "outcomes": "prevalence and sociodemographic correlates of self-medication; incident and persistent substance use disorders"
+  }
+ },
+ "eligibility": [
+  "Manuscripts were excluded if they did not present original research, used clinical data, focused exclusively on tobacco as the substance for SM, or did not include age of onset for MD/AD and SUD so that incidence of the disorder could be measured.",
+  "Peer-reviewed journal articles using longitudinal or cross-sectional general-population (epidemiological) data with age-of-onset data, plus studies on the prevalence and correlates of self-medication (paraphrase of the Methods and Introduction)."
+ ],
+ "search": {
+  "databases": [
+   "Scopus",
+   "PsycINFO"
+  ],
+  "period_from": "1997-01-01",
+  "date_searched": "2018-04-30",
+  "limits": "January 1997 through April 2018; peer-reviewed journal articles; terms 'self-medication', 'substance use', 'mood OR anxiety', 'general population', 'longitudinal', 'epidemiology', 'comorbid' in combinations; about 178 abstracts screened; 18 manuscripts with age-of-onset data plus 4 on prevalence/correlates of self-medication included (n = 22). PubMed was not searched.",
+  "quote": "Scopus and PsycINFO were searched using combinations of the terms “self‐medication,” “substance use,” “mood OR anxiety,” “general population,” “longitudinal,” “epidemiology,” and “comorbid” from January 1997 through April 2018 to find relevant peer‐reviewed journal articles.",
+  "window_derived_from_citations": false
+ },
+ "included": [
+  {
+   "first_author": "Alegría AA",
+   "year": 2010,
+   "title": "Comorbidity of generalized anxiety disorder and substance use disorders: results from the National Epidemiologic Survey on Alcohol and Related Conditions.",
+   "pmid": "20923623",
+   "doi": "10.4088/JCP.09m05328gry",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Bolton J",
+   "year": 2006,
+   "title": "Use of alcohol and drugs to self-medicate anxiety disorders in a nationally representative sample.",
+   "pmid": "17102705",
+   "doi": "10.1097/01.nmd.0000244481.63148.98",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Bolton JM",
+   "year": 2009,
+   "title": "Self-medication of mood disorders with alcohol and drugs in the National Epidemiologic Survey on Alcohol and Related Conditions.",
+   "pmid": "19004504",
+   "doi": "10.1016/j.jad.2008.10.003",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Crum RM",
+   "year": 2013,
+   "title": "Reports of drinking to self-medicate anxiety symptoms: longitudinal assessment for subgroups of individuals with alcohol dependence.",
+   "pmid": "23280888",
+   "doi": "10.1002/da.22024",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Crum RM",
+   "year": 2013,
+   "title": "A prospective assessment of reports of drinking to self-medicate mood symptoms with the incidence and persistence of alcohol dependence.",
+   "pmid": "23636710",
+   "doi": "10.1001/jamapsychiatry.2013.1098",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Farmer RF",
+   "year": 2017,
+   "title": "No Reliable Evidence That Emotional Disorders Are Proximal Antecedents, Concomitants, or Short-Term Consequences of First Episode Alcohol Use Disorders in a Representative Community Sample.",
+   "pmid": "28317502",
+   "doi": "10.15288/jsad.2017.78.222",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Feingold D",
+   "year": 2015,
+   "title": "The association between cannabis use and mood disorders: A longitudinal study.",
+   "pmid": "25451420",
+   "doi": "10.1016/j.jad.2014.10.006",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Feingold D",
+   "year": 2016,
+   "title": "The association between cannabis use and anxiety disorders: Results from a population-based representative sample.",
+   "pmid": "26775742",
+   "doi": "10.1016/j.euroneuro.2015.12.037",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Fergusson DM",
+   "year": 2009,
+   "title": "Tests of causal links between alcohol abuse or dependence and major depression.",
+   "pmid": "19255375",
+   "doi": "10.1001/archgenpsychiatry.2008.543",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Kessler RC",
+   "year": 1997,
+   "title": "Lifetime co-occurrence of DSM-III-R alcohol abuse and dependence with other psychiatric disorders in the National Comorbidity Survey.",
+   "pmid": "9107147",
+   "doi": "10.1001/archpsyc.1997.01830160031005",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Kuo PH",
+   "year": 2006,
+   "title": "The temporal relationship of the onsets of alcohol dependence and major depression: using a genetically informative study design.",
+   "pmid": "16734951",
+   "doi": "10.1017/S0033291706007860",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Lazareck S",
+   "year": 2012,
+   "title": "A longitudinal investigation of the role of self-medication in the development of comorbid mood and drug use disorders: findings from the National Epidemiologic Survey on Alcohol and Related Conditions (NESARC).",
+   "pmid": "22697205",
+   "doi": "10.4088/JCP.11m07345",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Leeies M",
+   "year": 2010,
+   "title": "The use of alcohol and drugs to self-medicate symptoms of posttraumatic stress disorder.",
+   "pmid": "20186981",
+   "doi": "10.1002/da.20677",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Liang W",
+   "year": 2011,
+   "title": "Affective disorders and anxiety disorders predict the risk of drug harmful use and dependence.",
+   "pmid": "21226882",
+   "doi": "10.1111/j.1360-0443.2011.03362.x",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Martins SS",
+   "year": 2009,
+   "title": "Pathways between nonmedical opioid use/dependence and psychiatric disorders: results from the National Epidemiologic Survey on Alcohol and Related Conditions.",
+   "pmid": "19414225",
+   "doi": "10.1016/j.drugalcdep.2009.01.019",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Martins SS",
+   "year": 2012,
+   "title": "Mood and anxiety disorders and their association with non-medical prescription opioid use and prescription opioid-use disorder: longitudinal evidence from the National Epidemiologic Study on Alcohol and Related Conditions.",
+   "pmid": "21999943",
+   "doi": "10.1017/S0033291711002145",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Menary KR",
+   "year": 2011,
+   "title": "The prevalence and clinical implications of self-medication among individuals with anxiety disorders.",
+   "pmid": "21094020",
+   "doi": "10.1016/j.janxdis.2010.10.006",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Robinson J",
+   "year": 2009,
+   "title": "Self-medication of anxiety disorders with alcohol and drugs: Results from a nationally representative sample.",
+   "pmid": "18571370",
+   "doi": "10.1016/j.janxdis.2008.03.013",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Robinson J",
+   "year": 2011,
+   "title": "Role of self-medication in the development of comorbid anxiety and substance use disorders: a longitudinal investigation.",
+   "pmid": "21810645",
+   "doi": "10.1001/archgenpsychiatry.2011.75",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Sareen J",
+   "year": 2001,
+   "title": "Comorbidity of phobic disorders with alcoholism in a Canadian community sample.",
+   "pmid": "11692976",
+   "doi": "10.1177/070674370104600806",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Swendsen JD",
+   "year": 1998,
+   "title": "The comorbidity of alcoholism with anxiety and depressive disorders in four geographic communities.",
+   "pmid": "9675501",
+   "doi": "10.1016/s0010-440x(98)90058-x",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Wolitzky-Taylor K",
+   "year": 2012,
+   "title": "Longitudinal investigation of the impact of anxiety and mood disorders in adolescence on subsequent substance use disorder onset and vice versa.",
+   "pmid": "22503436",
+   "doi": "10.1016/j.addbeh.2012.03.026",
+   "in_pubmed": true
+  }
+ ],
+ "n_included": 22,
+ "main_conclusion": {
+  "quote": "The current review shows that SM is a prevalent behavior in general population samples and those who report self‐medicating MD/AD symptoms with alcohol and/or drugs are significantly more likely to develop a comorbid SUD.",
+  "location": "Conclusions, second paragraph"
+ },
+ "key_findings": [
+  {
+   "quote": "The prevalence of SM with alcohol and/or drugs among those with MD or AD ranged from 21.9% to 24.1%.",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "Male sex, younger age, being separated, divorced or widowed, and being Caucasian were characteristics associated with higher proportions of respondents endorsing SM with alcohol/drugs for MD and AD.",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "(c) research examining the temporal onset of MD/AD and SUD without assessing SM provides support for both pathways, and (d) research using longitudinal data has consistently shown that those who report SM for symptoms of MD/AD are more likely to develop an incident or persistent SUD.",
+   "location": "Discussion, first paragraph"
+  },
+  {
+   "quote": "In studies that look specifically at those who report SM for MD/AD symptoms, strong relationships have been seen with incidence and persistence of SUD.",
+   "location": "Conclusions, first paragraph"
+  }
+ ],
+ "direction": "About a fifth to a quarter of people with mood/anxiety disorders self-medicate with alcohol or drugs, and longitudinal data consistently show that self-medicators are more likely to develop incident or persistent substance use disorders, supporting the self-medication hypothesis and concurrent treatment.",
+ "notes": "Why chosen: open-access (PMC, CC BY-NC-ND) review that calls itself a narrative review in its title; focused question; explicit search (Scopus and PsycINFO, January 1997 to April 2018) with a stated number of included studies (n = 22: 18 age-of-onset/longitudinal studies + 4 on prevalence/correlates of self-medication); clear conclusion; Europe PMC citedByCount 306 on 2026-12-07. Primary evidence: the paper does not print a list of included studies (Figure 1 is a flowchart only), so the 22 were reconstructed from the text. The Introduction lists 18 general-population epidemiological studies (Alegria 2010; Crum, La Flair 2013; Crum, Mojtabai 2013; Farmer 2017; Feingold 2015, 2016; Fergusson 2009; Kessler 1997; Kuo 2006; Lazareck 2012; Liang 2011; Martins 2009, 2012; Menary 2011; Robinson 2011; Sareen 2001; Swendsen 1998; Wolitzky-Taylor 2012), which are exactly the studies discussed in the Results sections on temporal onset; the Discussion names the four studies on sociodemographic correlates/prevalence of self-medication (Bolton 2006, 2009; Leeies 2010; Robinson 2009a). 18 + 4 = 22 matches the Methods. Excluded: background citations (Grant, Regier, Sareen 2006, Khantzian etc.), Robinson 2009b (correlates/outcomes of SM cited only in the Introduction as background), treatment-seeking/ecological momentary assessment studies, the Baker 2012 meta-analysis, and Yaworski 2011, which the Discussion lists among five longitudinal self-medication studies but whose reference is a nicotine/suicide-attempt paper (apparent citation error; Robinson 2011 is the matching study and is included). The count of 22 is therefore a reconstruction consistent with the authors' numbers, not an author-provided list. All 22 resolved to PMID and DOI: PMIDs taken from the review's reference list and verified with NCBI esummary (titles, years, DOIs); the reference-list DOI for Crum, La Flair 2013 is wrong (10.1038/jid.2014.371) and the PubMed DOI 10.1002/da.22024 is used. All 22 are in PubMed although the authors searched Scopus and PsycINFO, not PubMed. Kessler 1997 (April 1997) is the earliest and Farmer 2017 the latest included study, both inside the stated window. Window: from the authors (period_from 1997-01-01; date_searched set to 2018-04-30 as the end of 'April 2018', exact day not stated). training_overlap_risk is true by design: this is the 'classic' review and was published in 2018, well before the model's training data cutoff.",
+ "verified_from": [
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6175215/fullTextXML",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29999576%20AND%20SRC:MED&format=json&resultType=core",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE%3A%22narrative%20review%22%20AND%20OPEN_ACCESS%3Ay&sort=CITED%20desc&format=json&resultType=lite&pageSize=150",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=20923623,17102705,19004504,23280888,23636710,28317502,25451420,26775742,19255375,9107147,16734951,22697205,20186981,21226882,21999943,19414225,21094020,18571370,21810645,11692976,9675501,22503436,29999576"
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "id": "rapid-recent",
+ "type": "rapid",
+ "era": "recent",
+ "citation": "Uchimura LYT, Yonekura T, Quintans JR, Figueiró MF, Casado KDS, Alves ES, Johansen FDC, Pelissari DM, de Souza NM (2026). Safety of tuberculosis-preventive treatment in children aged under 5 years: A rapid review. Rev Soc Bras Med Trop 59:e0029-2026.",
+ "doi": "10.1590/0037-8682-0029-2026",
+ "pmid": "42912081",
+ "pmcid": "PMC13674191",
+ "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13674191/",
+ "published_online": "2026-10-16",
+ "training_overlap_risk": false,
+ "cited_by": {
+  "count": 0,
+  "source": "Europe PMC REST API citedByCount (search EXT_ID:42912081, resultType=core)",
+  "date_checked": "2026-12-07"
+ },
+ "question": "\"The review addressed the question: How safe is TPT in children up to 5 years of age, with or without immunocompromising conditions?\" (Methods). Abstract, Background: \"This study aimed to synthesize evidence on the safety of tuberculosis-preventive treatment (TPT) in children aged <5 years, including those with immunocompromising conditions.\"",
+ "question_for_sieve": "How safe is tuberculosis preventive treatment (isoniazid, rifampicin or rifapentine-based regimens) in children under 5 years of age, with or without immunocompromising conditions such as HIV?",
+ "purpose": "decision",
+ "framework": {
+  "name": "PICOS",
+  "elements": {
+   "P": "Young children up to 5 years of age, regardless of immunological status (with or without immunocompromising conditions)",
+   "I": "TPT regimens with isoniazid, rifampicin, isoniazid plus rifapentine, or rifampicin plus isoniazid",
+   "C": "No treatment or other comparators",
+   "O": "Primary: adverse events; secondary: severity, risk factors, and benefits of preventive treatment",
+   "S": "Systematic reviews, randomized and non-randomized clinical trials, observational studies; case series and case reports when higher-level evidence was unavailable"
+  }
+ },
+ "eligibility": [
+  "Population: children up to 5 years of age, regardless of immunological status",
+  "Intervention: TPT with isoniazid, rifampicin, isoniazid plus rifapentine, or rifampicin plus isoniazid; comparator no treatment or other comparators",
+  "Outcome: adverse events (primary); severity, risk factors, benefits of preventive treatment (secondary)",
+  "Designs: systematic reviews, randomized and non-randomized clinical trials, observational studies; case series and case reports only when higher-level evidence was unavailable",
+  "Languages: Portuguese, English, or Spanish",
+  "Excluded: age of the population not reported, or outcomes specific to children up to 5 years of age not described"
+ ],
+ "search": {
+  "databases": [
+   "PubMed",
+   "Embase",
+   "Virtual Health Library",
+   "Cochrane Library"
+  ],
+  "period_from": null,
+  "date_searched": "2025-03-28",
+  "limits": "Languages Portuguese, English, Spanish (eligibility). No date limit appears in the search strategies (Supplementary Material Table 1; PubMed strategy only says 'Sort by: Most Recent'; Embase uses [embase]/lim).",
+  "quote": "Literature search was conducted on March 28, 2025, in PubMed, Embase, the Virtual Health Library, and the Cochrane Library ( Supplementary Material Table 1 )."
+ },
+ "streamlining": "Stated: \"The review followed guidance from the Cochrane Rapid Reviews Methods Group (RRMG)\"; \"Screening and data extraction were performed with reviewer verification\" (i.e. one reviewer with verification by another, a standard RRMG shortcut; the paper does not spell out single-reviewer screening further). Limitations: \"although rapid review methodology is appropriate for informing timely decision-making, it involves methodological shortcuts that may have led to the omission of relevant data.\" Language limited to Portuguese, English, Spanish. Quality appraisal was done (AMSTAR 2, JBI) and no grey-literature search is described. The authors do not give a full list of which steps were streamlined.",
+ "included": [
+  {
+   "first_author": "Apolisi I",
+   "year": 2023,
+   "title": "Tuberculosis Diagnosis and Preventive Monotherapy Among Children and Adolescents Exposed to Rifampicin-Resistant Tuberculosis in the Household.",
+   "pmid": "36910692",
+   "doi": "10.1093/ofid/ofad087",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "LaCourse SM",
+   "year": 2021,
+   "title": "A Randomized Controlled Trial of Isoniazid to Prevent Mycobacterium tuberculosis Infection in Kenyan Human Immunodeficiency Virus-Exposed Uninfected Infants.",
+   "pmid": "32564076",
+   "doi": "10.1093/cid/ciaa827",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Zunza M",
+   "year": 2017,
+   "title": "Isoniazid for preventing tuberculosis in HIV-infected children.",
+   "pmid": "28850172",
+   "doi": "10.1002/14651858.CD006418.pub3",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Cruz AT",
+   "year": 2013,
+   "title": "Twice-weekly therapy for children with tuberculosis infection or exposure.",
+   "pmid": "23317951",
+   "doi": "10.5588/ijtld.12.0641",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "le Roux SM",
+   "year": 2013,
+   "title": "Safety of long-term isoniazid preventive therapy in children with HIV: a comparison of two dosing schedules.",
+   "pmid": "23146410",
+   "doi": "10.5588/ijtld.11.0820",
+   "in_pubmed": true
+  }
+ ],
+ "n_included": 5,
+ "main_conclusion": {
+  "quote": "TPT appears generally safe in children aged <5 years; however, evidence remains limited for shorter regimens and immunocompromised populations.",
+  "location": "Abstract, Conclusions"
+ },
+ "key_findings": [
+  {
+   "quote": "Five studies were included, assessing isoniazid-based regimens. Adverse events were mild and reversible, such as transient liver enzyme elevations and peripheral neuropathy. Severe hepatotoxicity was rare and primarily reported in children with Human Immunodeficiency Virus (HIV).",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "Overall, evidence was insufficient to establish a clear causal link between isoniazid use and the reported adverse events.",
+   "location": "Results (paragraph after Table 1)"
+  },
+  {
+   "quote": "In one cohort 10 , younger age and higher CD4+ T lymphocyte percentages were associated with an increased risk of severe hepatotoxicity ( Table 2 ).",
+   "location": "Results"
+  },
+  {
+   "quote": "The overall methodological quality of the included studies was limited.",
+   "location": "Results"
+  },
+  {
+   "quote": "Current evidence indicates that TPT is generally safe in children under 5 years of age, with most adverse events being mild and reversible, and potential mortality benefits in selected subgroups.",
+   "location": "Final (conclusion) paragraph of the main text"
+  }
+ ],
+ "direction": "TPT (mainly isoniazid) is generally safe in children <5: adverse events mostly mild and reversible, severe hepatotoxicity rare and mainly in children with HIV; evidence limited (low methodological quality, few data on shorter regimens and immunocompromised children).",
+ "notes": "Chosen because it is a Cochrane-RRMG-guided rapid review (title says 'A rapid review'), published online 2026-10-16 (PMC/Europe PMC epub date 16 Oct 2026; collection date 17 Oct 2026), i.e. after the gpt-6.1-terra release on 2026-10-13, open access in PMC and SciELO, narrow clinical question, all 5 included studies in PubMed. Caveats: (1) n_included = 5 is at the bottom of the 5-30 range, so recall is coarse (each study = 20%). (2) One included study is itself a systematic review (Zunza 2017, Cochrane CD006418.pub3); the review explicitly allowed systematic reviews. (3) The search had no start date (period_from null = database inception) and was run 2025-03-28; the review was received 2026-03-18 and accepted 2026-07-20. For Sieve, restrict to publications up to 2025-03-28. (4) The included studies date from 2013-2023 and could be in the model's training data even though the review itself is not. (5) 3,392 records found, 2,738 screened, 46 full texts, 5 included: a high-noise topic, so the ~150-record cap is a real test. (6) Years and titles of included studies come from PubMed (NCBI esummary); the review's reference list gives the same years (LaCourse 2021 = Clin Infect Dis 2021;73(2)). Every PMID was resolved through Europe PMC by the DOI in the review's reference list and checked against the PubMed title. (7) Supplementary Table 1 (search strategies) was read from SciELO's file store because the PMC supplement download is behind a browser challenge. Its access date reads 'March/28/2025' and its PubMed result count is 1,668. (8) Author order and names come from the JATS XML and Europe PMC (the last author is 'de Souza Nicole Menezes'). The page range is the e-locator e0029-2026; there is no issue number.",
+ "verified_from": [
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13674191/fullTextXML",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42912081%20AND%20SRC:MED&format=json&resultType=core",
+  "https://www.scielo.br/j/rsbmt/a/mgWDgYTSGS3WHRdtMFJ4H5g/?lang=en",
+  "https://minio.scielo.br/documentstore/1678-9849/mgWDgYTSGS3WHRdtMFJ4H5g/5a335cdb197a5741b10bd0ac4408919641f303de.pdf",
+  "https://minio.scielo.br/documentstore/1678-9849/mgWDgYTSGS3WHRdtMFJ4H5g/876f4a004a35634082d9f645d914ef1b19fa5727.pdf",
+  "https://minio.scielo.br/documentstore/1678-9849/mgWDgYTSGS3WHRdtMFJ4H5g/e02f1c0d8763171bb4d9f88aa4c83b791daa06fe.pdf",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=36910692,32564076,28850172,23317951,23146410",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:<doi>&format=json (one per included study)"
+ ]
+}

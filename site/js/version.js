@@ -6,4 +6,6 @@ export function getVersion() {
     .then(v => v || { version: "?", commit: "local", built: "local" });
   return cached;
 }
-export const versionText = v => `Sieve ${v.version}${v.commit && v.commit !== "local" ? ` · ${v.commit}` : " · local"}${v.built && v.built !== "local" ? ` · built ${v.built.replace("T", " ").replace("Z", " UTC")}` : ""}`;
+// Local copy: the time its newest file changed, in the reader's time zone.
+const localTime = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+export const versionText = v => v.changed ? `Sieve ${v.version} · ${v.commit || "local"} · changed ${localTime(v.changed)}` : `Sieve ${v.version}${v.commit && v.commit !== "local" ? ` · ${v.commit}` : " · local"}${v.built && v.built !== "local" ? ` · built ${v.built.replace("T", " ").replace("Z", " UTC")}` : ""}`;

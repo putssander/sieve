@@ -140,3 +140,50 @@ export function markdownToHtml(src, title = "Manuscript") {
   }
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Georgia,serif;max-width:46em;margin:2em auto;line-height:1.5;padding:0 1em}table{border-collapse:collapse;font-size:.9em}td,th{border:1px solid #999;padding:3px 6px;vertical-align:top}blockquote{border-left:4px solid #b3372f;margin:1em 0;padding:.5em 1em;background:#fbe5e3}pre{white-space:pre-wrap;font-size:.85em;background:#f4f4f4;padding:.5em}</style></head><body>${out.join("\n")}</body></html>`;
 }
+
+// ------------------------------------------------------------------ recording
+// Token use of one call, the same shape for every route (OpenAI Responses, Anthropic Messages, OpenAI-compatible).
+export function normalUsage(u = {}) {
+  u ||= {};
+  return {
+    input: u.input_tokens ?? u.prompt_tokens ?? 0,
+    cached: u.input_tokens_details?.cached_tokens ?? u.cache_read_input_tokens ?? u.prompt_tokens_details?.cached_tokens ?? 0,
+    output: u.output_tokens ?? u.completion_tokens ?? 0,
+    reasoning: u.output_tokens_details?.reasoning_tokens ?? 0,
+  };
+}
+
+export function usageTotals(calls = []) {
+  const t = { calls: calls.length, input: 0, cached: 0, output: 0, reasoning: 0, ms: 0, trimmed: 0, by: {} };
+  for (const c of calls) {
+    if (c.trimmed) t.trimmed++;
+    for (const k of ["input", "cached", "output", "reasoning", "ms"]) t[k] += c[k] || 0;
+    const b = (t.by[c.name] ||= { calls: 0, input: 0, output: 0 });
+    b.calls++; b.input += c.input || 0; b.output += c.output || 0;
+  }
+  return t;
+}
+
+// The run as a recording in the example-scan format (site/examples/scans/*.json): opening it as an example replays
+// every AI answer whose input is unchanged, and the frozen search brings back the same records. Only ids, counts,
+// AI answers and token use: no abstracts or full texts.
+// A model sometimes quotes the prompt's own source labels ("ABSTRACT: (no abstract available)") as evidence; they
+// are dropped so a recording never looks like it carries source text.
+const SOURCE_LABEL = /\b(ABSTRACT|FULL_TEXT_EXCERPT):\s*/g;
+const withoutLabels = o => (typeof o === "string" ? o.replace(SOURCE_LABEL, "") : Array.isArray(o) ? o.map(withoutLabels)
+  : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, withoutLabels(v)])) : o);
+
+export function recordingFile(p, { id, name, stats = {} } = {}) {
+  const s = p.scan?.search, rec = p.auto?.recording;
+  if (!s || !rec) return null;
+  const models = [...new Set((rec.calls || []).map(c => c.model).filter(Boolean))];
+  return {
+    format: "sieve-scan-example", id, name,
+    draft: { question: p.protocol.question, purpose: p.protocol.purpose || "", type: p.protocol.review_type || "systematic",
+      framework: p.protocol.framework, maintenance: p.protocol.maintenance === "living" ? "living" : "update" },
+    caps: p.scan.caps, period: p.scan.period || null, model: models.join(", ") || p.auto.backend || "", date: s.date,
+    search: { key: s.key, date: s.date, pubmed: { query: s.pubmed.query, count: s.pubmed.count, ids: s.pubmed.ids },
+      europepmc: { query: s.europepmc.query, count: s.europepmc.count, ids: s.europepmc.ids } },
+    answers: withoutLabels(rec.answers), usage: usageTotals(rec.calls), calls: rec.calls, stats,
+  };
+}

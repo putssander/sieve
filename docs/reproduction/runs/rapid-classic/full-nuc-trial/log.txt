@@ -1,0 +1,12 @@
+2026-12-07T14:24:35.672Z search: 5067 PubMed records · (("COVID-19"[tiab] OR "SARS-CoV-2"[tiab] OR "2019-nCoV"[tiab] OR "novel coronavirus"[tiab] OR "coronavirus disease 2019"[tiab] OR COVID-19[Mesh] OR SARS-CoV-2[Mesh])) AND ("2019/01/01"[dp] : "3000/12/31"[dp]) AND ("1800/01/01"[crdt] : "2020/04/16"[crdt])
+2026-12-07T14:25:22.827Z search: 5067 PubMed records · (("COVID-19"[tiab] OR "SARS-CoV-2"[tiab] OR "2019-nCoV"[tiab] OR "novel coronavirus"[tiab] OR "coronavirus disease 2019"[tiab] OR COVID-19[Mesh] OR SARS-CoV-2[Mesh])) AND ("2019/01/01"[dp] : "3000/12/31"[dp]) AND ("1800/01/01"[crdt] : "2020/04/16"[crdt])
+2026-12-07T14:26:05.603Z records: 5043 (docs/reproduction/runs/rapid-classic/full-nuc-trial/records.jsonl, local only)
+2026-12-07T14:26:05.612Z tiab: 123 papers, 0 answered earlier, 123 to screen with gemma4-12b (6 at a time)
+2026-12-07T14:29:08.605Z   tiab: 100/118 · 11.0 s per paper per lane
+2026-12-07T14:29:55.815Z tiab: done in 3.8 min · 0 errors
+2026-12-07T14:29:55.817Z title/abstract: kept 80 of 123; included studies kept 23 of 23 found
+2026-12-07T14:42:10.955Z full texts: 33 of 80 kept papers (PMC or Europe PMC open access) · 5 lookups failed (network), retried on the next run
+2026-12-07T14:42:10.980Z ft: 33 papers, 0 answered earlier, 33 to screen with gemma4-12b (6 at a time)
+2026-12-07T14:43:58.450Z ft: done in 1.8 min · 0 errors
+2026-12-07T14:43:58.500Z recall: search 23/24, title/abstract 23/24, full text 10/24, included 7/24 · extra candidates 1 · $0.00
+2026-12-07T14:43:58.500Z report: docs/reproduction/rapid-classic.full-nuc-trial.md

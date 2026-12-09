@@ -4,19 +4,19 @@
 import { h, clear, toast, download, copy, pool } from "../util.js";
 import { card, btn, help, row, badge, activeBackend, progress } from "../ui.js";
 import { call } from "../llm.js";
-import { pmQuery } from "../query.js";
 import { SYSTEM_SCREEN, screeningPrompt, screeningSchema, sourceBlock, SYSTEM_EXTRACT, extractionPrompt, extractionSchema, modelFields } from "../prompts.js";
-import { SYSTEM_SCAN, scanPlanPrompt, scanPlanSchema, epmcQuery, scanSummaryPrompt, scanSummarySchema, scanKeys, scanLimits, surname, criteriaFlow } from "../scan.js";
-import { SYSTEM_ROB, robPrompt, robSchema, robKey, levelOf } from "../rob.js";
+import { SYSTEM_SCAN, scanPlanPrompt, scanPlanSchema, scanQueries, defaultCaps, scanSummaryPrompt, scanSummarySchema, scanKeys, scanLimits, surname, criteriaFlow } from "../scan.js";
+import { SYSTEM_ROB, robPrompt, robSchema, robKey, levelOf, overallParts } from "../rob.js";
 import { SYSTEM_CERTAINTY, certaintyPrompt, certaintySchema, certaintyKey, sofMarkdown, levelById } from "../certainty.js";
-import { AUTO_STEPS, SYSTEM_WRITE, manuscriptPrompt, manuscriptSchema, manuscriptKey, manuscriptMarkdown, markdownToHtml } from "../auto.js";
+import { AUTO_STEPS, SYSTEM_WRITE, manuscriptPrompt, manuscriptSchema, manuscriptKey, manuscriptMarkdown, markdownToHtml, normalUsage, usageTotals, recordingFile } from "../auto.js";
 import { active } from "./records.js";
-import { fetchAuto } from "./fulltext.js";
+import { fetchAuto, collectWithExtension } from "./fulltext.js";
+import { extensionVersion, extensionStop, extensionContinue } from "../extension.js";
 import { counts, decideTA } from "./flow.js";
 import { robState, toolFor, aiRob, humanRob, robDone, robOverall } from "./rob.js";
 import { certaintyState, certaintyDone, findingKey } from "./certainty.js";
 import { scanSelected, loadTexts, papersForSummary, paperValues, savePlan, saveScreen, saveExtract, applyCachedPlan, applyCachedScreen, applyCachedExtract, applyCachedSummary,
-  aiTA, aiEx, exKey, runSearch, stageState, facts, scanFindings } from "./scan.js";
+  aiTA, aiEx, exKey, runSearch, stageState, facts, scanFindings, periodField, capsField } from "./scan.js";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const hasText = (p, rid) => p.fulltext[rid] && !p.fulltext[rid].failed;
@@ -30,14 +30,26 @@ export function verified(p, texts) {
 }
 
 // The unattended run. Every step skips what already has a fresh answer, so a stopped run continues where it stopped.
-export async function runAuto(ctx, { cache, log, prog, signal }) {
+export async function runAuto(ctx, { cache, log, prog, signal, onNeeds = () => {} }) {
   const p = ctx.project, b = activeBackend();
   const canCall = b.kind !== "manual";
   const quiet = { get project() { return p; }, save: () => ctx.save(), rerender() {}, go: ctx.go };
   const run = { id: "auto", label: `Auto mode · ${b.label}`, model: b.model || b.label, backend: b.kind, date: today() };
   const say = (msg, kind = "") => log(msg, kind);
   const need = what => { throw new Error(`${what} needs a model: choose an API key or a local model under Models & keys (copy-paste cannot run unattended).`); };
-  const ask = async (system, prompt, schema, name) => { if (!canCall) need(name); return call(b, { system, prompt, schema, name, signal }); };
+  // Every live answer is kept under the fingerprint of its exact input, with its token use, so the run can be
+  // downloaded as a recording that replays in the browser without a key (recordingFile in auto.js).
+  let trimSaid = false;
+  const ask = async (system, prompt, schema, name, key) => {
+    if (!canCall) need(name);
+    const t0 = Date.now();
+    const a = await call(b, { system, prompt, schema, name, signal });
+    const rec = (p.auto.recording ||= { answers: {}, calls: [] });
+    if (key) rec.answers[key] = a.json;
+    rec.calls.push({ name, key: key || null, model: a.model || run.model, ms: Date.now() - t0, at: new Date().toISOString(), ...normalUsage(a.usage), ...(a.trimmed && { trimmed: a.trimmed }) });
+    if (a.trimmed && !trimSaid) { trimSaid = true; say(`Full text shortened to fit the model's ${a.trimmed.context}-token context (${a.trimmed.from} → ${a.trimmed.to} characters here); the run records every shortened call`, "err"); }
+    return a;
+  };
   const cached = key => cache?.answers?.[key];
   const many = async (label, items, fn) => {
     if (!items.length) return;
@@ -56,24 +68,29 @@ export async function runAuto(ctx, { cache, log, prog, signal }) {
   // 1 plan
   if (!(p.criteria.length && p.search.blocks.length && p.extraction.fields.length)) {
     if (applyCachedPlan(p, cache)) say("Plan: example answer");
-    else { const r = await ask(SYSTEM_SCAN, scanPlanPrompt(p), scanPlanSchema, "scan_plan"); savePlan(p, r.json, r.model || run.model, scanKeys.plan(p)); say("Plan drafted"); }
+    else { const k = scanKeys.plan(p), r = await ask(SYSTEM_SCAN, scanPlanPrompt(p), scanPlanSchema, "scan_plan", k); savePlan(p, r.json, r.model || run.model, k); say("Plan drafted"); }
     ctx.save();
   }
   // 2 search
   if (!p.scan.search && !p.records.length) {
-    p.scan.caps ||= { pubmed: 100, europepmc: 50 };
-    const pq = pmQuery(p.search.blocks), eq = epmcQuery(p.search.blocks);
+    p.scan.caps ||= defaultCaps(false);
+    const { pq, eq } = scanQueries(p);
     const frozen = cache?.search?.key === scanKeys.search(pq, eq, p.scan.caps) ? cache.search : null;
     say(frozen ? "Search: the recorded example search" : "Search: PubMed and Europe PMC, live");
-    await runSearch(quiet, pq, eq, null, frozen);
+    const sr = await runSearch(quiet, pq, eq, null, frozen);
+    if (!sr?.ok) throw new Error(`The search failed (${sr?.error || "no records"}): nothing to screen. Run auto mode again to retry.`);
+    if (sr.epError) say(`Europe PMC: ${sr.epError}. Continuing with the PubMed records; this is named as a limitation.`, "err");
+    const s = p.scan.search;
+    say(`Search: PubMed ${s.pubmed.fetched} of ${s.pubmed.count}, Europe PMC ${s.europepmc.fetched} of ${s.europepmc.count} · ${active(p).length} records after deduplication`);
   }
+  if (!active(p).length) throw new Error("No records to screen: the search found nothing. Check the search terms and the period, then run again.");
   if (signal.aborted) return;
   // 3 screen (AI suggestions only; your decisions stay yours)
   const sc = applyCachedScreen(p, cache);
   if (sc.hit) say(`Screening: ${sc.hit} example answers`);
   await many("Screening", active(p).filter(r => !p.screening.human?.[r.rid]?.decision && !aiTA(p, r)), async r => {
     const key = scanKeys.screen(p, r);
-    const a = cached(key) ? { json: cached(key), model: `${cache.model} (example answer)` } : await ask(SYSTEM_SCREEN, screeningPrompt(p, [{ source: sourceBlock(r) }]), screeningSchema(p), "screening");
+    const a = cached(key) ? { json: cached(key), model: `${cache.model} (example answer)` } : await ask(SYSTEM_SCREEN, screeningPrompt(p, [{ source: sourceBlock(r) }]), screeningSchema(p), "screening", key);
     saveScreen(p, r.rid, a.json, { ...run, model: a.model || run.model }, key);
   });
   if (signal.aborted) return;
@@ -81,6 +98,18 @@ export async function runAuto(ctx, { cache, log, prog, signal }) {
   const sel = scanSelected(p);
   const missing = sel.filter(r => !p.fulltext[r.rid]);
   if (missing.length) { say(`Full texts: looking for ${missing.length} open-access copies…`); p.scan.texts_tried = today(); await fetchAuto(quiet, missing, prog, null); }
+  // the rest through the Sieve browser extension, when installed: your library access and the publisher's page in this browser
+  const rest = sel.filter(r => !hasText(p, r.rid) && (r.doi || r.link));
+  if (rest.length && extensionVersion() && !signal.aborted) {
+    say(`Full texts: ${rest.length} not open access; the Sieve browser extension tries your library access…`);
+    const stopExt = () => extensionStop();
+    signal.addEventListener("abort", stopExt, { once: true });
+    const { n } = await collectWithExtension(quiet, rest, prog, { stopped: () => signal.aborted, onNeeds,
+      onResult: (r, msg) => { say(`Full text ${r.rid}: ${msg}`, msg.startsWith("✓") ? "ok" : ""); } });
+    signal.removeEventListener("abort", stopExt);
+    say(`Full texts: ${n} of ${rest.length} through the browser extension`);
+    ctx.save();
+  } else if (rest.length) say(`Full texts: ${rest.length} not open access. Add them as PDFs in the full-text stage, or install the Sieve browser extension to collect them through your library.`);
   const texts = await loadTexts(p, sel);
   // 5 extract
   const fields = modelFields(p.extraction.fields);
@@ -88,7 +117,7 @@ export async function runAuto(ctx, { cache, log, prog, signal }) {
   if (ex.hit) say(`Extraction: ${ex.hit} example answers`);
   await many("Extraction", sel.filter(r => !aiEx(p, r, texts)), async r => {
     const key = exKey(p, r, texts);
-    const a = cached(key) ? { json: cached(key), model: `${cache.model} (example answer)` } : await ask(SYSTEM_EXTRACT, extractionPrompt(p, [{ source: sourceBlock(r, texts[r.rid] || "", 30000) }], fields), extractionSchema(fields), "extraction");
+    const a = cached(key) ? { json: cached(key), model: `${cache.model} (example answer)` } : await ask(SYSTEM_EXTRACT, extractionPrompt(p, [{ source: sourceBlock(r, texts[r.rid] || "", 30000) }], fields), extractionSchema(fields), "extraction", key);
     saveExtract(p, r.rid, a.json, { ...run, model: a.model || run.model }, key);
   });
   if (signal.aborted) return;
@@ -98,16 +127,17 @@ export async function runAuto(ctx, { cache, log, prog, signal }) {
   const rob = robState(p);
   await soft("Risk of bias", () => many("Risk of bias", sel.filter(r => !humanRob(p, r.rid) && !aiRob(p, r, texts[r.rid]).fresh), async r => {
     const t = toolFor(p, r.rid), key = robKey(p, t, r, texts[r.rid]);
-    const a = cached(key) ? { json: cached(key), model: `${cache.model} (example answer)` } : await ask(SYSTEM_ROB, robPrompt(p, t, r, texts[r.rid]), robSchema(t), "risk_of_bias");
+    const a = cached(key) ? { json: cached(key), model: `${cache.model} (example answer)` } : await ask(SYSTEM_ROB, robPrompt(p, t, r, texts[r.rid]), robSchema(t), "risk_of_bias", key);
     (rob.runs.auto ||= { label: run.label, model: a.model || run.model, backend: run.backend, date: run.date, results: {} }).results[r.rid] = { ...a.json, tool: t.id, _key: key };
   }));
   if (signal.aborted) return;
-  // 7 summary
+  // 7 summary: only with papers to summarise
+  if (!sel.length) { say("No paper was kept after screening: no summary, certainty or manuscript is written. Check the criteria and the search.", "err"); ctx.save(); return; }
   const papers = papersForSummary(p, texts);
   const skey = scanKeys.summary(p, papers);
   if (p.scan.summary?._key !== skey) {
     if (applyCachedSummary(p, cache, texts)) say("Summary: example answer");
-    else { say("Summary…"); const r = await ask(SYSTEM_SCAN, scanSummaryPrompt(p, papers), scanSummarySchema, "scan_summary"); p.scan.summary = { ...r.json, model: r.model || run.model, date: today(), _key: skey }; }
+    else { say("Summary…"); const r = await ask(SYSTEM_SCAN, scanSummaryPrompt(p, papers), scanSummarySchema, "scan_summary", skey); p.scan.summary = { ...r.json, model: r.model || run.model, date: today(), _key: skey }; }
     p.scan.summary.auto = true;
     ctx.save();
   }
@@ -118,18 +148,16 @@ export async function runAuto(ctx, { cache, log, prog, signal }) {
   const ckey = certaintyKey(p, c.approach, findings, cpapers);
   if (findings.length && c.ai?._key !== ckey) await soft("Certainty", async () => {
     say("Certainty of the evidence…");
-    const a = cached(ckey) ? { json: cached(ckey), model: `${cache.model} (example answer)` } : await ask(SYSTEM_CERTAINTY, certaintyPrompt(p, c.approach, findings, cpapers), certaintySchema(c.approach), "certainty");
+    const a = cached(ckey) ? { json: cached(ckey), model: `${cache.model} (example answer)` } : await ask(SYSTEM_CERTAINTY, certaintyPrompt(p, c.approach, findings, cpapers), certaintySchema(c.approach), "certainty", ckey);
     c.ai = { ...a.json, approach: c.approach, model: a.model || run.model, date: today(), _key: ckey };
     ctx.save();
   });
   // 9 introduction and discussion
-  const f = facts(p, texts);
-  const limits = scanLimits(p, f);
-  const cert = certaintyFor(p, findings);
-  const mkey = manuscriptKey(p, p.scan.summary, papers, limits, cert);
+  const mi = manuscriptInputs(p, texts);
+  const mkey = manuscriptKey(p, mi.summary, mi.papers, mi.limits, mi.cert);
   if (p.auto.manuscript?._key !== mkey) await soft("Introduction and discussion", async () => {
     say("Introduction and discussion…");
-    const a = cached(mkey) ? { json: cached(mkey), model: `${cache.model} (example answer)` } : await ask(SYSTEM_WRITE, manuscriptPrompt(p, p.scan.summary, papers, limits, cert), manuscriptSchema, "manuscript");
+    const a = cached(mkey) ? { json: cached(mkey), model: `${cache.model} (example answer)` } : await ask(SYSTEM_WRITE, manuscriptPrompt(p, mi.summary, mi.papers, mi.limits, mi.cert), manuscriptSchema, "manuscript", mkey);
     p.auto.manuscript = { ...a.json, model: a.model || run.model, date: today(), _key: mkey };
   });
   p.auto.finished = today();
@@ -137,8 +165,13 @@ export async function runAuto(ctx, { cache, log, prog, signal }) {
   say("Done: the manuscript draft is at the bottom of this page.", "ok");
 }
 
+// What the introduction and discussion are written from (also used to record the example answers).
+export function manuscriptInputs(p, texts) {
+  return { summary: p.scan.summary, papers: papersForSummary(p, texts), limits: scanLimits(p, facts(p, texts)), cert: certaintyFor(p, scanFindings(p)) };
+}
+
 // Certainty level per finding: the person's rating, else the AI draft (marked).
-function certaintyFor(p, findings) {
+export function certaintyFor(p, findings) {
   return findings.map((f, i) => {
     const hum = p.certainty?.human?.[findingKey(f)];
     const ai = p.certainty?.ai?.results?.[i];
@@ -164,7 +197,8 @@ export function manuscriptData(p, texts) {
     const t = toolFor(p, r.rid), hum = robOverall(p, r.rid);
     const ai = aiRob(p, r, texts[r.rid]).fresh;
     const id = hum || ai?.overall;
-    return id ? [r.rid, `${t.name}: ${levelOf(t, id, !!t.overallLevels)?.label || id}${hum ? "" : " (AI draft, not checked)"}`] : null;
+    const lbl = t.parts ? overallParts(t, hum ? humanRob(p, r.rid) : { domains: Object.fromEntries(Object.entries(ai?.domains || {}).map(([k, v]) => [k, v.judgement])), overall: ai?.overall }).map(x => x.text).join("; ") : levelOf(t, id, !!t.overallLevels)?.label;
+    return id ? [r.rid, `${t.name}: ${lbl || id}${hum ? "" : " (AI draft, not checked)"}`] : null;
   }).filter(Boolean);
   return {
     question: p.protocol.question, date: today(), verified: ver,
@@ -190,31 +224,55 @@ export function manuscriptData(p, texts) {
   };
 }
 
+// The run's live AI answers as a recording (the example-scan format), and what the calls used.
+function recordingRow(p) {
+  const rec = p.auto?.recording;
+  if (!rec?.calls?.length) return null;
+  const u = usageTotals(rec.calls);
+  const file = () => recordingFile(p, { id: `recording-${p.id}`, name: "Recorded run",
+    stats: { records: active(p).length, included: scanSelected(p).length, texts: scanSelected(p).filter(r => hasText(p, r.rid)).length } });
+  return h("div", { class: "auto-recording small" },
+    h("span", { class: "muted" }, `${u.calls} AI calls · ${u.input.toLocaleString()} input tokens (${u.cached.toLocaleString()} cached) · ${u.output.toLocaleString()} output tokens · ${Math.round(u.ms / 1000)} s`),
+    " ", btn("Download recording", () => { const f = file(); if (!f) return toast("Run the search first", "warn"); download(`sieve-recording-${p.id}.json`, JSON.stringify(f, null, 1)); }, "ghost sm"),
+    help("Every AI answer of this run, keyed to its exact input, with the search (record ids and counts) and the token use. It replays the run without a key; abstracts and full texts are not in it."));
+}
+
 export function autoCard(ctx, cache) {
   const p = ctx.project, b = activeBackend();
   const canCall = b.kind !== "manual";
   const log = h("div", { class: "log auto-log" });
   const prog = progress();
   let ctrl = null;
-  const add = (msg, kind = "") => log.prepend(h("div", { class: kind }, msg));
+  // The log is kept on the project, so it (and the reason a run stopped) survives the redraw after a run.
+  const show = (msg, kind) => log.prepend(h("div", { class: kind }, msg));
+  const add = (msg, kind = "") => { show(msg, kind); const L = ((p.auto ||= {}).log ||= []); L.push({ msg, kind }); if (L.length > 300) L.shift(); };
+  for (const l of p.auto?.log || []) show(l.msg, l.kind);
   const start = btn([h("span", { "aria-hidden": "true" }, "▶ "), p.auto?.finished ? "Run auto mode again (only what changed)" : "Run auto mode"], async () => {
     ctrl = new AbortController(); start.disabled = true; stop.disabled = false;
-    try { await runAuto(ctx, { cache, log: add, prog, signal: ctrl.signal }); }
-    catch (e) { add(e.message, "err"); toast(e.message, "err"); }
+    clear(log); if (p.auto) { p.auto.log = []; delete p.auto.error; }
+    try { await runAuto(ctx, { cache, log: add, prog, signal: ctrl.signal, onNeeds }); }
+    catch (e) { add(`Stopped: ${e.message}`, "err"); (p.auto ||= {}).error = { message: e.message, at: new Date().toISOString() }; toast(e.message, "err"); }
+    ctx.save();
     start.disabled = false; stop.disabled = true;
     ctx.rerender();
     setTimeout(() => document.getElementById("auto-manuscript")?.scrollIntoView({ block: "start" }), 120);
   }, "primary");
   const stop = btn("Stop", () => ctrl?.abort(), "ghost");
   stop.disabled = true;
-  return h("details", { class: "card auto-card", open: !p.auto && !p.records.length },
+  const wait = h("div", { class: "auto-wait", hidden: true });
+  const onNeeds = needs => { clear(wait); wait.hidden = !needs; if (needs) wait.append(h("span", {}, `⚠ ${needs}`), " ", btn("Continue", () => extensionContinue(), "primary")); };
+  return h("details", { class: "card auto-card", open: (!p.auto && !p.records.length) || !!p.auto?.error },
     h("summary", {}, h("strong", {}, "Auto mode: question in, manuscript draft out"), h("span", { class: "muted small" }, p.auto?.finished ? ` · last run ${p.auto.last}` : " · every AI step unattended, then you check")),
-    h("p", { class: "small" }, "One click runs every AI step: plan, live search, screening, open-access texts, extraction, appraisal, summary, certainty, introduction and discussion. ",
+    h("p", { class: "small" }, "One click runs every AI step: plan, live search, screening, full texts, extraction, appraisal, summary, certainty, introduction and discussion. ",
+      extensionVersion() ? "Full texts that are not open access are collected with the Sieve browser extension through your library; if a page asks you to log in, do that in the tab and click Continue here. "
+        : h("span", {}, "Only open-access texts are collected; ", h("a", { href: "https://github.com/putssander/sieve/blob/main/docs/browser-extension.md", target: "_blank" }, "the Sieve browser extension"), " also collects papers through your library. "),
       "The result is a manuscript draft marked ", h("strong", {}, "UNVERIFIED AI DRAFT"), " until you have done the checks below: guidance does not allow AI to fully automate any step, so the decisions in the draft are suggestions, not findings."),
     !canCall ? help(cache ? "This example has recorded answers: auto mode replays them without a key. Steps without a recorded answer need an API key or a local model."
       : "Auto mode needs a model that can be called without you: an API key or a local model (Models & keys). Copy-paste cannot run unattended: use the stages below instead.") : null,
+    !p.scan?.search && !p.records.length ? [periodField(ctx), capsField(ctx, !canCall)] : null,
     row(start, stop, !canCall && !cache ? h("a", { class: "btn ghost", href: "#/settings" }, "Models & keys") : null),
-    prog.el, log);
+    recordingRow(p),
+    wait, prog.el, log);
 }
 
 export function manuscriptCard(ctx, texts) {

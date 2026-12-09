@@ -1,0 +1,18 @@
+2026-12-08T11:25:25.143Z records: 5043 (docs/reproduction/runs/rapid-classic/full-nuc/records.jsonl, local only)
+2026-12-08T11:25:25.161Z second reader: gemma4-12b reads the full texts kept by run "nuc"
+2026-12-08T11:25:25.557Z ft: 1181 papers, 0 answered earlier, 1181 to screen with gemma4-12b (6 at a time)
+2026-12-08T11:31:47.818Z   ft: 100/1176 · 22.9 s per paper per lane
+2026-12-08T11:37:29.116Z   ft: 200/1176 · 21.7 s per paper per lane
+2026-12-08T11:43:18.709Z   ft: 300/1176 · 21.5 s per paper per lane
+2026-12-08T11:49:43.525Z   ft: 400/1176 · 21.9 s per paper per lane
+2026-12-08T11:55:23.291Z   ft: 500/1176 · 21.6 s per paper per lane
+2026-12-08T12:01:24.253Z   ft: 600/1176 · 21.6 s per paper per lane
+2026-12-08T12:07:51.206Z   ft: 700/1176 · 21.8 s per paper per lane
+2026-12-08T12:14:05.943Z   ft: 800/1176 · 21.9 s per paper per lane
+2026-12-08T12:20:03.911Z   ft: 900/1176 · 21.9 s per paper per lane
+2026-12-08T12:25:34.857Z   ft: 1000/1176 · 21.7 s per paper per lane
+2026-12-08T12:31:55.424Z   ft: 1100/1176 · 21.8 s per paper per lane
+2026-12-08T12:36:31.401Z ft: done in 71.1 min · 0 errors
+2026-12-08T12:36:31.404Z title/abstract: kept 3019 of 5043; included studies kept 22 of 23 found
+2026-12-08T12:36:31.449Z recall: search 23/24, title/abstract 22/24, full text 17/24, included 13/24 · extra candidates 16 · $0.00
+2026-12-08T12:36:31.449Z report: docs/reproduction/rapid-classic.full-nuc32k.md

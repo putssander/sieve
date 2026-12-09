@@ -6,7 +6,9 @@
 //
 //   node tools/build-scan-example.mjs <example-id>      e.g. writing, climate (ids in site/js/review-plan.js)
 //
-// Answers live in examples/scans/<id>/ (plan.json, screen-<n>.json, extract-<rid>.json, summary.json). Each run
+// Answers live in examples/scans/<id>/ (plan.json, screen-<n>.json, extract-<rid>.json, summary.json, rob-<rid>.json,
+// certainty.json, manuscript.json; summary-rob.json and certainty-rob.json for the stage-by-stage scan in which the
+// person accepts every risk-of-bias draft). Each run
 // goes as far as the answers reach and writes the prompts that still need an answer next to them
 // (*.prompt.txt, git-ignored: they can contain full texts): answer each one in a chat (or with a model) and save the JSON with the same name, then run
 // again. The search is frozen in search.json on the first run (record ids, counts, date).
@@ -28,7 +30,9 @@ await writeFile(join(DIR, "config.json"), JSON.stringify(config, null, 1));
 const files = await readdir(DIR);
 const list = async re => (await Promise.all(files.filter(f => re.test(f)).sort().map(f => readJson(f)))).flatMap(j => j.results || [j]);
 const answers = { plan: await readJson("plan.json"), search: await readJson("search.json"), screen: await list(/^screen-\d+\.json$/),
-  extract: await list(/^extract-.+\.json$/), summary: await readJson("summary.json") };
+  extract: await list(/^extract-.+\.json$/), summary: await readJson("summary.json"),
+  rob: await list(/^rob-.+\.json$/), certainty: await readJson("certainty.json"), manuscript: await readJson("manuscript.json"),
+  summaryRob: await readJson("summary-rob.json"), certaintyRob: await readJson("certainty-rob.json") };
 
 // ---------------------------------------------------------------- headless Chrome on the app
 const PORT = 8700 + Math.floor(Math.random() * 80), DEBUG = 9700 + Math.floor(Math.random() * 80), BASE = `http://localhost:${PORT}`;
@@ -69,6 +73,7 @@ const script = async (ID, config, A) => {
   const pq = Q.pmQuery(p.search.blocks), eq = SC.epmcQuery(p.search.blocks), sKey = SC.scanKeys.search(pq, eq, p.scan.caps);
   await V.runSearch(ctx, pq, eq, null, A.search?.key === sKey ? A.search : null);
   const s = p.scan.search;
+  if (!s) return { error: "the search did not run (PubMed or Europe PMC unreachable?): run again" };
   out.search = { key: sKey, date: s.date, pubmed: { query: pq, count: s.pubmed.count, ids: s.pubmed.ids }, europepmc: { query: eq, count: s.europepmc.count, ids: s.europepmc.ids } };
   // 3 · screen
   const recs = R.active(p);
@@ -92,6 +97,37 @@ const script = async (ID, config, A) => {
   const papers = V.papersForSummary(p, texts), sumKey = SC.scanKeys.summary(p, papers);
   if (!A.summary) { out.prompts.summary = SC.scanSummaryPrompt(p, papers); out.todo = "summary"; return out; }
   cache.answers[sumKey] = A.summary;
+  // 6-9 · auto mode, replayed by its own code: risk-of-bias drafts, certainty draft, introduction and discussion
+  const AU = await import("/js/views/auto.js"), ROB = await import("/js/rob.js"), VR = await import("/js/views/rob.js");
+  const CE = await import("/js/certainty.js"), VC = await import("/js/views/certainty.js"), AJ = await import("/js/auto.js");
+  for (const a of A.rob) { const r = sel.find(x => x.rid === String(a.id)); if (r) cache.answers[ROB.robKey(p, VR.toolFor(p, r.rid), r, texts[r.rid])] = a; }
+  const auto = () => AU.runAuto(ctx, { cache, log() {}, prog: { set() {} }, signal: new AbortController().signal });
+  await auto();
+  const robTodo = sel.filter(r => !VR.aiRob(p, r, texts[r.rid]).fresh);
+  for (const r of robTodo) out.prompts[`rob-${r.rid}`] = ROB.robPrompt(p, VR.toolFor(p, r.rid), r, texts[r.rid]);
+  if (robTodo.length) { out.todo = `appraise ${robTodo.length} papers (${VR.toolFor(p, robTodo[0].rid).name})`; return out; }
+  const findings = V.scanFindings(p), c = VC.certaintyState(p);
+  const certKey = () => CE.certaintyKey(p, c.approach, V.scanFindings(p), V.papersForSummary(p, texts));
+  if (!A.certainty) { out.prompts.certainty = CE.certaintyPrompt(p, c.approach, findings, V.papersForSummary(p, texts)); out.todo = "certainty"; return out; }
+  cache.answers[certKey()] = A.certainty;
+  await auto();
+  const mi = AU.manuscriptInputs(p, texts);
+  if (!A.manuscript) { out.prompts.manuscript = AJ.manuscriptPrompt(p, mi.summary, mi.papers, mi.limits, mi.cert); out.todo = "manuscript"; return out; }
+  cache.answers[AJ.manuscriptKey(p, mi.summary, mi.papers, mi.limits, mi.cert)] = A.manuscript;
+  await auto();
+  if (!p.auto.manuscript) return { ...out, error: "the manuscript answer did not replay" };
+  // The stage-by-stage scan when the person accepts every AI risk-of-bias draft: the summary then carries the
+  // judgements, so it has its own fingerprint (and so has the certainty draft that follows from it).
+  for (const r of sel) {
+    const t = VR.toolFor(p, r.rid), ai = VR.aiRob(p, r, texts[r.rid]).fresh;
+    p.rob.human[r.rid] = { tool: t.id, domains: Object.fromEntries(t.domains.map(d => [d.id, ai.domains[d.id].judgement])), applicability: ai.applicability || {}, overall: ai.overall, notes: {}, by: "example", date: config.date, ai_changed: 0, ai: true };
+  }
+  const papersB = V.papersForSummary(p, texts), sumKeyB = SC.scanKeys.summary(p, papersB);
+  if (!A.summaryRob) { out.prompts["summary-rob"] = SC.scanSummaryPrompt(p, papersB); out.todo = "summary with the accepted appraisals"; return out; }
+  cache.answers[sumKeyB] = A.summaryRob;
+  V.applyCachedSummary(p, cache, texts);
+  if (!A.certaintyRob) { out.prompts["certainty-rob"] = CE.certaintyPrompt(p, c.approach, V.scanFindings(p), papersB); out.todo = "certainty with the accepted appraisals"; return out; }
+  cache.answers[certKey()] = A.certaintyRob;
   out.done = true;
   out.cache = cache;
   out.stats = { records: recs.length, included: sel.length, texts: Object.keys(texts).length };

@@ -1,0 +1,263 @@
+{
+ "id": "umbrella-recent",
+ "type": "umbrella",
+ "era": "recent",
+ "citation": "Xi F, Xu C, Li P, Zhou S, Liu J, Zhou S, Wang Y, Yu J (2026). Probiotics for the prevention of antibiotic-associated diarrhea: an umbrella review and second-order meta-analysis of 21 systematic reviews covering 170 unique randomized controlled trials. Front Nutr 13:1994645.",
+ "doi": "10.3389/fnut.2026.1994645",
+ "pmid": "43010964",
+ "pmcid": "PMC13747751",
+ "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13747751/",
+ "published_online": "2026-10-27",
+ "training_overlap_risk": false,
+ "cited_by": {
+  "count": 0,
+  "source": "Europe PMC REST API citedByCount (EXT_ID:43010964 SRC:MED)",
+  "date_checked": "2026-12-07"
+ },
+ "question": "\"we conducted an umbrella review with a quantitative second-order meta-analysis (meta-meta-analysis) of review-level effect estimates to assess the efficacy and safety of probiotics for preventing AAD, to explore potential effect modifiers, and to appraise the credibility of the current evidence base.\" (Introduction, last paragraph). Abstract, Background: \"We conducted an umbrella review and second-order meta-analysis to comprehensively evaluate the efficacy and safety of probiotics for AAD prevention.\"",
+ "question_for_sieve": "Do oral probiotics prevent antibiotic-associated diarrhea in people taking antibiotics, and are they safe?",
+ "purpose": "answer",
+ "framework": {
+  "name": "PICOS",
+  "elements": {
+   "P": "Participants of any age receiving oral antibiotic therapy for any clinical indication (excluding pre-existing or laxative-induced diarrhea)",
+   "I": "Orally administered probiotics (supplements or probiotic-containing foods) during or after antibiotic exposure, any formulation, duration or dose",
+   "C": "Placebo, no intervention, or another active control",
+   "O": "Incidence of antibiotic-associated diarrhea (primary or major outcome); adverse events",
+   "S": "Peer-reviewed systematic reviews with meta-analyses of RCTs"
+  }
+ },
+ "eligibility": [
+  "SRs/MAs of participants of any age receiving oral antibiotic therapy for any clinical indication",
+  "Excluded: studies explicitly enrolling individuals with pre-existing diarrhea at baseline or laxative-induced diarrhea",
+  "Intervention: orally administered probiotics (supplements e.g. capsules, sachets, or probiotic-containing foods e.g. yogurt) during or after antibiotic exposure, regardless of formulation, duration, or dose",
+  "Excluded: probiotics combined with other therapies unless the independent probiotic effect could be distinguished",
+  "Peer-reviewed SRs with MAs of RCTs comparing probiotics with placebo, no intervention, or another active control, with AAD incidence as primary or major outcome",
+  "SR definition: clearly stated question with prespecified criteria; searched at least two databases and reported search terms/strategy; described study selection; quantitative meta-analysis",
+  "Excluded: narrative reviews or reviews without a reproducible search; no extractable effect estimates (RR/OR with 95% CI) for diarrhea incidence; duplicate publications, conference abstracts, non-clinical (animal/in vitro) studies"
+ ],
+ "search": {
+  "databases": [
+   "PubMed",
+   "Embase",
+   "Web of Science",
+   "Cochrane Library",
+   "Cochrane Database of Systematic Reviews",
+   "CINAHL",
+   "CENTRAL",
+   "Scopus"
+  ],
+  "period_from": null,
+  "date_searched": "2026-03-21",
+  "limits": "No language or date limits stated in the main text (full strategies are in Supplementary Table S3, not read). Design restricted to SRs with MAs of RCTs; reference lists screened manually.",
+  "quote": "We systematically searched PubMed, Embase, Web of Science, the Cochrane Library, the Cochrane Database of Systematic Reviews, CINAHL, CENTRAL, and Scopus from inception to March 21, 2026."
+ },
+ "appraisal": "AMSTAR 2 by two independent reviewers (1 high, 7 low, 13 critically low). Overlap quantified with corrected covered area (CCA, overall 9.06% = moderate by Pieper's criteria) and the GROOVE tool (71 of 210 review pairs very high overlap >=15%). Overlap was not removed from the primary analysis; post-hoc sensitivity analyses (leave-one-review-out, restriction to high/low-quality SRs/MAs, low-overlap subsets with pairwise CCA <15% or <10%) were added during peer review.",
+ "included": [
+  {
+   "first_author": "Cremonini",
+   "year": 2002,
+   "title": "Meta-analysis: the effect of probiotic administration on antibiotic-associated diarrhoea",
+   "pmid": "12182746",
+   "doi": "10.1046/j.1365-2036.2002.01318.x",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "D'Souza",
+   "year": 2002,
+   "title": "Probiotics in prevention of antibiotic associated diarrhoea: meta-analysis",
+   "pmid": "12052801",
+   "doi": "10.1136/bmj.324.7350.1361",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Johnston",
+   "year": 2006,
+   "title": "Probiotics for pediatric antibiotic-associated diarrhea: a meta-analysis of randomized placebo-controlled trials",
+   "pmid": "16908901",
+   "doi": "10.1503/cmaj.051603",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "McFarland",
+   "year": 2006,
+   "title": "Meta-analysis of probiotics for the prevention of antibiotic associated diarrhea and the treatment of Clostridium difficile disease",
+   "pmid": "16635227",
+   "doi": "10.1111/j.1572-0241.2006.00465.x",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Szajewska",
+   "year": 2006,
+   "title": "Probiotics in the prevention of antibiotic-associated diarrhea in children: a meta-analysis of randomized controlled trials",
+   "pmid": "16939749",
+   "doi": "10.1016/j.jpeds.2006.04.053",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Kale-Pradhan",
+   "year": 2010,
+   "title": "Role of Lactobacillus in the prevention of antibiotic-associated diarrhea: a meta-analysis",
+   "pmid": "20099986",
+   "doi": "10.1592/phco.30.2.119",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Avadhani",
+   "year": 2011,
+   "title": "Probiotics for prevention of antibiotic-associated diarrhea and Clostridium difficile-associated disease in hospitalized adults--a meta-analysis",
+   "pmid": "21649768",
+   "doi": "10.1111/j.1745-7599.2011.00617.x",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Hempel",
+   "year": 2012,
+   "title": "Probiotics for the prevention and treatment of antibiotic-associated diarrhea: a systematic review and meta-analysis",
+   "pmid": "22570464",
+   "doi": "10.1001/jama.2012.3507",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Videlock",
+   "year": 2012,
+   "title": "Meta-analysis: probiotics in antibiotic-associated diarrhoea",
+   "pmid": "22531096",
+   "doi": "10.1111/j.1365-2036.2012.05104.x",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Pattani",
+   "year": 2013,
+   "title": "Probiotics for the prevention of antibiotic-associated diarrhea and Clostridium difficile infection among hospitalized patients: systematic review and meta-analysis",
+   "pmid": "24348885",
+   "doi": null,
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Szajewska",
+   "year": 2015,
+   "title": "Systematic review with meta-analysis: Saccharomyces boulardii in the prevention of antibiotic-associated diarrhoea",
+   "pmid": "26216624",
+   "doi": "10.1111/apt.13344",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Jafarnejad",
+   "year": 2016,
+   "title": "Probiotics reduce the risk of antibiotic-associated diarrhea in adults (18-64 years) but not the elderly (>65 years): a meta-analysis",
+   "pmid": "27130655",
+   "doi": "10.1177/0884533616639399",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Blaabjerg",
+   "year": 2017,
+   "title": "Probiotics for the prevention of antibiotic-associated diarrhea in outpatients-a systematic review and meta-analysis",
+   "pmid": "29023420",
+   "doi": "10.3390/antibiotics6040021",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Xu",
+   "year": 2017,
+   "title": "Meta-analysis of the effects of Bifidobacterium preparations for the prevention and treatment of pediatric antibiotic-associated diarrhea in China",
+   "pmid": "28735819",
+   "doi": "10.1016/j.ctim.2017.07.001",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Cai",
+   "year": 2018,
+   "title": "Comparative efficacy and tolerability of probiotics for antibiotic-associated diarrhea: systematic review with network meta-analysis",
+   "pmid": "29511547",
+   "doi": "10.1177/2050640617736987",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Guo",
+   "year": 2019,
+   "title": "Probiotics for the prevention of pediatric antibiotic-associated diarrhea",
+   "pmid": "31039287",
+   "doi": "10.1002/14651858.CD004827.pub5",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Goodman",
+   "year": 2021,
+   "title": "Probiotics for the prevention of antibiotic-associated diarrhoea: a systematic review and meta-analysis",
+   "pmid": "34385227",
+   "doi": "10.1136/bmjopen-2020-043054",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Liao",
+   "year": 2021,
+   "title": "Probiotics for the prevention of antibiotic-associated diarrhea in adults: a meta-analysis of randomized placebo-controlled trials",
+   "pmid": "33234881",
+   "doi": "10.1097/MCG.0000000000001464",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Zhang",
+   "year": 2022,
+   "title": "Early use of probiotics might prevent antibiotic-associated diarrhea in elderly (>65 years): a systematic review and meta-analysis",
+   "pmid": "35794520",
+   "doi": "10.1186/s12877-022-03257-3",
+   "in_pubmed": true
+  },
+  {
+   "first_author": "Fadin",
+   "year": 2023,
+   "title": "Probiotics in the management of antibiotic-associated diarrhea in children: a systematic review and meta-analysis of randomized and controlled trials",
+   "pmid": null,
+   "doi": "10.1097/TIN.0000000000000332",
+   "in_pubmed": false
+  },
+  {
+   "first_author": "Wanyama",
+   "year": 2025,
+   "title": "Probiotic use reduces the incidence of antibiotic-associated diarrhea among adult patients: a meta-analysis",
+   "pmid": "40191517",
+   "doi": "10.5114/pg.2025.148486",
+   "in_pubmed": true
+  }
+ ],
+ "n_included": 21,
+ "main_conclusion": {
+  "quote": "Across published SRs/MAs, probiotics were associated with a lower risk of antibiotic-associated diarrhea, without evidence of increased adverse events. However, only 1 of 21 SRs/MAs was rated high quality and 13 were rated critically low, the SRs/MAs share many primary trials, and the interventions were heterogeneous in strain, dose, and formulation. The findings therefore represent low-certainty evidence, do not show that any specific probiotic product is effective, and should not be used to support class-wide or product-specific claims.",
+  "location": "Abstract, Conclusion"
+ },
+ "key_findings": [
+  {
+   "quote": "In the pooled analysis, probiotics were associated with a lower risk of AAD (RR 0.54, 95% CI 0.48–0.61; OR 0.37, 95% CI 0.31–0.46).",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "Pooled estimates were similar in children (RR 0.46) and adults (RR 0.55), whereas in the four SRs/MAs reporting on older adults no clear benefit was seen (RR 0.96, 95% CI 0.85–1.08).",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "Most SRs/MAs were rated low or critically low quality by AMSTAR 2.",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "Estimates were similar in leave-one-review-out analyses (RR 0.54–0.55) and when restricted to SRs/MAs rated high or low quality (RR 0.52, 95% CI 0.48–0.57), but weaker and less precise in subsets of SRs/MAs with low pairwise overlap (RR 0.59–0.63).",
+   "location": "Abstract, Results"
+  },
+  {
+   "quote": "No increase in adverse events was detected, but only two SRs/MAs reported this outcome.",
+   "location": "Abstract, Results"
+  }
+ ],
+ "direction": "Probiotics associated with about 46% lower risk of AAD (RR 0.54), no clear benefit in older adults, no signal of harm; low-certainty evidence from mostly low/critically low quality, overlapping reviews.",
+ "notes": "Chosen because: first published 2026-10-27 (after the 2026-10-13 model release; received 2026 Sep 10, accepted 2026 Oct 15), CC BY open access in PMC, focused intervention question (probiotics vs placebo for AAD prevention) with 21 included SRs/MAs (references 16-36), explicit databases and search date, AMSTAR 2 appraisal and CCA/GROOVE overlap handling, PRIOR reporting, PROSPERO CRD420261404660. Included reviews published 2002-2025; 20/21 resolved to PMIDs via NCBI E-utilities DOI search (Pattani 2013, Open Med, has no DOI in the reference list and was resolved by author/title search to PMID 24348885). Fadin 2023 (Topics in Clinical Nutrition) was not found in PubMed or Europe PMC by DOI or title, so in_pubmed=false. Inconsistency in the source: the Abstract says only two SRs/MAs reported adverse events, while section 3.2 and 3.6 say four SRs/MAs reported adverse events (2 RD, 1 OR, 1 RR). Abstract quality counts (1 high, 13 critically low) match section 3.3 (1 high, 7 low, 13 critically low). Language limits not stated in the main text; search strategies are in a supplement that was not read. For the Sieve run: PubMed 'top 100 by relevance' will also return many primary RCTs on this topic; restricting to the search period means records up to 2026-03-21 (no lower bound). The journal-issue field: Frontiers is continuous publication, volume 13, article 1994645, no issue.",
+ "verified_from": [
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE%3A%22umbrella%20review%22%20AND%20OPEN_ACCESS%3Ay%20AND%20FIRST_PDATE%3A%5B2026-10-13%20TO%202026-12-07%5D%20AND%20IN_PMC%3Ay&format=json&resultType=lite&pageSize=200",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13747751/fullTextXML",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:43010964%20AND%20SRC:MED&format=json&resultType=core",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=<doi>[doi]&retmode=json (one query per included review DOI)",
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=24348885&retmode=json",
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1097/TIN.0000000000000332&format=json"
+ ]
+}

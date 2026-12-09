@@ -16,6 +16,16 @@ export function certaintyState(p) {
   return p.certainty;
 }
 export const certaintyDone = (p, findings) => findings.length > 0 && findings.every(f => p.certainty?.human?.[findingKey(f)]?.confirmed);
+// Rapid review rec. 23: one person rates, a second person verifies the ratings.
+export const certaintyVerified = (p, findings) => certaintyDone(p, findings) && findings.every(f => p.certainty.human[findingKey(f)].verified);
+// "GRADE" / "GRADE-CERQual" when every finding is rated, with ", verified by a second person" when that is done too.
+export function certaintyLabel(p, findings) {
+  if (!certaintyDone(p, findings)) return "";
+  return `${p.certainty.approach === "cerqual" ? "GRADE-CERQual" : "GRADE"}${certaintyVerified(p, findings) ? ", verified by a second person" : ""}`;
+}
+const VERIFIER_KEY = "sieve-second-reviewer";
+const getVerifier = () => { try { return localStorage.getItem(VERIFIER_KEY) || ""; } catch { return ""; } };
+const setVerifier = v => { try { localStorage.setItem(VERIFIER_KEY, v); } catch { /* private mode */ } };
 
 // findings: [{finding, paper_ids}]; papers: [{rid, cite, lines, rob}] (as for the summary prompt).
 export function certaintyCard(ctx, findings, papers, opts = {}) {
@@ -39,7 +49,9 @@ export function certaintyCard(ctx, findings, papers, opts = {}) {
   body.push(ai ? h("details", { class: "advanced" }, h("summary", {}, `AI draft by ${ai.model} (${ai.date}) · ask again`), panel) : panel);
   body.push(...findings.map((f, i) => findingCard(ctx, f, i, ai?.results?.[i], ap)));   // with or without an AI draft
   const done = findings.filter(f => c.human[findingKey(f)]?.confirmed).length;
-  body.push(h("p", { class: `badge ${done === findings.length ? "ok" : "warn"}` }, `${done} of ${findings.length} findings rated by you`));
+  const ver = findings.filter(f => c.human[findingKey(f)]?.verified).length;
+  body.push(h("p", { class: `badge ${done === findings.length ? "ok" : "warn"}` }, `${done} of ${findings.length} findings rated by you`),
+    done ? h("p", { class: `badge ${ver === findings.length ? "ok" : ""}` }, `${ver} of ${findings.length} verified by a second person (rapid review rec. 23)`) : null);
   if (done) {
     const md = sofMarkdown(ap, findings.map(f => ({ ...f, a: c.human[findingKey(f)] })));
     body.push(sofTable(p, findings, ap), row(btn("Copy table (Markdown)", () => copy(md), "ghost sm"), btn("Download (.md)", () => download(`${p.id}-summary-of-findings.md`, md, "text/markdown"), "ghost sm")));
@@ -86,9 +98,30 @@ function findingCard(ctx, f, i, ai, ap) {
         : GRADE_DOWN.filter(d => !cur.down[d.id].rating || (!/^(not_serious|undetected)$/.test(cur.down[d.id].rating) && !cur.down[d.id].reason.trim()));
       if (missing.length) return toast(`Rate every domain, with a reason for each concern: ${missing.map(x => x.label).join(", ")}`, "warn");
       if (!cur.final) return toast("Choose the final level", "warn");
-      c.human[k] = { ...cur, finding: f.finding, confirmed: today(), ai: !!ai };
+      const same = prev && JSON.stringify(strip(prev)) === JSON.stringify(strip(cur));
+      c.human[k] = { ...cur, finding: f.finding, confirmed: today(), ai: !!ai, verified: same ? prev.verified : undefined };
       ctx.save(); ctx.rerender();
-    }, prev?.confirmed ? "ghost sm" : "primary sm")));
+    }, prev?.confirmed ? "ghost sm" : "primary sm")),
+    prev?.confirmed ? verifyRow(ctx, k, cur, prev) : null);
+}
+
+const strip = a => { const { confirmed, verified, ai, finding, ...rest } = a; return rest; };
+
+// The second person looks at the rating (and its reasons) and agrees, or changes it and records that it changed.
+function verifyRow(ctx, k, cur, prev) {
+  const c = ctx.project.certainty;
+  const who = h("input", { class: "scan-check-input", value: prev.verified?.by || getVerifier(), placeholder: "name of the second person", "aria-label": "Second person", oninput: e => setVerifier(e.target.value.trim()) });
+  const verify = changedOk => {
+    const by = who.value.trim();
+    if (!by) return toast("Fill in the name of the second person", "warn");
+    const changed = JSON.stringify(strip(prev)) !== JSON.stringify(strip(cur));
+    if (changed && !changedOk) return toast("The rating was changed: use “Verified, with changes”", "warn");
+    c.human[k] = { ...(changed ? { ...cur, finding: prev.finding, confirmed: prev.confirmed, ai: prev.ai } : prev), verified: { by, date: today(), changed } };
+    ctx.save(); ctx.rerender();
+  };
+  return h("div", { class: "cert-row cert-verify" }, h("strong", { class: "small" }, "Second person"),
+    prev.verified ? h("span", { class: "small" }, `verified by ${prev.verified.by} on ${prev.verified.date}${prev.verified.changed ? " (with changes)" : ""}`) : null,
+    who, btn("Verified, agree", () => verify(false), "ghost sm"), btn("Verified, with changes", () => verify(true), "ghost sm"));
 }
 
 function sofTable(p, findings, ap) {

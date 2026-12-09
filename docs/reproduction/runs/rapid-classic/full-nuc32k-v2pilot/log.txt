@@ -1,0 +1,7 @@
+2026-12-08T16:30:50.379Z records: 5043 (docs/reproduction/runs/rapid-classic/full-nuc/records.jsonl, local only)
+2026-12-08T16:30:50.392Z second reader: gemma4-12b reads the full texts kept by run "nuc"
+2026-12-08T16:30:50.451Z ft: 32 papers, 0 answered earlier, 32 to screen with gemma4-12b (6 at a time)
+2026-12-08T16:33:56.349Z ft: done in 3.1 min · 0 errors
+2026-12-08T16:33:56.351Z title/abstract: kept 65 of 83; included studies kept 22 of 23 found
+2026-12-08T16:33:56.379Z recall: search 23/24, title/abstract 22/24, full text 17/24, included 13/24 · extra candidates 0 · $0.00
+2026-12-08T16:33:56.380Z report: docs/reproduction/rapid-classic.full-nuc32k-v2pilot.md

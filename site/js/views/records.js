@@ -1,11 +1,13 @@
-import { stepIntro } from "../disclosure.js";
+import { stepIntro, fromOtherTool } from "../disclosure.js";
 import { termHelp } from "../explain.js";
 import { h, clear, toast, pickFile, parseCsv, normDoi, normTitle, cleanText, fmt, download, toCsv, XLSX } from "../util.js";
-import { card, btn, help, field, input, row, table, progress, modal, badge, select } from "../ui.js";
+import { card, btn, help, field, input, row, table, progress, modal, badge, select, laterLine } from "../ui.js";
 import { pmQuery } from "../query.js";
 import { pmCount, pmIds, pmFetch } from "../apis.js";
 import { dedupe as runDedupe, RULES, sourceOverlap, recallBySource, knownArticles, guessSource } from "../dedup.js";
 import { parseExport } from "../bibparse.js";
+import { parseIctrp } from "../registers.js";
+import { searchLogCard } from "./searchlog.js";
 
 export const active = p => p.records.filter(r => !r.duplicate_of);
 
@@ -15,12 +17,15 @@ export function render(m, ctx) {
     + "or fetch them straight from PubMed. Duplicates are linked, not deleted, so the PRISMA numbers stay traceable."));
 
   const prog = progress();
-  m.append(card("Import",
-    row(btn("From PubMed (current search string)", () => importPubmed(ctx, prog), "primary"),
-      btn("RIS file", () => importFile(ctx, "ris")), btn("CSV / Excel", () => importFile(ctx, "table")), btn("PMID list", () => importPmids(ctx, prog))),
-    prog.el,
-    help("Each import is tagged with its database, so the report can show records identified per database. Duplicates are linked automatically after every import.")));
+  const hasString = !!pmQuery(p.search.blocks);
+  // Importing is this step's task, so the import options are the top bar: exports from databases and from the
+  // reference manager or screening tool used so far.
+  m.append(fromOtherTool("records", `${p.records.length ? "Import more results: " : ""}exports from a database (RIS, PubMed/MEDLINE, CSV, Excel) or from the reference manager or screening tool you used so far (EndNote, Zotero, Mendeley, Covidence, Rayyan). Each import keeps its database for the counts; duplicates are linked automatically, not deleted.`,
+    hasString && btn("From PubMed (your search from step 2)", () => importPubmed(ctx, prog), "primary"),
+    btn("RIS file", () => importFile(ctx, "ris"), hasString ? "" : "primary"), btn("CSV / Excel", () => importFile(ctx, "table")), btn("PMID list", () => importPmids(ctx, prog)),
+    btn("WHO ICTRP export (XML / CSV)", () => importIctrp(ctx))), prog.el);
 
+  if (!p.records.length) { m.append(laterLine("Records and duplicates", "after the first import")); return; }
   const dups = p.records.filter(r => r.duplicate_of).length;
   const noAbs = active(p).filter(r => !r.abstract && r.pmid).length;
   const bySource = {};
@@ -36,10 +41,10 @@ export function render(m, ctx) {
       p.records.length > 0 && btn("Delete all records", () => { if (confirm("Delete all records (and their screening/extraction results)?")) { p.records = []; ctx.save(); ctx.rerender(); } }, "danger")),
     recordTable(p)));
 
-  if (p.records.length) {
-    m.append(overlapCard(ctx));
-    m.append(recallCard(ctx));
-  }
+  // Review the possible duplicates first (the task of this step), then the search log and the recall check.
+  m.append(overlapCard(ctx));
+  m.append(searchLogCard(ctx));
+  if (knownArticles(p).length) m.append(recallCard(ctx));
 }
 
 // ------------------------------------------------------------------ overlap & near-duplicates
@@ -153,6 +158,22 @@ async function importPubmed(ctx, prog) {
     const ids = await pmIds(q, Math.min(count, 9999));
     const recs = await pmFetch(ids, (d, t) => prog.set(d, t, "records"));
     addRecords(ctx, recs.map(r => ({ ...r, rid: r.pmid, authors: r.authors })), `PubMed ${new Date().toISOString().slice(0, 10)}`);
+  } catch (e) { toast(e.message, "err"); }
+}
+
+// WHO ICTRP search portal export (trial registrations): XML preferred, CSV accepted.
+async function importIctrp(ctx) {
+  const f = await pickFile(".xml,.csv");
+  if (!f) return;
+  try {
+    const res = parseIctrp(await f.text());
+    if (!res.records.length) throw new Error("no trials found in this file");
+    const date = prompt(`${res.records.length} trials (${res.format.toUpperCase()} export). Date of the ICTRP search (YYYY-MM-DD), for PRISMA-S:`, new Date().toISOString().slice(0, 10));
+    if (date === null) return;
+    const source = `WHO ICTRP${/^\d{4}-\d{2}-\d{2}$/.test(date.trim()) ? ` ${date.trim()}` : ""}`;
+    addRecords(ctx, res.records, source);
+    if (res.skipped.length) toast(`${res.skipped.length} rows skipped (${res.skipped.slice(0, 3).map(x => `${x.id || ""} line ${x.line || "?"}: ${x.reason}`).join("; ")}${res.skipped.length > 3 ? "; …" : ""}). Use the XML export to keep every trial.`, "warn");
+    if (res.duplicates) toast(`${res.duplicates} repeated trial IDs in the file were imported once.`);
   } catch (e) { toast(e.message, "err"); }
 }
 

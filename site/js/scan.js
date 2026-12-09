@@ -2,7 +2,7 @@
 // extraction → summary. Everything is written into the normal project fields (protocol, criteria,
 // search.blocks, records, screening.runs, fulltext, extraction), so the same project can continue
 // as a scoping or systematic review in the eight steps. Pure functions only (tested in node).
-import { parseTerm, blockTerms } from "./query.js";
+import { parseTerm, blockTerms, pmQuery } from "./query.js";
 import { REVIEW_TYPES, FRAMEWORKS } from "./review-plan.js";
 import { screeningPrompt, sourceBlock, extractionPrompt } from "./prompts.js";
 import { SOURCES as SRC } from "./methods.js";
@@ -40,7 +40,7 @@ export const SCAN_EXAMPLES = {
     ["Not found", "subscription papers keep their abstract; add the PDFs later in step 5"]],
   extract: [["Field", "Sensitivity / recall"], ["Value", "0.91 (range 0.85–0.97 across reviews)"],
     ["Evidence", "❝ quote checked word for word against the full text"]],
-  appraise: [["Tool", "RoB 2 for randomised trials · ROBINS-I · QUADAS-2 · PROBAST+AI · JBI checklist for qualitative studies"],
+  appraise: [["Tool", "RoB 2 for randomised trials · ROBINS-I (2016 or the V2 draft) · QUADAS-3 · PROBAST+AI (development and evaluation) · JBI checklist for qualitative studies"],
     ["Domain", "D3 Missing outcome data · AI: some concerns · ❝ “12 of 60 participants were lost to follow-up” ❞"],
     ["You", "judge every domain; the overall follows the tool's rule; a colleague assesses independently or verifies"]],
   summary: [["Answer", "Recall is high in most studies, specificity varies widely [14][24]"],
@@ -124,7 +124,9 @@ function epmcTerm(t) {
   if (t.kind === "near") return `(TITLE_ABS:(${t.left.map(phrase).join(" OR ")}) AND TITLE_ABS:(${t.right.map(phrase).join(" OR ")}))`;
   if (t.kind === "raw") return null;
   const f = String(t.field).replace(/:~\d+$/, "");
-  const txt = t.quoted ? `"${t.text}"` : t.text;
+  // Europe PMC finds nothing for an unquoted hyphenated word (co-infection* → 0 records): search it as a phrase,
+  // and with truncation as a phrase of its parts ("co infection*" finds co-infection, co-infections).
+  const txt = t.quoted ? `"${t.text}"` : /-/.test(t.text) ? `"${/\*$/.test(t.text) ? t.text.replace(/-/g, " ") : t.text}"` : t.text;
   if (f.startsWith("mesh") || f === "majr") return `(MESH:"${t.text}" OR TITLE_ABS:"${t.text}")`;
   if (f === "ti") return `TITLE:${txt}`;
   if (f === "ab") return `ABSTRACT:${txt}`;
@@ -140,6 +142,52 @@ export function epmcQuery(blocks, { sources = "(SRC:PPR OR SRC:PMC)" } = {}) {
     .filter(parts => parts.length).map(parts => `(${parts.join(" OR ")})`);
   if (!inc.length) return "";
   return `${inc.join(" AND ")}${sources ? ` AND ${sources}` : ""}`;
+}
+
+// Search period (publication date), e.g. for an update or a reproduction of an earlier review: the same window in
+// every database. PubMed [dp] is the publication date; Europe PMC FIRST_PDATE the first publication date (print or
+// online); ClinicalTrials.gov the date the study was first posted. An open end means "from the database start" or
+// "up to today".
+const isoDate = s => (/^\d{4}-\d{2}-\d{2}$/.test(s || "") ? s : "");
+// The start of a period is a publication date ([dp], FIRST_PDATE): an eligibility limit such as "published since 2019".
+// The end can be read two ways. "published" (default): published up to that date. "added": what each database held on
+// that date (PubMed [crdt], the date the record was created; Europe PMC FIRST_IDATE), to repeat or update a search run on a given date: a paper published in print after
+// the search date but online and indexed before it was found then, and a paper dated just "2020" but added in December
+// was not (Langford 2020 reproduction on PubMed: [dp] kept 1 of 4 included studies tested and let in 2 later papers,
+// [edat] kept all 4 and none). [crdt] rather than [edat]: PubMed backdates the entry date of records loaded long after
+// publication (a record created in June 2021 has entry date 16 April 2020). The start stays a publication date because an entry-date start lets in old papers
+// indexed late (Europe PMC added ~1,000 papers published in 2018 to PMC in 2019).
+// ClinicalTrials.gov has one date for both: the date the study was first posted.
+export function periodClauses(period) {
+  const from = isoDate(period?.from), to = isoDate(period?.to);
+  if (!from && !to) return null;
+  const added = period?.basis === "added" && !!to, slash = d => d.replaceAll("-", "/");
+  const pm = [], ep = [];
+  if (added) {
+    if (from) { pm.push(`("${slash(from)}"[dp] : "3000/12/31"[dp])`); ep.push(`FIRST_PDATE:[${from} TO 3000-12-31]`); }
+    pm.push(`("1800/01/01"[crdt] : "${slash(to)}"[crdt])`); ep.push(`FIRST_IDATE:[1800-01-01 TO ${to}]`);
+  } else {
+    pm.push(`("${slash(from || "1800-01-01")}"[dp] : "${slash(to || "3000-12-31")}"[dp])`);
+    ep.push(`FIRST_PDATE:[${from || "1800-01-01"} TO ${to || "3000-12-31"}]`);
+  }
+  return {
+    pubmed: pm.join(" AND "),
+    europepmc: ep.join(" AND "),
+    ctgov: `AREA[StudyFirstPostDate]RANGE[${from || "1800-01-01"}, ${to || "3000-12-31"}]`,
+    label: `published ${from ? `from ${from}` : "from the start of each database"} ${to ? (added ? `and in each database by ${to} (the search date)` : `to ${to}`) : "up to the search date"}`,
+  };
+}
+
+// How many of the most relevant records each database contributes: fewer by copy-paste (every batch is pasted by
+// hand), more with an API key or a local model. Auto mode and the search stage use the same numbers.
+export const defaultCaps = manual => (manual ? { pubmed: 60, europepmc: 40 } : { pubmed: 200, europepmc: 100 });
+
+// The two queries the scan runs, with the search period applied.
+export function scanQueries(project) {
+  const pq = pmQuery(project.search.blocks), eq = epmcQuery(project.search.blocks);
+  const c = periodClauses(project.scan?.period);
+  if (!c) return { pq, eq };
+  return { pq: pq && `(${pq}) AND ${c.pubmed}`, eq: eq && `(${eq}) AND ${c.europepmc}` };
 }
 
 export function epmcToRecord(r) {
@@ -201,6 +249,10 @@ export function scanLimits(project, facts) {
   const out = [];
   const s = project.scan?.search, press = project.scan?.press;
   out.push(s ? `Searched PubMed and Europe PMC (preprints and PubMed Central)${s.registers ? " and ClinicalTrials.gov" : ""} on ${s.date}; subscription databases such as Embase, CENTRAL or Web of Science${s.registers ? ", the WHO ICTRP" : ", trial registers"} and grey literature were not searched (rec. 5: at least two bibliographic databases; rec. 7).` : "Searched open databases only.");
+  if (s?.europepmc?.error) out.push(`Europe PMC could not be searched (${s.europepmc.error}): only PubMed records were screened.`);
+  if (s?.registers?.error) out.push(`ClinicalTrials.gov could not be searched (${s.registers.error}).`);
+  const period = periodClauses(project.scan?.period);
+  if (period) out.push(`Search limited to records ${period.label} (publication date).`);
   if (s?.pubmed && s.pubmed.count > s.pubmed.fetched) out.push(`Only the ${s.pubmed.fetched} most relevant of ${s.pubmed.count} PubMed records were screened (PubMed relevance ranking).`);
   if (s?.europepmc && s.europepmc.count > s.europepmc.fetched) out.push(`Only the ${s.europepmc.fetched} most relevant of ${s.europepmc.count} Europe PMC records were screened.`);
   const pressN = Object.values(press?.items || {}).filter(Boolean).length;
@@ -220,8 +272,9 @@ export function scanLimits(project, facts) {
     ? `Data were extracted by an AI model and every value was checked against the source by one person${facts.second?.extraction ? `; a second person extracted independently (${facts.second.extraction.same} of ${facts.second.extraction.compared} values the same, differences resolved by consensus)` : " (rec. 12: a second person should verify critical data)"}.`
     : `Extracted values: ${facts.extractChecked || 0} of ${facts.selected} papers checked by a person.`);
   if (facts.rob?.done) out.push(`Risk of bias / quality: ${facts.rob.tools} for ${facts.selected} studies, every domain judged by one person${facts.rob.second ? ", and independently by a second person with differences resolved by consensus" : " (rec. 16: a second person should verify)"}.`);
-  else out.push("No risk-of-bias or quality appraisal (rec. 14–16).");
-  out.push(facts.certainty ? `Certainty of the evidence rated per finding with ${facts.certainty} by the author.` : "No certainty-of-evidence rating (GRADE / GRADE-CERQual; rec. 21–23).");
+  else out.push(facts.robDrafts ? `Risk of bias / quality: AI drafts for ${facts.robDrafts} of ${facts.selected} studies, not yet judged by a person (rec. 14–16).` : "No risk-of-bias or quality appraisal (rec. 14–16).");
+  if (!facts.certainty && facts.certaintyDraft) out.push("Certainty of the evidence: an AI draft per finding, not yet rated by a person (rec. 21–23).");
+  else out.push(facts.certainty ? `Certainty of the evidence rated per finding with ${facts.certainty.replace(/, verified by a second person$/, "")} by the author${/verified/.test(facts.certainty) ? ", and verified by a second person" : " (rec. 23: a second person should verify)"}.` : "No certainty-of-evidence rating (GRADE / GRADE-CERQual; rec. 21–23).");
   return out;
 }
 
@@ -251,7 +304,7 @@ export function aiUseDisclosure(info) {
   if (info.screen) out.push(`Title/abstract screening (${info.screen.mode === "assisted" ? "AI suggestion shown to the author after a blind calibration sample" : info.screen.mode === "dual" ? "two people screened blind; the AI checked records both excluded" : "the author screened blind, the AI as independent second reviewer"}): ${info.screen.models.join(", ") || "an AI model"} for ${info.screen.n} records; ${info.screen.checked} final decisions made by the author${info.screen.changed ? `, of which ${info.screen.changed} differ from the AI suggestion` : ""}${info.screen.calibration?.n ? `; blind calibration on ${info.screen.calibration.n} records, κ = ${info.screen.calibration.kappa.toFixed(2)}, ${info.screen.calibration.missed} records the author kept were excluded by the AI` : ""}.`);
   if (info.extract) out.push(`Data extraction: values with quotes by ${info.extract.models.join(", ") || "an AI model"} for ${info.extract.n} papers; ${info.extract.checked} papers checked against the source by the author${info.extract.changed ? `, ${info.extract.changed} values corrected` : ""}.`);
   if (info.rob) out.push(`Risk of bias / quality: domain judgements with quotes drafted by ${info.rob.models.join(", ") || "an AI model"} for ${info.rob.n} studies; every domain judged by the author${info.rob.changed ? `, ${info.rob.changed} domain judgements differ from the AI draft` : ""}.`);
-  if (info.certainty) out.push(`Certainty of the evidence (${info.certainty.approach}): drafted by ${info.certainty.model || "an AI model"}; every rating set and explained by the author.`);
+  if (info.certainty) out.push(`Certainty of the evidence (${info.certainty.approach.replace(/, verified.*$/, "")}): drafted by ${info.certainty.model || "an AI model"}; every rating set and explained by the author${/verified/.test(info.certainty.approach) ? " and verified by a second person" : ""}.`);
   if (info.summary) out.push(`Summary: drafted by ${info.summary.model || "an AI model"} from the checked data; ${info.summary.approved ? `checked against the cited papers and approved by the author on ${info.summary.approved}` : "not yet checked by the author (draft)"}.`);
   out.push("Every prompt is built by fixed code from this project and can be downloaded; the exact model versions are listed above.");
   return out;
@@ -336,7 +389,8 @@ export function goDeeperAdvice(project, facts) {
       item("Two people screen ~20% independently; single screening if κ ≥ 0.8 (rec. 8-9)", sec.screening, SRC.rr2024, step("screening")),
       item("A second person verifies critical extracted data (rec. 12)", sec.extraction, SRC.rr2024, step("extraction")),
       item("Risk of bias with a validated tool, verified by a second person (rec. 14-16)", facts.rob?.done && facts.rob.second, SRC.rr2024, step("extraction")),
-      item("Certainty of the evidence for the main outcomes (GRADE, rec. 21-23)", !!facts.certainty, SRC.rr2024, step("report")),
+      item("Certainty of the evidence for the main outcomes (GRADE, rec. 21-22)", !!facts.certainty, SRC.rr2024, step("report")),
+      item("A second person verifies the certainty ratings (rec. 23)", /verified/.test(facts.certainty || ""), SRC.rr2024, step("report")),
       item("Restricted methods and their limitations reported (rec. 24)", true, SRC.rr2024, step("report")),
     ] },
     { id: "scoping", label: "Scoping review", items: [

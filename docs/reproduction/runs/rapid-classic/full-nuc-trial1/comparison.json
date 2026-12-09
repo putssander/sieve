@@ -1,0 +1,265 @@
+{
+ "id": "rapid-classic",
+ "tag": "nuc-trial",
+ "model": "gemma4-12b",
+ "backend": "local",
+ "context_tokens": 8192,
+ "date": "2026-12-07",
+ "query": "((\"COVID-19\"[tiab] OR \"SARS-CoV-2\"[tiab] OR \"2019-nCoV\"[tiab] OR \"novel coronavirus\"[tiab] OR \"coronavirus disease 2019\"[tiab] OR COVID-19[Mesh] OR SARS-CoV-2[Mesh])) AND (\"2019/01/01\"[dp] : \"3000/12/31\"[dp]) AND (\"1800/01/01\"[edat] : \"2020/04/16\"[edat])",
+ "records": 5587,
+ "screened": 123,
+ "kept_tiab": 83,
+ "full_texts": 37,
+ "included_ft": 10,
+ "recall": {
+  "found": 23,
+  "tiab": 23,
+  "text": 12,
+  "ft": 7,
+  "ft_or_unclear": 10,
+  "of": 24
+ },
+ "usage": {
+  "calls": 160,
+  "input": 234791,
+  "cached": 0,
+  "output": 55379,
+  "trimmed": 15
+ },
+ "cost_usd": 0,
+ "rows": [
+  {
+   "study": "Arentz M 2020",
+   "pmid": "32191259",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Barrasa H 2020",
+   "pmid": "32278670",
+   "found": true,
+   "tiab": "Include",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Bhatraju PK 2020",
+   "pmid": "32227758",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Cai Q 2020",
+   "pmid": "32239761",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Chen N 2020",
+   "pmid": "32007143",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Unclear",
+   "failed": ""
+  },
+  {
+   "study": "Chen T 2020",
+   "pmid": "32279081",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Feng Y 2020",
+   "pmid": "32275452",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Lian J 2020",
+   "pmid": "32211844",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Ling L 2020",
+   "pmid": "32248675",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Liu W 2020",
+   "pmid": "32118640",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Liu Y 2020",
+   "pmid": "32048163",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Exclude",
+   "failed": "bacterial_infection: “No direct quote available in provided source material.”"
+  },
+  {
+   "study": "Mo P 2020",
+   "pmid": "32173725",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Pongpirul WA 2020",
+   "pmid": "32267826",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Exclude",
+   "failed": "design: “admitted 11 patients with laboratory-confirmed COVID-19”"
+  },
+  {
+   "study": "Tan YP 2020",
+   "pmid": "32302953",
+   "found": false,
+   "tiab": "–",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wang L 2020",
+   "pmid": "32240670",
+   "found": true,
+   "tiab": "Include",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Wang Z 2020",
+   "pmid": "32176772",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wu C 2020",
+   "pmid": "32167524",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wu J 2020",
+   "pmid": "32220033",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wu J 2020",
+   "pmid": "32109279",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Xia W 2020",
+   "pmid": "32134205",
+   "found": true,
+   "tiab": "Include",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Yang X 2020",
+   "pmid": "32105632",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Young BE 2020",
+   "pmid": "32125362",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Zheng F 2020",
+   "pmid": "32207032",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Unclear",
+   "failed": ""
+  },
+  {
+   "study": "Zhou F 2020",
+   "pmid": "32171076",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Unclear",
+   "failed": ""
+  }
+ ],
+ "extra": [
+  {
+   "pmid": "34192044",
+   "title": "Clinical characteristics associated with COVID-19 severity in California.",
+   "evidence": "The study includes a cohort of 54 patients with confirmed COVID-19 (RT-PCR) and explicitly reports the number of patients with bacterial co-infection (1 patient, 1.9%)."
+  },
+  {
+   "pmid": "32294485",
+   "title": "Risk factors for severity and mortality in adult COVID-19 inpatients in Wuhan.",
+   "evidence": "The study is an ambispective cohort study of 548 patients with COVID-19. It reports 'bacteremia (7.7%)' as a complication during the follow-up period."
+  },
+  {
+   "pmid": "32294342",
+   "title": "Death from Covid-19 of 23 Health Care Workers in China.",
+   "evidence": "The study describes 23 health care workers with Covid-19 (population/design). It explicitly states that complications included 'bacteremia' (bacterial_infection)."
+  }
+ ]
+}

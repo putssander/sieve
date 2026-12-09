@@ -1,0 +1,78 @@
+{
+  "id": "scoping-recent",
+  "type": "scoping",
+  "era": "recent",
+  "citation": "Habib GR, Ramanathan P, Garas G, Knight A (2026). Safety and Effectiveness of Bupropion for Smoking Cessation During Pregnancy: A Scoping Review. Cureus 18(10):e118111.",
+  "doi": "10.7759/cureus.118111",
+  "pmid": "42899303",
+  "pmcid": "PMC13679996",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13679996/",
+  "published_online": "2026-10-18",
+  "training_overlap_risk": false,
+  "cited_by": {"count": 0, "source": "Europe PMC REST API (resultType=core, citedByCount), query run 2026-12-07", "date_checked": "2026-12-07"},
+  "question": "\"What is the existing evidence regarding the safety and effectiveness of bupropion for smoking cessation during pregnancy?\" (Review, 'Review question'). Aim: \"This scoping review aims to map the available literature on bupropion as a smoking cessation pharmacotherapy during pregnancy. Specifically, it summarizes the current evidence regarding smoking cessation effectiveness, maternal safety and tolerability, and fetal and neonatal outcomes.\" (end of Introduction and background)",
+  "question_for_sieve": "What is the evidence on the safety and effectiveness of bupropion for smoking cessation in pregnant women?",
+  "purpose": "map",
+  "framework": {
+    "name": "PCC",
+    "elements": {
+      "P": "Pregnant women at any gestational age who used any nicotine products (no restrictions on age, parity, comorbidity or race/ethnicity)",
+      "C": "Bupropion (any formulation or dose) used as pharmacotherapy to reduce or stop nicotine use; outcomes: maternal smoking-cessation outcomes, maternal safety, fetal and neonatal outcomes (including congenital anomalies); any comparator (NRT, other pharmacotherapy, behavioural intervention, placebo)",
+      "Co": "Any clinical or community setting (outpatient primary care, prenatal/obstetric clinics, addiction clinics, community health); no restriction on geography or culture"
+    }
+  },
+  "eligibility": [
+    "Include: pregnant women at any gestational age who used any nicotine product; mixed substance-use populations only if outcomes for nicotine-using pregnant participants receiving bupropion could be identified",
+    "Include: bupropion (any formulation/dose) used to reduce or stop nicotine use, alone or with other agents or behavioural therapy; studies where exposure was not restricted to smoking cessation included when safety outcomes were relevant (indication ambiguity recorded)",
+    "Include: any published primary empirical design (RCTs, quasi-experimental, cohort, case-control, cross-sectional, case series, case reports)",
+    "Include: any setting; no publication-date restriction (database inception to search date)",
+    "Exclude: non-English studies",
+    "Exclude: reviews (meta-analyses, literature or narrative reviews; reference lists screened instead), guidelines without original data, unpublished sources without primary data, animal or in vitro studies",
+    "Conference abstracts and trial registries only if they provided extractable data relevant to the question"
+  ],
+  "search": {
+    "databases": ["MEDLINE (via PubMed)", "Embase", "Cochrane Library", "PsycINFO", "ClinicalTrials.gov", "reference lists of relevant review articles"],
+    "period_from": null,
+    "date_searched": "2026-02-14",
+    "limits": "English only; no date restriction; primary empirical studies (reviews, guidelines, animal/in vitro excluded)",
+    "quote": "The search was limited to studies published in English. No restrictions on publication date were applied. All searches were conducted from database inception through 02/14/2026."
+  },
+  "included": [
+    {"first_author": "Miller", "year": 2003, "title": "Bupropion SR for smoking cessation in pregnancy: a pilot study", "pmid": null, "doi": "10.1016/j.ajog.2003.10.260", "in_pubmed": false},
+    {"first_author": "Boshier", "year": 2003, "title": "Evaluation of the safety of bupropion (Zyban) for smoking cessation from experience gained in general practice use in England in 2000", "pmid": "14615857", "doi": "10.1007/s00228-003-0693-0", "in_pubmed": true},
+    {"first_author": "Chan", "year": 2005, "title": "Effectiveness of bupropion for smoking cessation during pregnancy", "pmid": "15784520", "doi": "10.1300/J069v24n02_02", "in_pubmed": true},
+    {"first_author": "Chun-Fai-Chan", "year": 2005, "title": "Pregnancy outcome of women exposed to bupropion during pregnancy: a prospective comparative study", "pmid": "15746694", "doi": "10.1016/j.ajog.2004.09.027", "in_pubmed": true},
+    {"first_author": "Chisolm", "year": 2010, "title": "The relationship between antidepressant use and smoking cessation in pregnant women in treatment for substance abuse", "pmid": "20141396", "doi": "10.3109/00952990903544844", "in_pubmed": true},
+    {"first_author": "Lundquist", "year": 2012, "title": "Using a multidisciplinary approach for pregnant women with nicotine dependence and co-occurring disorders", "pmid": null, "doi": "10.1080/15504263.2012.671119", "in_pubmed": false},
+    {"first_author": "Stotts", "year": 2015, "title": "Randomized, controlled pilot trial of bupropion for pregnant smokers: challenges and future directions", "pmid": "25111040", "doi": "10.1055/s-0034-1386635", "in_pubmed": true},
+    {"first_author": "Bérard", "year": 2016, "title": "Success of smoking cessation interventions during pregnancy", "pmid": "27402053", "doi": "10.1016/j.ajog.2016.06.059", "in_pubmed": true},
+    {"first_author": "Nanovskaya", "year": 2017, "title": "Bupropion sustained release for pregnant smokers: a randomized, placebo-controlled trial", "pmid": "27890648", "doi": "10.1016/j.ajog.2016.11.1036", "in_pubmed": true},
+    {"first_author": "Tran", "year": 2020, "title": "Use of smoking cessation pharmacotherapies during pregnancy is not associated with increased risk of adverse pregnancy outcomes: a population-based cohort study", "pmid": "32019533", "doi": "10.1186/s12916-019-1472-9", "in_pubmed": true},
+    {"first_author": "Kranzler", "year": 2021, "title": "Placebo-controlled trial of bupropion for smoking cessation in pregnant women", "pmid": "33493703", "doi": "10.1016/j.ajogmf.2021.100315", "in_pubmed": true},
+    {"first_author": "Tran", "year": 2025, "title": "Risk of major congenital malformations following prenatal exposure to smoking cessation medicines", "pmid": "40163085", "doi": "10.1001/jamainternmed.2025.0290", "in_pubmed": true},
+    {"first_author": "Robijn", "year": 2026, "title": "Effectiveness of smoking cessation pharmacotherapies during pregnancy: a multi-national population-based study", "pmid": "41424159", "doi": "10.1111/add.70290", "in_pubmed": true}
+  ],
+  "n_included": 13,
+  "main_conclusion": {
+    "quote": "Current evidence is more reassuring regarding maternal, fetal, and neonatal safety than it is conclusive regarding smoking cessation effectiveness. Larger, adequately powered studies involving more representative pregnant populations are needed to clarify efficacy and detect uncommon adverse outcomes.",
+    "location": "Abstract, final paragraph (conclusions)"
+  },
+  "key_findings": [
+    {"quote": "Of 599 records identified, 13 sources of evidence met the inclusion criteria. Maternal and fetal safety findings were generally reassuring, with no consistent increase in maternal adverse events, major congenital malformations, preterm birth, impaired fetal growth, or serious neonatal morbidity.", "location": "Abstract, results paragraph"},
+    {"quote": "Evidence for smoking cessation effectiveness was mixed. Some studies reported improved short-term abstinence, reduced cigarette consumption or tobacco exposure, and improvement in craving or withdrawal symptoms, whereas other randomized trials found no significant improvement in sustained abstinence compared with placebo or counseling.", "location": "Abstract, results paragraph"},
+    {"quote": "The evidence base comprised four randomized controlled trials, eight cohort or observational studies, and one case-based clinical report.", "location": "Review, Results, Study Selection and Characteristics"},
+    {"quote": "These findings suggest that bupropion may affect some intermediate measures of smoking behavior, but current evidence does not demonstrate a consistent effect on sustained abstinence.", "location": "Discussion, paragraph 3"},
+    {"quote": "An important limitation of the existing evidence is the limited representation of pregnant smokers with psychiatric comorbidity.", "location": "Discussion, paragraph 4"},
+    {"quote": "These findings support individualized assessment of potential benefits and risks when pharmacotherapy is considered during pregnancy but do not establish bupropion as an effective standard treatment for smoking cessation in this population.", "location": "Conclusions"}
+  ],
+  "direction": "Small, heterogeneous evidence base (4 RCTs, 8 observational, 1 case report): no consistent maternal/fetal/neonatal harm signal, but mixed and unproven effect on sustained abstinence; gaps are underpowered trials, few exposed pregnancies for rare outcomes, indication ambiguity (depression vs cessation) and exclusion of pregnant smokers with psychiatric comorbidity.",
+  "notes": "Chosen because it is a recent (published online 2026-10-18, after the model's 2026-10-13 release), open-access (PMC) JBI/PRISMA-ScR scoping review with an explicit PCC question, a very narrow clinical topic, a small included set (13) listed with DOIs in Table 1, full search strategies with dates in the Appendix, and a clear directional conclusion. Search period: database inception to 2026-02-14 (period_from = null). Publication date from the PMC JATS pub-date (electronic 18 Oct 2026; received 9 Sep 2026). Volume/issue from PubMed esummary (Cureus 18(10):e118111). PMIDs resolved for 11/13: Miller 2003 is a conference abstract in an Am J Obstet Gynecol supplement (189(6):S133, DOI confirmed via Crossref) and Lundquist 2012 (J Dual Diagn 8:158-167, DOI confirmed via Crossref) are not in PubMed (DOI/title searches in PubMed and title searches in Europe PMC returned no hits), so at most 11 included sources are reachable by a PubMed search. Judgement calls: four of the included sources (Boshier 2003, Chun-Fai-Chan 2005, Tran 2020, Tran 2025) are safety studies where bupropion use was not restricted to smoking cessation or was one of several cessation drugs, so a stricter screener may exclude them; the review included them on purpose (see Concept section). Robijn 2026 is a 2026 issue but its PMID (41424159) suggests earlier online availability; it predates the search date. Purpose set to 'map' (authors: 'mapped the available evidence'), although the question is effectiveness/safety-shaped. cited_by is 0 as expected for a 7-week-old paper.",
+  "verified_from": [
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13679996&rettype=xml",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22scoping%20review%22%20AND%20FIRST_PDATE:[2026-10-13%20TO%202026-12-07]%20AND%20OPEN_ACCESS:y%20AND%20SRC:MED%20AND%20IN_PMC:y&format=json&resultType=core",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=42899303&retmode=json",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=14615857,15784520,15746694,20141396,25111040,27402053,27890648,32019533,33493703,40163085,41424159&retmode=json",
+    "https://api.crossref.org/works/10.1016/j.ajog.2003.10.260",
+    "https://api.crossref.org/works?query.bibliographic=Using+a+multidisciplinary+approach+for+pregnant+women+with+nicotine+dependence+and+co-occurring+disorders"
+  ]
+}

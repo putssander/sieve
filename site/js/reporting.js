@@ -7,19 +7,24 @@ export { CHECKLISTS };
 
 // facts: { sources: [name], registers: bool, searchDates: [date], strategies: bool, press: string, criteria: n,
 //   screened: n, screenHow: string, second: {screening, extraction}, fields: n, extracted: n, rob: string,
-//   certainty: string, included: n, ftExcluded: n, protocolDate: string, flow: bool, ai: bool }
+//   certainty: string, included: n, ftExcluded: n, ftNoReason: n, protocolDate: string, flow: bool, ai: bool, searchLog: [row] (searchlog.js) }
 const S = (status, where) => ({ status, where });   // status: sieve | partly | you
 export function itemStatus(listId, id, f) {
   const you = S("you", "");
   if (listId === "prismaS") {
+    const log = f.searchLog || [], dbs = log.filter(r => !r.register);
+    const all = (rows, k) => rows.length > 0 && rows.every(r => String(r[k] ?? "").trim() !== "" && !(k === "platform" && r.platformGuessed));
+    const list = (rows, k) => rows.map(r => `${r.db}${r[k] ? ` (${r[k]})` : ""}`).join("; ");
     switch (id) {
-      case "1": return f.sources.length ? S("partly", `Databases: ${f.sources.join(", ")}. Add the platform of each (e.g. Ovid, Embase.com).`) : you;
-      case "3": return f.registers ? S("sieve", "ClinicalTrials.gov searched (records marked as registrations).") : you;
+      case "1": return dbs.length ? (all(dbs, "platform") ? S("sieve", `Search log: ${list(dbs, "platform")}.`) : S("partly", `Databases: ${dbs.map(r => r.db).join(", ")}. Confirm the platform of each in the search log.`))
+        : f.sources.length ? S("partly", `Databases: ${f.sources.join(", ")}. Add the platform of each (search log).`) : you;
+      case "3": return log.some(r => r.register) ? S("sieve", `Registers: ${log.filter(r => r.register).map(r => r.db).join(", ")} (search log).`) : f.registers ? S("sieve", "ClinicalTrials.gov searched (records marked as registrations).") : you;
       case "8": return f.strategies ? S("sieve", "Search strategy appendix (step 8): every version and translation, as run.") : you;
-      case "9": return f.strategies ? S("partly", "Limits are in the strategies of the appendix; state them in the methods.") : you;
-      case "13": return f.searchDates.length ? S("sieve", `Search dates: ${f.searchDates.join(", ")}.`) : you;
+      case "9": return all(log, "limits") ? S("sieve", `Limits per source in the search log: ${list(log, "limits")}.`) : f.strategies || log.length ? S("partly", "Record the limits (or \"none\") per source in the search log.") : you;
+      case "10": return all(log, "filters") ? S("sieve", `Search filters per source in the search log: ${list(log, "filters")}.`) : you;
+      case "13": return all(log, "date") ? S("sieve", `Dates of the last search: ${list(log, "date")}.`) : f.searchDates.length ? S("partly", `Search dates: ${f.searchDates.join(", ")}; add the date per source in the search log.`) : you;
       case "14": return f.press ? S("sieve", `Peer reviewed (PRESS) by ${f.press}.`) : you;
-      case "15": return f.identified ? S("sieve", `Records per source and in total in the PRISMA flow (${f.identified} records).`) : you;
+      case "15": return f.identified ? S("sieve", `Records per source in the search log and the PRISMA flow (${f.identified} records).`) : you;
       case "16": return f.identified ? S("sieve", "Bramer method (2016), strict to loose passes; counts in the flow diagram.") : you;
       default: return you;
     }
@@ -40,8 +45,9 @@ export function itemStatus(listId, id, f) {
     case "robResult": return f.rob ? S("sieve", "Risk-of-bias table and summary per domain (step 7, CSV).") : scoping ? S("you", "Optional for scoping reviews.") : you;
     case "certMethod": return f.certainty ? S("sieve", `${f.certainty}; reasons for every rating (step 8).`) : you;
     case "certResult": return f.certainty ? S("sieve", "Summary-of-findings table with footnotes (step 8).") : you;
-    case "flow": return f.flow ? S("sieve", "PRISMA flow diagram (step 8, SVG).") : you;
-    case "ftExcl": return f.ftExcluded ? S("partly", `${f.ftExcluded} full-text exclusions with reasons (step 6); cite the studies that seemed eligible.`) : you;
+    case "flow": return f.flow ? S(f.ftNoReason ? "partly" : "sieve", `PRISMA flow diagram (step 8, SVG)${f.ftNoReason ? `; ${f.ftNoReason} full-text exclusions still need a reason (step 6)` : ""}.`) : you;
+    case "ftExcl": return f.ftExcluded ? S("partly", f.ftNoReason ? `${f.ftExcluded} full-text exclusions, ${f.ftNoReason} without a reason: add the reasons in step 6; cite the studies that seemed eligible.`
+      : `${f.ftExcluded} full-text exclusions with reasons (step 6); cite the studies that seemed eligible.`) : you;
     case "chars": return f.included ? S("partly", `Extraction table of ${f.included} studies (step 7, Excel).`) : you;
     case "data": return S("partly", "The project file (step 8) holds the decisions, values, prompts and runs; share it, e.g. on OSF.");
     default: return you;

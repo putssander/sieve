@@ -1,0 +1,319 @@
+{
+  "id": "rapid-classic",
+  "type": "rapid",
+  "era": "classic",
+  "citation": "Langford BJ, So M, Raybardhan S, Leung V, Westwood D, MacFadden DR, Soucy JR, Daneman N (2020). Bacterial co-infection and secondary infection in patients with COVID-19: a living rapid review and meta-analysis. Clin Microbiol Infect 26(12):1622-1629.",
+  "doi": "10.1016/j.cmi.2020.07.016",
+  "pmid": "32711058",
+  "pmcid": "PMC7832079",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7832079/",
+  "published_online": "2020-07-22",
+  "training_overlap_risk": true,
+  "cited_by": {
+    "count": 1067,
+    "source": "Europe PMC REST API citedByCount (search EXT_ID:32711058 AND SRC:MED, resultType=core)",
+    "date_checked": "2026-12-07"
+  },
+  "question": "\"Aims To determine the prevalence of bacterial co-infection (at presentation) and secondary infection (after presentation) in patients with COVID-19.\" (Abstract, Aims). Methods: \"We conducted a rapid systematic review guided by recommendations from the Cochrane Rapid Reviews Methods Group [ 10 ] to determine the prevalence of respiratory bacterial infections among individuals with confirmed active COVID-19 infection.\"",
+  "question_for_sieve": "What proportion of patients with laboratory-confirmed COVID-19 have a bacterial co-infection at presentation or a secondary bacterial infection (respiratory or bloodstream) during their illness?",
+  "purpose": "answer",
+  "framework": {
+    "name": "CoCoPop",
+    "elements": {
+      "Condition": "Acute bacterial infection: co-infection on presentation or secondary infection during the illness or hospital stay (respiratory tract or blood culture isolates only)",
+      "Context": "All healthcare settings (hospital, community, long-term care)",
+      "Population": "Humans of any age with laboratory-confirmed SARS-CoV-2 infection",
+      "Outcome": "Proportion of COVID-19 patients with acute bacterial infection; secondary outcomes: organisms, proportion receiving antibiotics"
+    }
+  },
+  "eligibility": [
+    "Humans with laboratory-confirmed SARS-CoV-2 infection, all healthcare settings and age groups",
+    "Reported prevalence of acute bacterial infection (co-infection on presentation or secondary infection during illness/hospital stay)",
+    "Excluded: bacteria detected only in isolates not from a respiratory tract or blood culture sample",
+    "Designs: randomized controlled trials, cohort studies and case series with more than 10 patients; excluded reviews, editorials, letters and case studies",
+    "Excluded: studies not reporting bacterial infection data, or reporting only chronic co-infection or non-bacterial pathogens",
+    "English language, published January 1, 2019 to April 16, 2020"
+  ],
+  "search": {
+    "databases": [
+      "MEDLINE",
+      "OVID Epub",
+      "EMBASE"
+    ],
+    "period_from": "2019-01-01",
+    "date_searched": "2020-04-16",
+    "limits": "English language; published literature from January 1, 2019 to April 16, 2020 (full strategy in the Appendix, not read). Reference lists of included articles were hand-searched.",
+    "quote": "We performed a systematic search of MEDLINE, OVID Epub and EMBASE databases for published literature in the English language from January 1, 2019 to April 16, 2020 with assistance from a medical library information specialist."
+  },
+  "streamlining": "Stated as a rapid systematic review \"guided by recommendations from the Cochrane Rapid Reviews Methods Group\". Shortcuts named in the paper: English language only and three databases; \"Data were extracted by a single reviewer and cross-checked by a second reviewer\" (Abstract); \"we did not perform a formal assessment for risk of bias\" (replaced by three sensitivity analyses). Title/abstract and full-text screening were NOT streamlined (two independent reviewers). The authors do not label these items as 'streamlined'; the list is inferred from the methods and limitations.",
+  "included": [
+    {
+      "first_author": "Arentz M",
+      "year": 2020,
+      "title": "Characteristics and Outcomes of 21 Critically Ill Patients With COVID-19 in Washington State.",
+      "pmid": "32191259",
+      "doi": "10.1001/jama.2020.4326",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Barrasa H",
+      "year": 2020,
+      "title": "SARS-CoV-2 in Spanish Intensive Care Units: Early experience with 15-day survival in Vitoria.",
+      "pmid": "32278670",
+      "doi": "10.1016/j.accpm.2020.04.001",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Bhatraju PK",
+      "year": 2020,
+      "title": "Covid-19 in Critically Ill Patients in the Seattle Region - Case Series.",
+      "pmid": "32227758",
+      "doi": "10.1056/NEJMoa2004500",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Cai Q",
+      "year": 2020,
+      "title": "COVID-19 in a designated infectious diseases hospital outside Hubei Province, China.",
+      "pmid": "32239761",
+      "doi": "10.1111/all.14309",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Chen N",
+      "year": 2020,
+      "title": "Epidemiological and clinical characteristics of 99 cases of 2019 novel coronavirus pneumonia in Wuhan, China: a descriptive study.",
+      "pmid": "32007143",
+      "doi": "10.1016/S0140-6736(20)30211-7",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Chen T",
+      "year": 2020,
+      "title": "Clinical Characteristics and Outcomes of Older Patients with Coronavirus Disease 2019 (COVID-19) in Wuhan, China: A Single-Centered, Retrospective Study.",
+      "pmid": "32279081",
+      "doi": "10.1093/gerona/glaa089",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Feng Y",
+      "year": 2020,
+      "title": "COVID-19 with Different Severities: A Multicenter Study of Clinical Features.",
+      "pmid": "32275452",
+      "doi": "10.1164/rccm.202002-0445OC",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Lian J",
+      "year": 2020,
+      "title": "Analysis of Epidemiological and Clinical Features in Older Patients With Coronavirus Disease 2019 (COVID-19) Outside Wuhan.",
+      "pmid": "32211844",
+      "doi": "10.1093/cid/ciaa242",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Ling L",
+      "year": 2020,
+      "title": "Critically ill patients with COVID-19 in Hong Kong: a multicentre retrospective observational cohort study.",
+      "pmid": "32248675",
+      "doi": "10.51893/2020.2.oa1",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Liu W",
+      "year": 2020,
+      "title": "Analysis of factors associated with disease outcomes in hospitalized patients with 2019 novel coronavirus disease.",
+      "pmid": "32118640",
+      "doi": "10.1097/CM9.0000000000000775",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Liu Y",
+      "year": 2020,
+      "title": "Clinical and biochemical indexes from 2019-nCoV infected patients linked to viral loads and lung injury.",
+      "pmid": "32048163",
+      "doi": "10.1007/s11427-020-1643-8",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Mo P",
+      "year": 2020,
+      "title": "Clinical Characteristics of Refractory Coronavirus Disease 2019 in Wuhan, China.",
+      "pmid": "32173725",
+      "doi": "10.1093/cid/ciaa270",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Pongpirul WA",
+      "year": 2020,
+      "title": "Clinical Characteristics of Patients Hospitalized with Coronavirus Disease, Thailand.",
+      "pmid": "32267826",
+      "doi": "10.3201/eid2607.200598",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Tan YP",
+      "year": 2020,
+      "title": "Epidemiologic and clinical characteristics of 10 children with coronavirus disease 2019 in Changsha, China.",
+      "pmid": "32302953",
+      "doi": "10.1016/j.jcv.2020.104353",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Wang L",
+      "year": 2020,
+      "title": "Coronavirus disease 2019 in elderly patients: Characteristics and prognostic factors based on 4-week follow-up.",
+      "pmid": "32240670",
+      "doi": "10.1016/j.jinf.2020.03.019",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Wang Z",
+      "year": 2020,
+      "title": "Clinical Features of 69 Cases With Coronavirus Disease 2019 in Wuhan, China.",
+      "pmid": "32176772",
+      "doi": "10.1093/cid/ciaa272",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Wu C",
+      "year": 2020,
+      "title": "Risk Factors Associated With Acute Respiratory Distress Syndrome and Death in Patients With Coronavirus Disease 2019 Pneumonia in Wuhan, China.",
+      "pmid": "32167524",
+      "doi": "10.1001/jamainternmed.2020.0994",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Wu J",
+      "year": 2020,
+      "title": "Early antiviral treatment contributes to alleviate the severity and improve the prognosis of patients with novel coronavirus disease (COVID-19).",
+      "pmid": "32220033",
+      "doi": "10.1111/joim.13063",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Wu J",
+      "year": 2020,
+      "title": "Clinical Characteristics of Imported Cases of Coronavirus Disease 2019 (COVID-19) in Jiangsu Province: A Multicenter Descriptive Study.",
+      "pmid": "32109279",
+      "doi": "10.1093/cid/ciaa199",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Xia W",
+      "year": 2020,
+      "title": "Clinical and CT features in pediatric patients with COVID-19 infection: Different points from adults.",
+      "pmid": "32134205",
+      "doi": "10.1002/ppul.24718",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Yang X",
+      "year": 2020,
+      "title": "Clinical course and outcomes of critically ill patients with SARS-CoV-2 pneumonia in Wuhan, China: a single-centered, retrospective, observational study.",
+      "pmid": "32105632",
+      "doi": "10.1016/S2213-2600(20)30079-5",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Young BE",
+      "year": 2020,
+      "title": "Epidemiologic Features and Clinical Course of Patients Infected With SARS-CoV-2 in Singapore.",
+      "pmid": "32125362",
+      "doi": "10.1001/jama.2020.3204",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Zheng F",
+      "year": 2020,
+      "title": "Clinical Characteristics of Children with Coronavirus Disease 2019 in Hubei, China.",
+      "pmid": "32207032",
+      "doi": "10.1007/s11596-020-2172-6",
+      "in_pubmed": true
+    },
+    {
+      "first_author": "Zhou F",
+      "year": 2020,
+      "title": "Clinical course and risk factors for mortality of adult inpatients with COVID-19 in Wuhan, China: a retrospective cohort study.",
+      "pmid": "32171076",
+      "doi": "10.1016/S0140-6736(20)30566-3",
+      "in_pubmed": true
+    }
+  ],
+  "n_included": 24,
+  "main_conclusion": {
+    "quote": "Bacterial co-infection is relatively infrequent in hospitalized patients with COVID-19. The majority of these patients may not require empirical antibacterial treatment.",
+    "location": "Abstract, Implications"
+  },
+  "key_findings": [
+    {
+      "quote": "Of 1308 studies screened, 24 were eligible and included in the rapid review representing 3338 patients with COVID-19 evaluated for acute bacterial infection.",
+      "location": "Abstract, Content"
+    },
+    {
+      "quote": "In the meta-analysis, bacterial co-infection (estimated on presentation) was identified in 3.5% of patients (95%CI 0.4–6.7%) and secondary bacterial infection in 14.3% of patients (95%CI 9.6–18.9%). The overall proportion of COVID-19 patients with bacterial infection was 6.9% (95%CI 4.3–9.5%).",
+      "location": "Abstract, Content"
+    },
+    {
+      "quote": "Bacterial infection was more common in critically ill patients (8.1%, 95%CI 2.3–13.8%). The majority of patients with COVID-19 received antibiotics (71.9%, 95%CI 56.1 to 87.7%).",
+      "location": "Abstract, Content"
+    },
+    {
+      "quote": "Among patients with COVID-19, the overall proportion of bacterial co-infection was low, but usage of antibiotics was high. There is insufficient evidence to support widespread use of empirical antibiotics in patients hospitalized for COVID-19, particularly those without critical illness.",
+      "location": "Conclusion (main text)"
+    }
+  ],
+  "direction": "Bacterial co-infection is uncommon in COVID-19 (3.5% at presentation, 14.3% secondary, 6.9% overall), yet ~72% receive antibiotics; widespread empirical antibiotics not supported (high heterogeneity, no formal risk of bias assessment).",
+  "notes": "Chosen because the authors call it a 'living rapid review' / 'rapid systematic review guided by recommendations from the Cochrane Rapid Reviews Methods Group' (PROSPERO CRD42020180229). It is open access in PMC with full text, has a narrow quantitative question, 24 included studies (all retrospective cohorts) all indexed in PubMed, a clear search window (2019-01-01 to 2020-04-16) and a clear conclusion. It is highly cited: 1067 per Europe PMC on 2026-12-07. Other well-cited rapid reviews were considered and rejected. Brooks 2020 (Lancet, psychological impact of quarantine, 7873 citations, 24 studies) was rejected because its search date is not stated in the main text, its question is broad and qualitative, and it includes social-science studies. Rawson 2020 (Clin Infect Dis, 1114 citations, 18 studies) mixes SARS-1, MERS and other coronaviruses, and its PMC record has no body text. Nussbaumer-Streit 2020 (Cochrane, quarantine) is mostly modelling studies. Kisely 2020 (BMJ) has 59 studies. training_overlap_risk is true because a 2020 paper is certainly in the model's training data. The task asks this field only of the recent review, so this value is a judgement. Details: (1) The 24 included studies are references 15-38 of the article. The PMIDs come from the PMC JATS reference list (pub-id elements) and were checked against PubMed titles via NCBI esummary. Years are set to 2020 as cited in the review and Table 1. PubMed lists Mo P (PMID 32173725, Clin Infect Dis) under its 2021 print date; it was published online in 2020. (2) Ling L 2020 (n=8) and Tan Y 2020 (n=10) were included although the eligibility text says 'case series with more than 10 patients'. This is as reported. (3) Table 1 lists two different 'Wu J, 2020' studies (refs 32 and 33, PMIDs 32220033 and 32109279). (4) Ling L's DOI in PubMed is 10.51893/2020.2.oa1, assigned later. (5) The abstract gives antibiotic use as 71.9% and the Results as 71.8%; both are quoted verbatim where used. (6) The patient denominator is 3506 patients, of whom 3338 were evaluated for bacterial infection. (7) The Appendix (full search strategy) was not read. Published online 2020-07-22 (Europe PMC firstPublicationDate/electronicPublicationDate); print issue December 2020. (8) Search caveat for Sieve: early-2020 COVID literature is large, but restricted to publication dates up to 2020-04-16 and English, the 150-record cap is a fair test. Many included studies are general clinical case series where bacterial co-infection is a minor reported variable, not the topic, so they may be hard to find by relevance ranking. This is a useful stress test.",
+  "verified_from": [
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7832079",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32711058%20AND%20SRC:MED&format=json&resultType=core",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE%3A%22rapid%20review%22%20AND%20PUB_YEAR%3A%5B2018%20TO%202023%5D&format=json&sort=CITED%20desc",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=32191259,32278670,32227758,32239761,32007143,32279081,32275452,32211844,32248675,32118640,32048163,32173725,32267826,32302953,32240670,32176772,32167524,32220033,32109279,32134205,32105632,32125362,32207032,32171076"
+  ],
+  "full_route": {
+    "note": "The full review route: a broad search (the population only, as the review's own strategy is in an appendix we did not read), then title/abstract screening and full-text screening against the review's published eligibility criteria. Written by the study team from the 'eligibility' quotes above; deviations are listed under 'deviations'.",
+    "pubmed_query": "(\"COVID-19\"[tiab] OR \"SARS-CoV-2\"[tiab] OR \"2019-nCoV\"[tiab] OR \"novel coronavirus\"[tiab] OR \"coronavirus disease 2019\"[tiab] OR COVID-19[Mesh] OR SARS-CoV-2[Mesh])",
+    "period": {
+      "from": "2019-01-01",
+      "to": "2020-04-16",
+      "basis": "added"
+    },
+    "criteria": [
+      {
+        "id": "population",
+        "label": "Laboratory-confirmed COVID-19",
+        "description": "Humans of any age with laboratory-confirmed SARS-CoV-2 infection, in any healthcare setting (hospital, community, long-term care)."
+      },
+      {
+        "id": "design",
+        "label": "Original clinical study of 11 or more patients",
+        "description": "Randomised controlled trial, cohort study or case series with 11 or more patients with COVID-19 (10 or fewer: not eligible). Not: reviews, editorials, commentaries, correspondence without original patient data, single case reports, or laboratory, imaging-method, modelling or genomic studies without patient-level clinical data."
+      },
+      {
+        "id": "bacterial_infection",
+        "label": "Reports how many patients had acute bacterial infection (including none)",
+        "description": "Reports how many COVID-19 patients had acute bacterial infection (a number or proportion; a reported count of 0 also meets this): co-infection at presentation or secondary infection during the illness or hospital stay, with bacteria detected in a respiratory tract sample (by culture, PCR or another test) or in a blood culture. Not: only chronic co-infections (e.g. tuberculosis), only viral or fungal pathogens, or bacteria only from other sample types (e.g. urine)."
+      },
+      {
+        "id": "english",
+        "label": "English language",
+        "description": "Published in English."
+      }
+    ],
+    "rules_tiab": "Title/abstract stage. In these studies bacterial infection is usually reported only in the full text (tables of complications, laboratory findings or treatments), not in the abstract. If the abstract describes original clinical data on more than 10 COVID-19 patients but does not mention bacterial infection, judge bacterial_infection Unclear, not No. Judge it No only when the study clearly cannot report patient-level infection data. If the number of patients is not given, judge design Unclear.",
+    "rules_ft": "Full-text stage. Look in the results, tables (complications, laboratory findings, microbiology, co-infection, treatment) and supplementary text for patients with bacterial co-infection or secondary bacterial infection, including bacterial pneumonia, bacteraemia or positive respiratory/blood cultures. A 'secondary infection' or 'co-infection' that the paper defines or reports by positive respiratory or blood cultures, bacteraemia or bacterial pathogens meets bacterial_infection. A 'secondary infection' without any indication that it was bacterial or culture-confirmed, or antibiotic use alone, does not: judge it Unclear and quote the passage. A count of 0 patients with bacterial infection that the study reports still meets the criterion.",
+    "deviations": [
+      "Databases: PubMed only (the review also searched OVID Epub and EMBASE, which are not open).",
+      "Search: the population terms only (the review's strategy is in its appendix); this is broader than needed, so it can only find more, not fewer, of the review's studies.",
+      "The rule for 'secondary infection' without a stated bacterial cause is ours: the review does not say how it handled it."
+    ],
+    "calibration": [
+      "Pilot on the review's 23 PubMed-indexed studies plus 100 other records (2026-12-07), as Cochrane recommends piloting criteria before screening:",
+      "design: 'more than 10 patients' reworded as '11 or more patients (10 or fewer: not eligible)', the same rule; gemma4-12b judged 11 as not more than 10 twice.",
+      "full-text rule: a secondary infection defined by positive respiratory or blood cultures counts as bacterial (Zhou F 2020 defines it so and the review included it; our first wording sent it to Unclear).",
+      "bacterial_infection: 'detected in respiratory tract or blood culture samples' reworded as 'in a respiratory tract sample (by culture, PCR or another test) or in a blood culture', the review's own distinction (it excluded only bacteria 'not from a respiratory tract or blood culture sample'); gpt-6.2-sol read the first wording as cultures only and excluded Pongpirul 2020, whose bacteria were found by respiratory PCR.",
+      "bacterial_infection (2026-12-08, approved by the study lead): label 'Reports acute bacterial infection' reworded as 'Reports how many patients had acute bacterial infection (including none)', and the description now says a reported count of 0 also meets it. In the full-nuc32k run gemma4-12b excluded Lian 2020 and Zhou F 2020 on this criterion with 'No direct quote available': it looked for a positive finding instead of a reported number. Full-text stage rerun with the same model, records, title/abstract decisions and texts (run full-nuc32k-v2)."
+    ]
+  }
+}

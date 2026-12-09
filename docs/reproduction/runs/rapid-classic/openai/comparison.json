@@ -1,0 +1,604 @@
+{
+ "id": "rapid-classic",
+ "tag": "openai",
+ "backend": "openai",
+ "base_url": null,
+ "cors_relay": false,
+ "context_tokens": null,
+ "model": "gpt-6.1-terra",
+ "date": "2026-12-07",
+ "minutes": 30.5,
+ "period": {
+  "from": "2019-01-01",
+  "to": "2020-04-16",
+  "basis": "added"
+ },
+ "draft": {
+  "question": "What proportion of patients with laboratory-confirmed COVID-19 have a bacterial co-infection at presentation or a secondary bacterial infection (respiratory or bloodstream) during their illness?",
+  "purpose": "answer",
+  "type": "rapid"
+ },
+ "finished": "2026-12-07",
+ "errors": [],
+ "usage": {
+  "calls": 332,
+  "input": 528480,
+  "cached": 0,
+  "output": 178303,
+  "reasoning": 58177,
+  "ms": 3443206,
+  "trimmed": 0,
+  "by": {
+   "scan_plan": {
+    "calls": 1,
+    "input": 789,
+    "output": 1484
+   },
+   "screening": {
+    "calls": 242,
+    "input": 270999,
+    "output": 123270
+   },
+   "extraction": {
+    "calls": 43,
+    "input": 108108,
+    "output": 21523
+   },
+   "risk_of_bias": {
+    "calls": 43,
+    "input": 124961,
+    "output": 27931
+   },
+   "scan_summary": {
+    "calls": 1,
+    "input": 7466,
+    "output": 1023
+   },
+   "certainty": {
+    "calls": 1,
+    "input": 7850,
+    "output": 2225
+   },
+   "manuscript": {
+    "calls": 1,
+    "input": 8307,
+    "output": 847
+   }
+  }
+ },
+ "cost_usd": 1.42,
+ "search": {
+  "date": "2026-12-07",
+  "pubmed": {
+   "count": 144,
+   "fetched": 144
+  },
+  "europepmc": {
+   "count": 376,
+   "fetched": 100
+  }
+ },
+ "queries": {
+  "pq": "((COVID-19[Mesh] OR SARS-CoV-2[Mesh] OR \"COVID-19\"[tiab] OR \"SARS-CoV-2\"[tiab] OR coronavirus*[tiab]) AND (\"Bacterial Infections\"[Mesh] OR \"Pneumonia, Bacterial\"[Mesh] OR Coinfection[Mesh] OR \"bacterial infection*\"[tiab] OR \"bacterial pneumonia\"[tiab] OR coinfect*[tiab] OR \"co-infection\"[tiab] OR \"secondary infection*\"[tiab] OR \"bloodstream infection*\"[tiab] OR bacter?emia[tiab])) AND (\"2019/01/01\"[dp] : \"3000/12/31\"[dp]) AND (\"1800/01/01\"[edat] : \"2020/04/16\"[edat])",
+  "eq": "(((MESH:\"COVID-19\" OR TITLE_ABS:\"COVID-19\") OR (MESH:\"SARS-CoV-2\" OR TITLE_ABS:\"SARS-CoV-2\") OR TITLE_ABS:\"COVID-19\" OR TITLE_ABS:\"SARS-CoV-2\" OR TITLE_ABS:coronavirus*) AND ((MESH:\"Bacterial Infections\" OR TITLE_ABS:\"Bacterial Infections\") OR (MESH:\"Pneumonia, Bacterial\" OR TITLE_ABS:\"Pneumonia, Bacterial\") OR (MESH:\"Coinfection\" OR TITLE_ABS:\"Coinfection\") OR TITLE_ABS:\"bacterial infection*\" OR TITLE_ABS:\"bacterial pneumonia\" OR TITLE_ABS:coinfect* OR TITLE_ABS:\"co-infection\" OR TITLE_ABS:\"secondary infection*\" OR TITLE_ABS:\"bloodstream infection*\" OR TITLE_ABS:bacter?emia) AND (SRC:PPR OR SRC:PMC)) AND FIRST_PDATE:[2019-01-01 TO 3000-12-31] AND FIRST_IDATE:[1800-01-01 TO 2020-04-16]"
+ },
+ "stats": {
+  "records": 242,
+  "included": 43,
+  "texts": 16
+ },
+ "recall": {
+  "reference": 24,
+  "found": 4,
+  "kept": 4,
+  "full_text": 3,
+  "cited": 3
+ },
+ "rows": [
+  {
+   "first_author": "Arentz M",
+   "year": 2020,
+   "title": "Characteristics and Outcomes of 21 Critically Ill Patients With COVID-19 in Washington State.",
+   "pmid": "32191259",
+   "doi": "10.1001/jama.2020.4326",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Barrasa H",
+   "year": 2020,
+   "title": "SARS-CoV-2 in Spanish Intensive Care Units: Early experience with 15-day survival in Vitoria.",
+   "pmid": "32278670",
+   "doi": "10.1016/j.accpm.2020.04.001",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Bhatraju PK",
+   "year": 2020,
+   "title": "Covid-19 in Critically Ill Patients in the Seattle Region - Case Series.",
+   "pmid": "32227758",
+   "doi": "10.1056/NEJMoa2004500",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Cai Q",
+   "year": 2020,
+   "title": "COVID-19 in a designated infectious diseases hospital outside Hubei Province, China.",
+   "pmid": "32239761",
+   "doi": "10.1111/all.14309",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Chen N",
+   "year": 2020,
+   "title": "Epidemiological and clinical characteristics of 99 cases of 2019 novel coronavirus pneumonia in Wuhan, China: a descriptive study.",
+   "pmid": "32007143",
+   "doi": "10.1016/S0140-6736(20)30211-7",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Chen T",
+   "year": 2020,
+   "title": "Clinical Characteristics and Outcomes of Older Patients with Coronavirus Disease 2019 (COVID-19) in Wuhan, China: A Single-Centered, Retrospective Study.",
+   "pmid": "32279081",
+   "doi": "10.1093/gerona/glaa089",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Feng Y",
+   "year": 2020,
+   "title": "COVID-19 with Different Severities: A Multicenter Study of Clinical Features.",
+   "pmid": "32275452",
+   "doi": "10.1164/rccm.202002-0445OC",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Lian J",
+   "year": 2020,
+   "title": "Analysis of Epidemiological and Clinical Features in Older Patients With Coronavirus Disease 2019 (COVID-19) Outside Wuhan.",
+   "pmid": "32211844",
+   "doi": "10.1093/cid/ciaa242",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Ling L",
+   "year": 2020,
+   "title": "Critically ill patients with COVID-19 in Hong Kong: a multicentre retrospective observational cohort study.",
+   "pmid": "32248675",
+   "doi": "10.51893/2020.2.oa1",
+   "in_pubmed": true,
+   "found": true,
+   "rid": "32248675",
+   "source": "PubMed (scan)",
+   "ai_decision": "Unclear",
+   "ai_failed": [
+    "confirmed_covid_19",
+    "usable_study_population"
+   ],
+   "kept": true,
+   "full_text": true,
+   "cited": true
+  },
+  {
+   "first_author": "Liu W",
+   "year": 2020,
+   "title": "Analysis of factors associated with disease outcomes in hospitalized patients with 2019 novel coronavirus disease.",
+   "pmid": "32118640",
+   "doi": "10.1097/CM9.0000000000000775",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Liu Y",
+   "year": 2020,
+   "title": "Clinical and biochemical indexes from 2019-nCoV infected patients linked to viral loads and lung injury.",
+   "pmid": "32048163",
+   "doi": "10.1007/s11427-020-1643-8",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Mo P",
+   "year": 2020,
+   "title": "Clinical Characteristics of Refractory Coronavirus Disease 2019 in Wuhan, China.",
+   "pmid": "32173725",
+   "doi": "10.1093/cid/ciaa270",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Pongpirul WA",
+   "year": 2020,
+   "title": "Clinical Characteristics of Patients Hospitalized with Coronavirus Disease, Thailand.",
+   "pmid": "32267826",
+   "doi": "10.3201/eid2607.200598",
+   "in_pubmed": true,
+   "found": true,
+   "rid": "32267826",
+   "source": "PubMed (scan)",
+   "ai_decision": "Unclear",
+   "ai_failed": [
+    "relevant_bacterial_infec",
+    "usable_study_population"
+   ],
+   "kept": true,
+   "full_text": true,
+   "cited": true
+  },
+  {
+   "first_author": "Tan YP",
+   "year": 2020,
+   "title": "Epidemiologic and clinical characteristics of 10 children with coronavirus disease 2019 in Changsha, China.",
+   "pmid": "32302953",
+   "doi": "10.1016/j.jcv.2020.104353",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "outside the search period in PubMed"
+  },
+  {
+   "first_author": "Wang L",
+   "year": 2020,
+   "title": "Coronavirus disease 2019 in elderly patients: Characteristics and prognostic factors based on 4-week follow-up.",
+   "pmid": "32240670",
+   "doi": "10.1016/j.jinf.2020.03.019",
+   "in_pubmed": true,
+   "found": true,
+   "rid": "32240670",
+   "source": "PubMed (scan)",
+   "ai_decision": "Unclear",
+   "ai_failed": [
+    "confirmed_covid_19"
+   ],
+   "kept": true,
+   "full_text": true,
+   "cited": true
+  },
+  {
+   "first_author": "Wang Z",
+   "year": 2020,
+   "title": "Clinical Features of 69 Cases With Coronavirus Disease 2019 in Wuhan, China.",
+   "pmid": "32176772",
+   "doi": "10.1093/cid/ciaa272",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Wu C",
+   "year": 2020,
+   "title": "Risk Factors Associated With Acute Respiratory Distress Syndrome and Death in Patients With Coronavirus Disease 2019 Pneumonia in Wuhan, China.",
+   "pmid": "32167524",
+   "doi": "10.1001/jamainternmed.2020.0994",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Wu J",
+   "year": 2020,
+   "title": "Early antiviral treatment contributes to alleviate the severity and improve the prognosis of patients with novel coronavirus disease (COVID-19).",
+   "pmid": "32220033",
+   "doi": "10.1111/joim.13063",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Wu J",
+   "year": 2020,
+   "title": "Clinical Characteristics of Imported Cases of Coronavirus Disease 2019 (COVID-19) in Jiangsu Province: A Multicenter Descriptive Study.",
+   "pmid": "32109279",
+   "doi": "10.1093/cid/ciaa199",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Xia W",
+   "year": 2020,
+   "title": "Clinical and CT features in pediatric patients with COVID-19 infection: Different points from adults.",
+   "pmid": "32134205",
+   "doi": "10.1002/ppul.24718",
+   "in_pubmed": true,
+   "found": true,
+   "rid": "32134205",
+   "source": "PubMed (scan)",
+   "ai_decision": "Unclear",
+   "ai_failed": [
+    "relevant_bacterial_infec",
+    "usable_study_population"
+   ],
+   "kept": true,
+   "full_text": false,
+   "cited": false
+  },
+  {
+   "first_author": "Yang X",
+   "year": 2020,
+   "title": "Clinical course and outcomes of critically ill patients with SARS-CoV-2 pneumonia in Wuhan, China: a single-centered, retrospective, observational study.",
+   "pmid": "32105632",
+   "doi": "10.1016/S2213-2600(20)30079-5",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Young BE",
+   "year": 2020,
+   "title": "Epidemiologic Features and Clinical Course of Patients Infected With SARS-CoV-2 in Singapore.",
+   "pmid": "32125362",
+   "doi": "10.1001/jama.2020.3204",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Zheng F",
+   "year": 2020,
+   "title": "Clinical Characteristics of Children with Coronavirus Disease 2019 in Hubei, China.",
+   "pmid": "32207032",
+   "doi": "10.1007/s11596-020-2172-6",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  },
+  {
+   "first_author": "Zhou F",
+   "year": 2020,
+   "title": "Clinical course and risk factors for mortality of adult inpatients with COVID-19 in Wuhan, China: a retrospective cohort study.",
+   "pmid": "32171076",
+   "doi": "10.1016/S0140-6736(20)30566-3",
+   "in_pubmed": true,
+   "found": false,
+   "rid": null,
+   "source": null,
+   "ai_decision": null,
+   "ai_failed": [],
+   "kept": false,
+   "full_text": false,
+   "cited": false,
+   "why": "not matched by the PubMed query"
+  }
+ ],
+ "criteria": [
+  {
+   "id": "confirmed_covid_19",
+   "label": "Confirmed COVID-19",
+   "description": "The study includes patients with laboratory-confirmed COVID-19."
+  },
+  {
+   "id": "relevant_bacterial_infec",
+   "label": "Relevant bacterial infection",
+   "description": "The study assesses bacterial co-infection at presentation or secondary bacterial infection during illness, including respiratory or bloodstream infection."
+  },
+  {
+   "id": "usable_study_population",
+   "label": "Usable study population",
+   "description": "The study includes a COVID-19 population from which a proportion with bacterial infection is reported or could potentially be calculated."
+  },
+  {
+   "id": "original_research",
+   "label": "Original research",
+   "description": "The report presents original patient-level research, such as a cohort, case series or trial; it is not solely a review, commentary or individual case report."
+  }
+ ],
+ "blocks": [
+  {
+   "label": "COVID-19",
+   "terms": [
+    "COVID-19[Mesh]",
+    "SARS-CoV-2[Mesh]",
+    "\"COVID-19\"[tiab]",
+    "\"SARS-CoV-2\"[tiab]",
+    "coronavirus*[tiab]"
+   ]
+  },
+  {
+   "label": "Bacterial or secondary infection",
+   "terms": [
+    "\"Bacterial Infections\"[Mesh]",
+    "\"Pneumonia, Bacterial\"[Mesh]",
+    "Coinfection[Mesh]",
+    "\"bacterial infection*\"[tiab]",
+    "\"bacterial pneumonia\"[tiab]",
+    "coinfect*[tiab]",
+    "\"co-infection\"[tiab]",
+    "\"secondary infection*\"[tiab]",
+    "\"bloodstream infection*\"[tiab]",
+    "bacter?emia[tiab]"
+   ]
+  }
+ ],
+ "summary": {
+  "answer": "The supplied evidence does not support a reliable proportion for bacterial co-infection at presentation or secondary bacterial infection during COVID-19 illness [32267826] [32248675] [32240670]. One hospital study reported bacterial infection during the stay in 143 cases (42.8%), but its denominator and infection timing were unclear [32240670]. The few relevant studies were small or highly selected and used heterogeneous or incompletely reported methods, so their results should not be pooled [32267826] [32248675] [32240670] [32291399].",
+  "findings": [
+   {
+    "statement": "Among 339 hospitalized patients over 60, 143 cases of bacterial infection during hospitalization were reported as 42.8%; the denominator for that percentage was not reported, and infections were not explicitly classified as secondary [32240670].",
+    "paper_ids": [
+     "32240670"
+    ]
+   },
+   {
+    "statement": "In eight critically ill patients, 0/8 (0%) had positive bacterial or fungal cultures within the first two ICU days, and 2/8 (25%) had respiratory bacterial growth after 48 hours; early ICU cultures were not necessarily taken at hospital presentation, and later growth did not establish clinical infection [32248675].",
+    "paper_ids": [
+     "32248675"
+    ]
+   },
+   {
+    "statement": "In 11 hospitalized patients, respiratory multiplex PCR detected a bacterial pathogen in 5/11 (45.5%); timing and whether detection represented infection were not reported [32267826].",
+    "paper_ids": [
+     "32267826"
+    ]
+   },
+   {
+    "statement": "In a postmortem series of four fatal COVID-19 cases, 1/4 (25%) had histology consistent with superimposed bacterial bronchopneumonia; microbiological confirmation and laboratory confirmation of COVID-19 were not specified in the supplied extract [32291399].",
+    "paper_ids": [
+     "32291399"
+    ]
+   },
+   {
+    "statement": "In 41 hospitalized patients, 4/41 (10%) had secondary infection of unspecified microbial cause; a bacterial-specific proportion was not reported [31986264].",
+    "paper_ids": [
+     "31986264"
+    ]
+   }
+  ],
+  "agreement": "The reports do not provide directly comparable estimates: they differ in patient selection, timing and whether the outcome was reported infection, bacterial detection or histological findings [32240670] [32248675] [32267826] [32291399]. Testing coverage and clinical infection definitions were often not reported, limiting interpretation of differences [32240670] [32248675] [32267826].",
+  "gaps": [
+   "A bacterial-specific proportion at presentation was not reported in the relevant hospital studies cited here [32267826] [32248675] [32240670].",
+   "Bloodstream infection counts and testing coverage were not reported in these studies [32267826] [32248675] [32240670].",
+   "Clinical infection was not clearly distinguished from colonization or pathogen detection in studies reporting positive respiratory tests [32267826] [32248675]."
+  ]
+ }
+}

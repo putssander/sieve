@@ -59,6 +59,7 @@ Status: ✓ done · ◐ partly · ✗ missing
 - Test the strategy against known relevant studies (relative recall). *Relative recall: Sampson M et al. BMC Med Res Methodol 2006;6:33* (https://doi.org/10.1186/1471-2288-6-33)
 - Embase, MEDLINE, Web of Science and Google Scholar together gave the best recall in their study. *Database combinations: Bramer WM et al. Syst Rev 2017;6:245* (https://doi.org/10.1186/s13643-017-0644-y)
 - Report every database with its platform, the full strategy, limits, search date and number of records. *PRISMA-S: Rethlefsen ML et al. Syst Rev 2021;10:39* (https://doi.org/10.1186/s13643-020-01542-z)
+- The WHO ICTRP search portal exports results as XML or CSV, one row per trial; the same trial can still appear from several registers, linked by its registration numbers. *WHO ICTRP: WHO International Clinical Trials Registry Platform search portal: downloading records* (https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database)
 
 | | Systematic review | Rapid review | Scoping review | Quick scan (Sieve) |
 |---|---|---|---|---|
@@ -70,10 +71,12 @@ Status: ✓ done · ◐ partly · ✗ missing
 - ✓ Validation and hold-out sets, tested live in PubMed (recall, missed articles and why), and recall per database after importing the exports.
 - ✓ Translations of a MEDLINE (Ovid) strategy to Embase, Web of Science, PsycInfo, ACM and the Cochrane Library (CENTRAL), with a check list and an assistant review; counts per line.
 - ◐ PRESS: a six-element checklist with the peer reviewer's name in the quick scan; no PRESS form in step 2 yet.
-- ◐ PRISMA-S: strategies and counts per line are kept; platform, search date and limits per database are not recorded as fields yet.
+- ✓ PRISMA-S search log per database and register (platform, coverage, date, limits, filters, records found), filled from the imports and the scan and completed by you; it feeds the PRISMA-S checklist and the search appendix.
 - ✓ Cochrane Library (CENTRAL) translation of line strategies and of the concept blocks (search appendix).
+- ✓ Per database: the string, a link to the platform (filled in for Europe PMC and ACM DL; subscription databases through the user's own library login) and the check: export, import, recall of the known papers per database. Europe PMC is run live in the app (count and known papers found).
 - ✓ ClinicalTrials.gov searched live from the quick scan (registrations counted separately in the PRISMA flow); query translation for the WHO ICTRP portal, which has no free API (manual export).
-- ✗ Google Scholar, CINAHL and Scopus translations; an importer for ICTRP XML exports.
+- ✓ WHO ICTRP: a query to paste in the portal, and an importer for its XML (or CSV) export; registrations of one trial in several registers (NCT, EudraCT/CTIS, ISRCTN…) are linked by their registration numbers.
+- ✗ Google Scholar, CINAHL and Scopus translations.
 
 ## 3 · Records and deduplication
 
@@ -145,9 +148,13 @@ Status: ✓ done · ◐ partly · ✗ missing
 
 - ✓ Model runs per criterion with verified quotes; sensitivity, specificity and κ against your decisions; disagreements first; full-text exclusions require a reason.
 - ✓ Quick scan: you screen every record blind with the AI as independent second reviewer and resolve the disagreements (κ shown); or, faster, a blind calibration sample and then the AI suggestion shown.
-- ✓ Two people: a blind copy of the project for the second reviewer (here or on another computer, without your decisions or model runs); their decisions come back as a small file; κ between you and a consensus step that keeps both original decisions.
+- ✓ Two people: a blind copy of the project for the second reviewer (here or on another computer, without your decisions or model runs), for titles and abstracts and for full texts; their decisions come back as a small file; κ between you and a consensus step that keeps both original decisions.
 - ✓ Quick scan, two-person mode: both screen blind, consensus on disagreements, then the AI flags records you both excluded that it would keep (Cochrane RR AI position: AI to flag missed studies).
-- ✗ Prioritised screening with a stopping rule such as SAFE.
+- ✓ Prioritised screening (Review tools → 3, standalone): active learning with ASReview's models (1.x light model, ELAS u4, embeddings + SVM; scores identical to scikit-learn), the SAFE stopping checks per phase, a second model for phase 2, κ with a second reviewer, export to ASReview (docs/prioritised-screening.md).
+- ✓ Screening workbench in step 6 (what screening tools such as Rayyan offer): keywords that suggest inclusion or exclusion highlighted in green and red (a trailing * matches any ending; the search terms can be taken over), your own labels per record, search and filters (text, decision, label, keywords, year), keyboard shortcuts (I, E, U, ← →), bulk actions on the records shown (a decision only for undecided records, logged as a bulk decision with the filter used; never for full-text exclusions, which need a reason per record), exclusion reasons from the criteria at both stages, and an RIS export with Rayyan-style notes (decision, labels, reasons) that Rayyan, EndNote and Zotero read; Rayyan exports (CSV or RIS) bring their decisions, labels and reasons in, and records with a conflict between Rayyan reviewers are left undecided. Highlights and order help you read; they never decide.
+- ✓ Filter "possible RCTs" in step 6 (as Covidence's RCT classifier, but with a published rule): the Cochrane Highly Sensitive Search Strategy for PubMed (sensitivity- and precision-maximizing, 2008) applied to each record; it filters, it never decides.
+- ✓ A team that divides the records (step 6 → Working with a team): each record by one person, two people per record (pairs rotate, so every pair has a κ), or two people on a sample (e.g. 20%) and one on the rest; each person gets a package with only their records and works blind; returned decisions are merged, agreed ones adopted (never over your own), disagreements resolved with everyone's original kept, κ per pair. Reproducible: the same records and people give the same plan.
+- ✓ Order "most likely relevant first" in step 6: re-ranked after every decision from your includes and excludes (TF-IDF + Naive Bayes, ASReview's 1.x default model); it sets the order only. A "When to stop" panel shows the SAFE checks (irrelevant in a row, % screened, known papers included) on the decisions made one by one; the full two-phase SAFE procedure is in the standalone tool (Review tools → 3).
 
 ## 7 · Data extraction and risk of bias
 
@@ -162,7 +169,9 @@ Status: ✓ done · ◐ partly · ✗ missing
 - Five domains, judged low risk, some concerns or high risk; the overall generally follows the worst domain, and several domains with some concerns can make it high. *RoB 2: Sterne JAC et al. BMJ 2019;366:l4898* (https://doi.org/10.1136/bmj.l4898)
 - Seven domains for non-randomised studies of interventions, judged low, moderate, serious or critical (or no information); the overall is at least as severe as the worst domain. *ROBINS-I: Sterne JAC et al. BMJ 2016;355:i4919* (https://doi.org/10.1136/bmj.i4919)
 - Scoping reviews: data extraction is called charting; pilot it with at least two members of the team (10.2.7). *JBI Manual, scoping reviews: Peters MDJ et al. Chapter 10: Scoping reviews. In: Aromataris E et al. (eds). JBI Manual for Evidence Synthesis* (https://jbi-global.atlassian.net/wiki/spaces/MANUAL/pages/355862497/10.+Scoping+reviews)
-- Use a tool that fits the study type: e.g. PROBAST+AI for (AI) prediction models, RoB 2, ROBINS-I, QUADAS-2. *PROBAST+AI: Moons KGM et al. BMJ 2025;388:e082505* (https://doi.org/10.1136/bmj-2024-082505)
+- Version 2 (draft, Nov 2025): six domains (the deviations domain is folded into confounding, variant B for a per-protocol effect); no 'no information' level; the lowest overall is low except for concerns about uncontrolled confounding; a triage step stops at critical. *ROBINS-I V2 (draft): Sterne JAC, Higgins JPT, et al. ROBINS-I V2, draft of 20 November 2025, riskofbias.info* (https://www.riskofbias.info/welcome/robins-i-v2)
+- Diagnostic accuracy, superseding QUADAS-2: define the ideal test accuracy trial, judge per accuracy estimate in four domains (participants, index test, target condition, analysis) as low, high or insufficient information, with a formal overall for risk of bias and for applicability. *QUADAS-3: Whiting PF et al. Ann Intern Med 2026;179(4):548-55* (https://doi.org/10.7326/ANNALS-25-02104)
+- Prediction models: model development judged for quality concerns and model evaluation for risk of bias, four domains each with applicability for three; each part gets its own overall (low if all low, high if any high, otherwise unclear). *PROBAST+AI: Moons KGM et al. BMJ 2025;388:e082505* (https://doi.org/10.1136/bmj-2024-082505)
 
 | | Systematic review | Rapid review | Scoping review | Quick scan (Sieve) |
 |---|---|---|---|---|
@@ -173,9 +182,10 @@ Status: ✓ done · ◐ partly · ✗ missing
 
 - ✓ Every value with a verified quote; two runs compared field by field; the human verifies each cell (disagreements and unverified quotes first).
 - ✓ Pilot run and run checks (completeness, verified quotes, core-only rule).
-- ✓ Risk of bias / quality: RoB 2, ROBINS-I, QUADAS-2, PROBAST+AI and the JBI qualitative checklist; AI drafts per domain with a quote checked word for word, a person judges every domain, the overall follows the tool's rule where it has one; traffic-light table, summary per domain, CSV.
+- ✓ Risk of bias / quality: RoB 2, Cochrane RoB 1 (2011, to match earlier reviews or Covidence templates), ROBINS-I (2016 and the V2 draft), QUADAS-3 (and QUADAS-2), PROBAST+AI with its development and evaluation parts, the JBI qualitative checklist and the Newcastle-Ottawa Scale (cohort and case-control; stars per item, the overall by the reviewers with a rule from the protocol, as the scale sets no cut-off); AI drafts per domain with a quote checked word for word, a person judges every domain, the overall follows the tool's rule (overall applicability too, where the tool has one); traffic-light table, summary per domain, CSV.
 - ✓ Second reviewer for extraction and risk of bias in the blind copy: values compared field by field, judgements domain by domain, consensus recorded.
-- ◐ QUADAS-2 has been superseded by QUADAS-3 (2026) and ROBINS-I version 2 is a draft; both are still to be added.
+- ✓ Meta-analysis per outcome (Cochrane Handbook chapter 10): risk ratio, odds ratio, risk difference, mean difference, standardised mean difference (Hedges' g) or generic inverse variance; fixed effect or random effects (REML, as recommended by Veroniki et al. 2016, or DerSimonian-Laird), optional Hartung-Knapp adjustment, prediction interval, Q, I² and τ²; 0.5 added to zero cells; RevMan-style forest plot (SVG) and a results sentence. Checked against metafor on the BCG trials. Numbers come from the extraction fields; values you have not verified are marked.
+- ◐ QUADAS-3 judges each accuracy estimate and PROBAST+AI each model and evaluation type; Sieve keeps one judgement per study, so the estimate, model or evaluation judged is named in the notes.
 
 ## 8 · Report
 
@@ -197,7 +207,7 @@ Status: ✓ done · ◐ partly · ✗ missing
 
 - ✓ PRISMA 2020 counts and diagram, inclusion/exclusion per criterion, a methods draft built from what was run, a search appendix with all strategies and translations.
 - ✓ PRISMA 2020, PRISMA-ScR and PRISMA-S checklists, each item with what Sieve holds for this project and where (Markdown export with a page column).
-- ✓ Certainty per outcome or finding: GRADE (with the ROBINS-I start and three levels down for risk of bias, GRADE 18) or GRADE-CERQual; AI drafts, the person rates with a reason for every concern; summary-of-findings table with footnotes.
+- ✓ Certainty per outcome or finding: GRADE (with the ROBINS-I start and three levels down for risk of bias, GRADE 18) or GRADE-CERQual; AI drafts, the person rates with a reason for every concern; a second person verifies each rating (rec. 23); summary-of-findings table with footnotes.
 - ✓ AI use statement for the full review, built from the stored runs.
 
 ## Quick scan
@@ -220,9 +230,15 @@ Status: ✓ done · ◐ partly · ✗ missing
 
 ## Gaps, in order of priority
 
-1. QUADAS-3 (2026) and ROBINS-I version 2 (draft) in the risk-of-bias module; PROBAST+AI with separate development and evaluation parts.
-2. A PRESS form in step 2; PRISMA-S fields (platform, date, limits) per database; an importer for WHO ICTRP exports.
-3. Second reviewer for certainty ratings (rapid review rec. 23) and for full-text screening in the blind copy's comparison.
-4. Retraction check; protocol export (PRISMA-P / registration).
-5. Prioritised screening with the SAFE stopping procedure.
-6. Google Scholar, CINAHL and Scopus translations.
+1. Synthesis beyond a single pooled estimate: subgroup and sensitivity analyses, a structured synthesis without meta-analysis (SWiM), and risk of bias due to missing evidence (ROB-ME, funnel plots). Meta-analysis per outcome is in step 7.
+2. Several reports of one study linked as one study (PRISMA 2020 counts studies and reports; Covidence merges them); now: duplicates and trial registration numbers are linked, other companion reports are not.
+3. Contacting study authors for missing or unclear data: a log per study (what was asked, when, the answer), as Cochrane Handbook chapter 5 asks.
+4. Grey literature beyond preprints and trial registers (theses, conference abstracts, websites): other sources can be imported and are logged, but are not searched from Sieve.
+5. Retraction check; protocol export (PRISMA-P / registration).
+6. Judgements per accuracy estimate (QUADAS-3) or per model and evaluation type (PROBAST+AI) instead of one per study.
+7. A PRESS form in step 2 (the quick scan has the six-element check).
+8. The second SAFE phase (random sample of the rest, a second model) inside a project; step 6 shows the phase-1 checks, the full procedure is in Review tools → 3.
+9. Google Scholar, CINAHL and Scopus translations.
+10. A shared online project for a team (several people screening at once, as in Covidence or ASReview's server); now: blind copies and Excel sheets that are sent back.
+11. Export to RevMan Web (Covidence does this for Cochrane reviews); now: Excel or CSV.
+12. Living reviews: re-running the search on a schedule with only the new records to screen (now: a new search with a date window).

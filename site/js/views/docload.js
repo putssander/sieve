@@ -69,7 +69,7 @@ export function importDialog(ctx, a, opts = {}) {
     ? h("div", { class: "import-item" }, h("strong", {}, a.answer ? "Answer from the chat" : "✓ Read by the assistant"),
       a.answer && h("p", { class: "answer-text" }, a.answer), a.notes && help(`Notes: ${a.notes}`))
     : h("div", { class: "import-item assist" },
-      h("strong", {}, a.image ? "An image (e.g. a criteria flowchart): let ChatGPT or Claude read it" : nothing ? "Nothing recognised automatically: let ChatGPT or Claude read it" : "Let ChatGPT or Claude read the whole document (recommended)"),
+      h("strong", {}, a.image ? "An image (e.g. a criteria flowchart): let a chat read it" : nothing ? "Nothing recognised automatically: let a chat read it" : "Let a chat (ChatGPT, Claude, Gemini, …) or your model read the whole document (recommended)"),
       a.image && help(h("strong", {}, "Attach the image in the chat"), " together with the prompt: Sieve cannot read images itself."),
       help("Copy one prompt, paste it in the chat, paste the JSON answer back. The assistant also drafts the eligibility criteria, finds articles and strategies "
         + "the quick scan missed, and points out inconsistencies (e.g. line numbers that do not add up). You review the result here before anything changes."),

@@ -56,11 +56,35 @@ export function modal(title, body, { wide = false, onClose } = {}) {
   return close;
 }
 
+// A panel on the right: the page stays visible beside it (a list, a table). Head (title and controls), a body that
+// scrolls on its own, and a foot that stays in view (the buttons). One at a time: set() replaces the contents in
+// place, so moving to the next item does not close and reopen it. Escape or ✕ closes it.
+let drawerNow = null;
+export function drawer({ onClose } = {}) {
+  if (drawerNow) return drawerNow;
+  const head = h("div", { class: "drawer-head" }), body = h("div", { class: "drawer-body" }), foot = h("div", { class: "drawer-foot" });
+  const panel = h("aside", { class: "drawer", role: "dialog", "aria-modal": "false" }, head, body, foot);
+  const esc = e => { if (e.key === "Escape" && !/input|textarea|select/i.test(e.target.tagName)) api.close(); };
+  const api = {
+    panel,
+    set({ title, controls = [], content, footer }) {
+      head.replaceChildren(h("div", { class: "drawer-controls" }, ...controls, h("span", { class: "spacer" }), btn("✕", () => api.close(), "ghost")), h("h3", { class: "drawer-title" }, title));
+      body.replaceChildren(content); body.scrollTop = 0;
+      foot.replaceChildren(...(footer ? [footer] : [])); foot.hidden = !footer;
+    },
+    close() { if (drawerNow !== api) return; drawerNow = null; document.removeEventListener("keydown", esc); panel.classList.remove("open"); setTimeout(() => panel.remove(), 180); document.body.classList.remove("has-drawer"); onClose?.(); },
+  };
+  document.addEventListener("keydown", esc);
+  document.body.append(panel); document.body.classList.add("has-drawer");
+  requestAnimationFrame(() => panel.classList.add("open"));
+  return (drawerNow = api);
+}
+
 export function progress() {
   const bar = h("div", { class: "bar" }, h("div", { class: "fill" }));
   const label = h("span", { class: "muted" });
-  const el = h("div", { class: "progress" }, bar, label);
-  return { el, set(done, total, msg = "") { bar.firstChild.style.width = `${total ? (100 * done) / total : 0}%`; label.textContent = `${done}/${total} ${msg}`; } };
+  const el = h("div", { class: "progress", hidden: true }, bar, label);   // shown once there is progress to show
+  return { el, set(done, total, msg = "") { el.hidden = false; bar.firstChild.style.width = `${total ? (100 * done) / total : 0}%`; label.textContent = `${done}/${total} ${msg}`; } };
 }
 
 // ------------------------------------------------------------------ backends
@@ -107,7 +131,7 @@ export function runPanel(task) {
 }
 
 function defaultRunName(b) {
-  if (b.kind === "manual") return `${b.chat === "claude" ? "claude-chat" : "chatgpt"}`;
+  if (b.kind === "manual") return !b.chat || b.chat === "chatgpt" ? "chatgpt" : `${b.chat === "other" ? slug(b.chatName || "chat") : b.chat}-chat`;
   return b.model || b.label;
 }
 
@@ -116,7 +140,7 @@ function apiPanel(task, b, runName) {
   const log = h("div", { class: "log" });
   let ctrl;
   const start = btn(`Run ${task.items.length} item${task.items.length > 1 ? "s" : ""} with ${b.label}`, async () => {
-    if (KINDS[b.kind]?.needsKey && !b.apiKey) { toast("Add the API key in Settings first", "err"); location.hash = "#/settings"; return; }
+    if ((KINDS[b.kind]?.needsKey || b.provider) && !b.apiKey) { toast("Add the API key in Settings first", "err"); location.hash = "#/settings"; return; }
     ctrl = new AbortController();
     start.disabled = true; stop.disabled = false;
     const run = { id: runName(), label: `${b.label} · ${b.model || ""}`, model: b.model, backend: b.kind, date: new Date().toISOString().slice(0, 10) };
@@ -163,10 +187,11 @@ function chatPanel(task, b, runName) {
       h("ol", { class: "steps" },
         h("li", {}, btn("1 · Copy prompt", () => copy(task.build(items, { attachments: attach }).prompt), "primary"), " ",
           h("details", { class: "inline" }, h("summary", {}, `view (${Math.round(prompt.length / 1000)}k characters)`), h("pre", { class: "prompt" }, prompt))),
-        h("li", {}, h("a", { class: "btn", href: site.url, target: "_blank", rel: "noopener" }, `2 · Open ${site.label}`), " ",
-          h("a", { class: "small", href: (site === CHAT_SITES.chatgpt ? CHAT_SITES.claude : CHAT_SITES.chatgpt).url, target: "_blank", rel: "noopener" },
-            `or ${(site === CHAT_SITES.chatgpt ? CHAT_SITES.claude : CHAT_SITES.chatgpt).label}`),
-          !b.gptUrl && b.chat !== "sievegpt" && h("a", { class: "small muted", href: "#/settings" }, SIEVE_GPT_URL ? " · use the Sieve GPT" : " · make a Sieve GPT"),
+        h("li", {}, site.url ? h("a", { class: "btn", href: site.url, target: "_blank", rel: "noopener" }, `2 · Open ${site.label}`) : h("a", { class: "btn", href: "#/settings" }, `2 · Add the address of ${site.label} in Settings`), " ",
+          h("details", { class: "inline chat-others" }, h("summary", { class: "small" }, "or another chat"),
+            h("span", { class: "small" }, Object.entries(CHAT_SITES).filter(([id, s]) => s.url && s.label !== site.label && id !== "sievegpt").flatMap(([, s], i) => [i ? " · " : "", h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.label)]),
+              " · ", h("a", { href: "#/settings" }, "change the default"))),
+          (!b.chat || b.chat === "chatgpt") && !b.gptUrl && h("a", { class: "small muted", href: "#/settings" }, SIEVE_GPT_URL ? " · use the Sieve GPT" : " · make a Sieve GPT"),
           help("Start a new chat, paste the prompt and send. A reasoning/thinking model gives the best screening. ",
             task.attachHint ? "If you have the PDFs (e.g. via university access), tick the box below and attach them in the chat." : "")),
         h("li", {}, answer, row(btn("3 · Save answer", () => {
@@ -219,3 +244,45 @@ async function importResults(task, run) {
 }
 
 export { esc };
+
+// The project a page works on, at the very top of the page: its name, what goes into it, and a way back to the list.
+// p = null: the page works on a list of its own (a standalone tool), and says so.
+export function projectBar(p, note = "", { narrowOnly = false } = {}) {
+  if (!p) return h("div", { class: "project-bar none", role: "note" },
+    h("span", { class: "project-bar-label" }, "No project"),
+    h("span", { class: "project-bar-note" }, note || "This tool works on its own list; nothing goes into a project."),
+    h("a", { class: "btn ghost sm", href: "#/projects" }, "Projects"));
+  const n = p.records?.length;
+  return h("div", { class: `project-bar${narrowOnly ? " narrow-only" : ""}`, role: "note", "aria-label": `Project: ${p.name}` },
+    h("span", { class: "project-bar-label" }, "Project"),
+    h("a", { class: "project-bar-name", href: `#/p/${p.id}/${p.step || "protocol"}`, title: p.name }, p.name),
+    h("span", { class: "project-bar-note" }, [n != null ? `${n.toLocaleString("en")} records` : "", note].filter(Boolean).join(" · ")),
+    h("a", { class: "btn ghost sm", href: "#/projects" }, "Switch project"));
+}
+
+// Guided pages: when a step needs input from an earlier step, show what to do first (with a button there) instead of
+// empty tables and buttons that do nothing; a part that needs input on this page shows as a greyed "next" line.
+export function needsFirst(text, href, label) {
+  return h("section", { class: "card needs-first" }, h("p", {}, text), href && h("a", { class: "btn primary", href }, label));
+}
+export function laterLine(title, why) {
+  return h("div", { class: "proto-later" }, h("span", { class: "proto-later-dot", "aria-hidden": "true" }), h("span", {}, h("strong", {}, title), ` · ${why}`));
+}
+
+// Tabs for a long step page: one part at a time (as on the search page). tabs: [[id, label, check?]]; a tab with a
+// check carries the same yellow/green mark as the "Done when" list, and clicking that item opens the tab (app.js
+// goToCheck). The open tab is remembered per page for the session; `first` is used until the user picks one.
+export function stepTabs(key, tabs, first) {
+  const panes = {}, buttons = {};
+  let tab = sessionStorage.getItem(key) || first;
+  const show = id => {
+    tab = panes[id] ? id : tabs[0][0];
+    for (const [k, el] of Object.entries(panes)) el.hidden = k !== tab;
+    for (const [k, el] of Object.entries(buttons)) { el.classList.toggle("on", k === tab); el.setAttribute("aria-selected", String(k === tab)); }
+  };
+  const bar = h("div", { class: "step-tabs", role: "tablist" }, tabs.map(([id, label, check], i) => (buttons[id] = h("button", { role: "tab", "data-tab": id,
+    onclick: () => { sessionStorage.setItem(key, id); show(id); } },
+    check !== undefined ? h("span", { class: "check-mark", "data-check": String(check), "aria-hidden": "true" }) : h("span", { class: "step-tab-n" }, String(i + 1)), label))));
+  const pane = id => (panes[id] = h("div", { class: "step-pane", "data-tab-pane": id, role: "tabpanel" }));
+  return { bar, pane, open: () => show(tab) };
+}

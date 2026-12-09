@@ -1,0 +1,249 @@
+{
+ "id": "rapid-classic",
+ "tag": "sol-trial",
+ "model": "gpt-6.2-sol",
+ "backend": "openai",
+ "context_tokens": null,
+ "date": "2026-12-07",
+ "query": "((\"COVID-19\"[tiab] OR \"SARS-CoV-2\"[tiab] OR \"2019-nCoV\"[tiab] OR \"novel coronavirus\"[tiab] OR \"coronavirus disease 2019\"[tiab] OR COVID-19[Mesh] OR SARS-CoV-2[Mesh])) AND (\"2019/01/01\"[dp] : \"3000/12/31\"[dp]) AND (\"1800/01/01\"[crdt] : \"2020/04/16\"[crdt])",
+ "records": 5043,
+ "screened": 123,
+ "kept_tiab": 80,
+ "full_texts": 33,
+ "included_ft": 7,
+ "recall": {
+  "found": 23,
+  "tiab": 23,
+  "text": 10,
+  "ft": 7,
+  "ft_or_unclear": 9,
+  "of": 24
+ },
+ "usage": {
+  "calls": 33,
+  "input": 174369,
+  "cached": 0,
+  "output": 14767,
+  "trimmed": 0
+ },
+ "cost_usd": 0.4964,
+ "rows": [
+  {
+   "study": "Arentz M 2020",
+   "pmid": "32191259",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Barrasa H 2020",
+   "pmid": "32278670",
+   "found": true,
+   "tiab": "Include",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Bhatraju PK 2020",
+   "pmid": "32227758",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Cai Q 2020",
+   "pmid": "32239761",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Chen N 2020",
+   "pmid": "32007143",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Chen T 2020",
+   "pmid": "32279081",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Feng Y 2020",
+   "pmid": "32275452",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Unclear",
+   "failed": ""
+  },
+  {
+   "study": "Lian J 2020",
+   "pmid": "32211844",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Ling L 2020",
+   "pmid": "32248675",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Exclude",
+   "failed": "design: “Total number of patients 8”"
+  },
+  {
+   "study": "Liu W 2020",
+   "pmid": "32118640",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Liu Y 2020",
+   "pmid": "32048163",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Mo P 2020",
+   "pmid": "32173725",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Pongpirul WA 2020",
+   "pmid": "32267826",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Tan YP 2020",
+   "pmid": "32302953",
+   "found": false,
+   "tiab": "–",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wang L 2020",
+   "pmid": "32240670",
+   "found": true,
+   "tiab": "Include",
+   "text": true,
+   "ft": "Unclear",
+   "failed": ""
+  },
+  {
+   "study": "Wang Z 2020",
+   "pmid": "32176772",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wu C 2020",
+   "pmid": "32167524",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wu J 2020",
+   "pmid": "32220033",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Wu J 2020",
+   "pmid": "32109279",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Xia W 2020",
+   "pmid": "32134205",
+   "found": true,
+   "tiab": "Include",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Yang X 2020",
+   "pmid": "32105632",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  },
+  {
+   "study": "Young BE 2020",
+   "pmid": "32125362",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Zheng F 2020",
+   "pmid": "32207032",
+   "found": true,
+   "tiab": "Unclear",
+   "text": false,
+   "ft": "–",
+   "failed": ""
+  },
+  {
+   "study": "Zhou F 2020",
+   "pmid": "32171076",
+   "found": true,
+   "tiab": "Unclear",
+   "text": true,
+   "ft": "Include",
+   "failed": ""
+  }
+ ],
+ "extra": []
+}

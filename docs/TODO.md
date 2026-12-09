@@ -27,15 +27,19 @@ Priorities: **P1** next, **P2** soon, **P3** later. Methodological gaps come fro
   "continue as a scoping / systematic review" in the same project.
 - [x] **Risk-of-bias / quality appraisal** with evidence quotes: RoB 2, ROBINS-I, QUADAS-2, PROBAST+AI, JBI qualitative
   (step 7 and the scan's Appraise stage).
-- [ ] Add QUADAS-3 (Ann Intern Med 2026, supersedes QUADAS-2) and ROBINS-I V2 (draft, Nov 2025: six domains);
-  PROBAST+AI with separate development (quality) and evaluation (risk of bias) parts.
+- [x] QUADAS-3 (Ann Intern Med 2026; insufficient information level, overall for risk of bias and applicability),
+  ROBINS-I V2 (draft of 20 Nov 2025: six domains, domain 1 "low except for uncontrolled confounding", no "no
+  information"), PROBAST+AI with development (quality) and evaluation (risk of bias) parts, each with its own overall.
+- [ ] Judgements per accuracy estimate (QUADAS-3) or per model and evaluation type (PROBAST+AI), not one per study.
 - [x] **Second reviewer**: blind copy (same device or file), decisions file back, κ, consensus; dual mode in the scan
   with the AI as a check on records both excluded.
 - [x] **GRADE / GRADE-CERQual** per outcome or finding, summary-of-findings table (step 8 and the scan).
 - [x] **Auto mode**: question in, manuscript draft out, labelled UNVERIFIED AI DRAFT until the checks are done.
-- [ ] Record the appraisal, certainty and manuscript answers for the "writing" example, so auto mode runs the whole
-  example without a key (`tools/build-scan-example.mjs` needs those stages).
-- [ ] Second reviewer for certainty ratings (rapid review rec. 23); full-text screening in the team comparison.
+- [x] Recorded the appraisal, certainty and manuscript answers for the "writing" example: auto mode runs the whole
+  example without a key; the stage-by-stage scan replays the appraisal drafts, and the summary and certainty draft also
+  when you accept every appraisal draft.
+- [x] Second reviewer for certainty ratings (rapid review rec. 23: a second person verifies, with or without changes);
+  full-text screening in the team comparison (the blind copy opens on the full-text task).
 
 - [x] Example scans with recorded answers (fingerprinted per input; edits → out of date → new call): "writing" recorded.
 - [ ] Record more example scans (e.g. `climate`, `medication`) with `node tools/build-scan-example.mjs <id>`.
@@ -48,10 +52,12 @@ Priorities: **P1** next, **P2** soon, **P3** later. Methodological gaps come fro
 ## P2: soon
 
 - [ ] PRESS 2015 checklist for peer review of a search strategy (six elements, reviewer form + assistant prompt).
-- [ ] PRISMA-S fields per database (platform, search date, limits, record count). Checklist export: done.
+- [x] PRISMA-S search log per database (platform, coverage, search date, limits, filters, record count) in steps 4 and 8,
+  filled from the imports and the scan; feeds PRISMA-S items 1, 3, 9, 10, 13 and 15 and the search appendix.
 - [x] AI use statement in the report, built from every stored run.
 - [x] PRISMA 2020 / PRISMA-ScR / PRISMA-S checklists filled from the project (step 8).
-- [ ] An importer for WHO ICTRP XML exports; CENTRAL (Cochrane Library) and ClinicalTrials.gov: done.
+- [x] An importer for WHO ICTRP exports (XML, or CSV with broken rows reported); registrations linked across registers
+  by their registration numbers (NCT, EudraCT/CTIS, ISRCTN…). CENTRAL (Cochrane Library) and ClinicalTrials.gov: done.
 - [ ] Extraction instructions per review: "one value per field, the main result by a fixed rule; others in notes",
   and answer options instead of free text, to make runs more reproducible (seen in the 10 Nov reproducibility test:
   metrics 96% agreement, free text 68%).
@@ -61,9 +67,16 @@ Priorities: **P1** next, **P2** soon, **P3** later. Methodological gaps come fro
   - [ ] **Local PDF folder in sync** (File System Access API, Chrome/Edge): choose the folder once, Sieve
         re-scans it and adds new PDFs automatically (matched by DOI/title inside the PDF). Fallback for
         Safari/Firefox: the existing "Add a folder…".
-  - [ ] **Sieve browser extension:** Sieve hands the missing DOIs to the extension, which opens each paper in
-        the user's own session, follows the standard `citation_pdf_url` tag to the PDF and returns it to
-        step 5. One paper at a time, started by the user (publisher terms forbid bulk downloading).
+  - [x] **Sieve browser extension** (`extension/`, Chrome/Edge/Firefox): open access (Unpaywall) → library access
+        link → publisher page in the user's own session; `citation_pdf_url`; one paper at a time with a pause; stops
+        at logins and checks; from step 5 or standalone (toolbar → Downloads/sieve-pdfs). Tested in Chrome and Firefox
+        against a stand-in publisher.
+  - [x] Auto mode (quick scan) uses the extension for the papers without an open copy, with a Continue notice when
+        a page needs a login: a narrow question runs from question to draft including subscription papers.
+  - [ ] Live demo of auto mode on a new narrow question (needs an API key or a local model), with the extension and
+        a university login.
+  - [ ] Publish the extension: Chrome Web Store and addons.mozilla.org (signing), then link it from step 5.
+  - [ ] Try the extension on real publishers with a university account (OUP, Wiley, Elsevier, Springer, IEEE, ACM).
 - [ ] **Storage:** ask the browser for persistent storage (`navigator.storage.persist()`) so texts are not
   evicted; show how much is stored; licence-aware export (only texts with a licence that allows sharing go
   into a shared project file by default).
@@ -73,7 +86,11 @@ Priorities: **P1** next, **P2** soon, **P3** later. Methodological gaps come fro
 
 ## P3: later
 
-- [ ] Prioritised (active learning) screening with the SAFE stopping procedure.
+- [x] Prioritised (active learning) screening with the SAFE stopping procedure: tool 3 (`#/tools/screen`), standalone.
+- [ ] Prioritised screening inside a project (step 6), using the project's records and the human decision layer.
+- [ ] SYNERGY benchmark run with `tools/simulate-screening.mjs` (needs the user to accept the SYNERGY licence locally).
+- [ ] Larger embeddings in the browser (e.g. bge-base / E5 via WebGPU) and an "estimate remaining relevant" (SAFE 2× rule).
+- [ ] Record types (tool 2) in step 3 of a project, and an optional AI check for the unsure group (copy-paste prompt).
 - [ ] Google Scholar (first 200), CINAHL and Scopus translations.
 - [ ] Protocol export (PRISMA-P / registration format) and a frozen, dated protocol version.
 - [ ] A ChatGPT / Claude app (MCP connector) so researchers can run the pipeline inside their subscription.
@@ -85,6 +102,13 @@ Priorities: **P1** next, **P2** soon, **P3** later. Methodological gaps come fro
 - [ ] The Colab notebook end to end.
 - [ ] "Add a folder…" in step 5 with a real folder of downloaded PDFs (matching is unit-tested).
 - [ ] The Excel form importer on other forms than the one it was built on.
+
+## Done (16 Nov 2026)
+
+- [x] Standalone review tools (`#/tools`): deduplication, record types (reviews aside), prioritised screening (ASReview
+      models, SAFE), citation search (OpenAlex / Europe PMC), each with file in/out, step-by-step text and methods text
+- [x] Deduplication compared with a librarian's EndNote deduplication of 16,546 records; supplement-DOI and
+      same-abstract-two-meetings safeguards, CINAHL title suffix, rule F linked when specific; review list 463 → 152
 
 ## Done (10 Nov 2026)
 
