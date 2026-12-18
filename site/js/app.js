@@ -31,7 +31,7 @@ import { setRoute } from "./disclosure.js";
 import { sieveLogo } from "./brand.js";
 import { blindCopyBanner } from "./views/team.js";
 import { projectBar } from "./ui.js";
-import { extensionVersion, extensionName, extensionOutdated, onExtensionHello, EXTENSION_NEEDS } from "./extension.js";
+import { extensionVersion, extensionName, extensionOutdated, extensionUpdate, onExtensionHello, EXTENSION_NEEDS } from "./extension.js";
 
 // The quick scan sits beside the eight steps and writes into the same project fields.
 export const SCAN = { id: "scan", n: 0, label: "Quick scan", sub: "question → cited answer", view: scan };
@@ -231,14 +231,16 @@ function renderSide() {
   const ver = h("div", { class: "side-version", title: "The Sieve site: version, commit and when its files last changed" }, h("span", { class: "k" }, "Site"), verVal);
   const ext = h("div", { class: "side-version", title: "The Sieve browser extension in this browser (collects PDFs you can open)" }, h("span", { class: "k" }, "Browser extension"), extVal);
   content.append(ver, ext);
-  getVersion().then(v => { verVal.textContent = versionText(v); });
+  let latestExt = "";
+  getVersion().then(v => { verVal.textContent = versionText(v); latestExt = v.extension || ""; showExt(); });
   const howTo = "#/extension";
   const showExt = () => {
     const outdated = extensionVersion() && extensionOutdated();
     ext.className = `side-version${outdated ? " warn" : ""}`;
     if (!extensionVersion()) extVal.replaceChildren("not installed in this browser · ", h("a", { href: howTo }, "install"));
-    else extVal.replaceChildren(outdated ? `${extensionName()}: out of date (Sieve needs ${EXTENSION_NEEDS}), reload it in chrome://extensions` : extensionName());
-    if (outdated) extVal.append(" · ", h("a", { href: howTo }, "update"));
+    else if (outdated) extVal.replaceChildren(`${extensionName()}: out of date (Sieve needs ${EXTENSION_NEEDS}) · `, h("a", { href: howTo }, "update"));
+    else if (extensionUpdate(latestExt)) extVal.replaceChildren(`${extensionName()} · `, h("a", { href: howTo }, `${latestExt} available`));
+    else extVal.replaceChildren(extensionName());
   };
   showExt(); offHello?.(); offHello = onExtensionHello(showExt);
 }
@@ -305,7 +307,7 @@ async function route() {
     } else if (parts[1] === "extension") {
       renderSide();
       document.title = "Sieve browser extension · Sieve";
-      extInstall.render(m);
+      await extInstall.render(m);
     } else if (parts[1] === "formats") {
       renderSide();
       document.title = "Integrations & formats · Sieve";

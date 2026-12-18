@@ -39,5 +39,9 @@ export const onExtensionHello = f => { hellos.add(f); return () => hellos.delete
 // code until it is reloaded in chrome://extensions.
 export const EXTENSION_NEEDS = "0.2.0";
 const ver = v => String(v || "0").split(".").map(Number);
-export const extensionOutdated = () => { const a = ver(extensionVersion()), b = ver(EXTENSION_NEEDS); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
+// -1, 0 or 1: is version a older than, the same as or newer than b ("0.2.0" < "0.10.0")
+export const compareVersions = (a, b) => { const x = ver(a), y = ver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0) ? -1 : 1; } return 0; };
+export const extensionOutdated = () => compareVersions(extensionVersion(), EXTENSION_NEEDS) < 0;
+// A newer version can be downloaded (latest: the version this site was published with, from version.json)
+export const extensionUpdate = latest => !!(extensionVersion() && latest && compareVersions(extensionVersion(), latest) < 0);
 export const extensionName = () => document.documentElement.dataset.sieveExtensionName || extensionVersion();   // "0.2.0 (2026-12-08 14:40)"

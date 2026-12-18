@@ -1580,3 +1580,6 @@ body.has-drawer #main { padding-right: calc(min(780px, 52vw) + 24px); transition
 .ext-addr { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .ext-addr code { user-select: all; }
 .ext-more { margin-top: 16px; }
+.ext-status { display: grid; gap: 6px; }
+.ext-version-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.ext-version-row .k { min-width: 120px; color: var(--muted); font-size: 13px; }

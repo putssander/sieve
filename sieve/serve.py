@@ -168,7 +168,14 @@ def local_version() -> dict:
             if f.is_file() and "demo" not in f.parts and f.suffix in {".js", ".css", ".html", ".json"}:
                 newest = max(newest, f.stat().st_mtime)
     changed = datetime.fromtimestamp(newest, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if newest else "local"
-    return {"version": __version__, "commit": commit, "built": "local", "changed": changed}
+    out = {"version": __version__, "commit": commit, "built": "local", "changed": changed}
+    try:
+        import json
+        m = json.loads((repo / "extension" / "manifest.json").read_text())
+        out.update(extension=m.get("version", ""), extension_name=m.get("version_name", m.get("version", "")))
+    except Exception:
+        pass
+    return out
 
 
 def main(argv=None) -> None:
