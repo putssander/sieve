@@ -5,7 +5,7 @@ import { REVIEW_TYPES, TYPE_PATHS } from "../review-plan.js";
 import { illustration, pathStrip, pathLegend } from "../illustrations.js";
 import { pickScanExample } from "./example.js";
 
-const EXTENSION_DOC = "https://github.com/putssander/sieve/blob/main/docs/browser-extension.md";
+const EXTENSION_DOC = "#/extension";
 
 function infoCard({ art, title, text, href, onclick, extra, strip }) {
   const link = onclick ? h("button", { type: "button", class: "card-link", onclick }, title) : h("a", { class: "card-link", href }, title);
@@ -32,7 +32,7 @@ export function supportsBand(ctx, { onType } = {}) {
     { art: "files", title: "Exports from any database", href: "#/guide/records", text: "RIS, PubMed (MEDLINE), CSV or Excel from Embase, Web of Science, Scopus and others. Duplicates are linked, not deleted." },
     { art: "registers", title: "Trial registers", href: "#/guide/records", text: "WHO ICTRP exports; registrations are linked to their papers by registration number." },
     { art: "fulltext", title: "Full texts", href: "#/guide/fulltext", text: "Open-access copies are found for you. Add your own PDFs, or let the browser extension fetch them through your library.",
-      extra: h("a", { class: "small", href: EXTENSION_DOC, target: "_blank", rel: "noopener" }, "Browser extension (Chrome, Edge, Firefox) ↗") },
+      extra: h("a", { class: "small", href: EXTENSION_DOC }, "Browser extension (Chrome, Edge, Firefox)") },
   ];
 
   return h("section", { class: "supports", "aria-labelledby": "supports-title" },

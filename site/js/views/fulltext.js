@@ -85,7 +85,7 @@ export async function render(m, ctx) {
       extensionVersion()
         ? way(2, "With the browser extension", ["Your library access in this browser, one paper at a time: you only log in or pass a check. Best on the university network or VPN."],
             btn(`Get them together (${fmt(missingN)}) →`, () => getTogether(p, missingRecs)))
-        : way(2, "With the browser extension", ["Install the ", h("a", { href: "https://github.com/putssander/sieve/blob/main/docs/browser-extension.md", target: "_blank", rel: "noopener" }, "Sieve browser extension"), " (Chrome, Firefox): it collects them through your library access."]),
+        : way(2, "With the browser extension", ["Install the ", h("a", { href: "#/extension" }, "Sieve browser extension"), " (Chrome, Firefox): it collects them through your library access."]),
       way(3, "Add PDFs you downloaded", ["File names do not matter: each PDF is matched by the DOI or title inside it."],
         btn("Add PDFs…", () => addPdfs(ctx, false, prog), "ghost"), btn("Add a folder…", () => addPdfs(ctx, true, prog), "ghost")))
       : h("p", {}, badge("✓ every paper has a full text", "ok"), " ", btn("Add more PDFs…", () => addPdfs(ctx, false, prog), "ghost sm")),

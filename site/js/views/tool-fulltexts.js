@@ -322,7 +322,7 @@ PDFs are often copyrighted: share them only within your review team.\n`;
     host.append(step(2, "Check the browser extension", checks));
     const line = (ok, what, fix) => h("div", { class: "ft-check" }, badge(ok ? "✓" : "!", ok ? "ok" : "warn"), h("span", {}, what), fix ? h("span", { class: "muted small" }, fix) : null);
     if (!ext) checks.append(line(false, "The Sieve browser extension is not installed in this browser.",
-      h("span", {}, " Install it (Chrome, Edge, Firefox): ", h("a", { href: "https://github.com/putssander/sieve/blob/main/docs/browser-extension.md", target: "_blank", rel: "noopener" }, "how"), ", then reload this page.")));
+      h("span", {}, " Install it (Chrome, Edge, Firefox): ", h("a", { href: "#/extension" }, "how"), ", then reload this page.")));
     else extensionStatus().then(st => {
       checks.append(extensionOutdated() ? line(false, `Extension ${ext} is out of date.`, " Open chrome://extensions, click reload ↻ on “Sieve full texts”, then reload this page; papers you open yourself are picked up from version 0.2.0.") : line(true, `Extension ${ext} installed.`),
         line(!!st?.access, st?.access ? "It may open article pages." : "It may not open article pages yet.", st?.access ? "" : " Click the Sieve icon in the toolbar and Allow."),

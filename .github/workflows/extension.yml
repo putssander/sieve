@@ -1,0 +1,54 @@
+name: extension
+
+# Builds the Sieve browser extension (extension/) and publishes it as a GitHub release "extension-v<version>" with
+# two downloads: sieve-fulltexts-chrome.zip and sieve-fulltexts-firefox.zip. The install page on the site
+# (#/extension) links to releases/latest/download/<name>, so it always gives the newest one.
+# Same version again (no bump in extension/manifest.json): the zips of that release are replaced.
+on:
+  push:
+    branches: [main]
+    paths: ["extension/**", "tools/build-extension.mjs", ".github/workflows/extension.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extension
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the zips
+        run: |
+          node tools/build-extension.mjs
+          V=$(node -p "require('./extension/manifest.json').version")
+          cp "dist/sieve-fulltexts-$V-chrome.zip" dist/sieve-fulltexts-chrome.zip
+          cp "dist/sieve-fulltexts-$V-firefox.zip" dist/sieve-fulltexts-firefox.zip
+          echo "V=$V" >> "$GITHUB_ENV"
+          ls -l dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="extension-v$V"
+          NAME=$(node -p "require('./extension/manifest.json').version_name || '$V'")
+          cat > notes.md <<NOTES
+          Sieve full texts, the browser extension: version $NAME, built from ${GITHUB_SHA::7}.
+
+          **Install:** https://sanderputs.com/sieve/#/extension
+          - Chrome / Edge: download \`sieve-fulltexts-chrome.zip\`, unzip it, open chrome://extensions, switch on Developer mode, Load unpacked → the unzipped folder.
+          - Firefox: download \`sieve-fulltexts-firefox.zip\`, open about:debugging#/runtime/this-firefox, Load Temporary Add-on… → the zip (until Firefox restarts; not signed by Mozilla yet).
+          NOTES
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber
+            gh release edit "$TAG" --notes-file notes.md --latest
+          else
+            gh release create "$TAG" dist/*.zip --title "Sieve browser extension $V" --notes-file notes.md --target "$GITHUB_SHA" --latest
+          fi

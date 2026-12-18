@@ -1573,3 +1573,10 @@ body.has-drawer #main { padding-right: calc(min(780px, 52vw) + 24px); transition
 .chat-choice button { flex: 1 1 130px; }
 .chat-others { margin-left: 6px; }
 .chat-others[open] > span { display: block; margin-top: 4px; }
+
+/* Browser extension install page */
+.ext-status { margin: 0 0 16px; }
+.ext-steps { margin: 8px 0 8px 1.2em; padding: 0; display: grid; gap: 6px; }
+.ext-addr { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ext-addr code { user-select: all; }
+.ext-more { margin-top: 16px; }

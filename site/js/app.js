@@ -24,6 +24,7 @@ import * as tools from "./views/tools.js";
 import * as formats from "./views/formats.js";
 import * as compare from "./views/compare.js";
 import * as testsView from "./views/tests.js";
+import * as extInstall from "./views/extension-install.js";
 import { stageIcon } from "./icons.js";
 import { stepDef } from "./workflow.js";
 import { setRoute } from "./disclosure.js";
@@ -219,6 +220,7 @@ function renderSide() {
     h("a", { href: "#/projects", class: parts[1] === "projects" ? "active" : "" }, "Projects"),
     h("a", { href: "#/tools", class: parts[1] === "tools" ? "active" : "", "aria-current": parts[1] === "tools" ? "page" : undefined }, "Review tools"),
     h("a", { href: "#/formats", class: parts[1] === "formats" ? "active" : "" }, "Integrations & formats"),
+    h("a", { href: "#/extension", class: parts[1] === "extension" ? "active" : "" }, "Browser extension"),
     h("a", { href: "#/compare", class: parts[1] === "compare" ? "active" : "" }, "How Sieve compares"),
     h("a", { href: "#/guide/protocol" }, "Workflow tour"),
     h("a", { href: "#/guide/options", class: parts[2] === "options" ? "active" : "" }, "AI, tokens & local tools"),
@@ -230,12 +232,13 @@ function renderSide() {
   const ext = h("div", { class: "side-version", title: "The Sieve browser extension in this browser (collects PDFs you can open)" }, h("span", { class: "k" }, "Browser extension"), extVal);
   content.append(ver, ext);
   getVersion().then(v => { verVal.textContent = versionText(v); });
-  const howTo = "https://github.com/putssander/sieve/blob/main/docs/browser-extension.md";
+  const howTo = "#/extension";
   const showExt = () => {
     const outdated = extensionVersion() && extensionOutdated();
     ext.className = `side-version${outdated ? " warn" : ""}`;
-    if (!extensionVersion()) extVal.replaceChildren("not installed in this browser · ", h("a", { href: howTo, target: "_blank", rel: "noopener" }, "install"));
+    if (!extensionVersion()) extVal.replaceChildren("not installed in this browser · ", h("a", { href: howTo }, "install"));
     else extVal.replaceChildren(outdated ? `${extensionName()}: out of date (Sieve needs ${EXTENSION_NEEDS}), reload it in chrome://extensions` : extensionName());
+    if (outdated) extVal.append(" · ", h("a", { href: howTo }, "update"));
   };
   showExt(); offHello?.(); offHello = onExtensionHello(showExt);
 }
@@ -299,6 +302,10 @@ async function route() {
       renderSide();
       document.title = "How Sieve compares · Sieve";
       compare.render(m);
+    } else if (parts[1] === "extension") {
+      renderSide();
+      document.title = "Sieve browser extension · Sieve";
+      extInstall.render(m);
     } else if (parts[1] === "formats") {
       renderSide();
       document.title = "Integrations & formats · Sieve";

@@ -4,6 +4,11 @@
 // file name or, failing that, by the DOI or title in its first pages, and its text is written to texts/<rid>.txt.
 //
 //   node tools/reproduce-import-pdfs.mjs <review-id> --from nuc [--dir ~/Downloads/sieve-pdfs]
+//   node tools/reproduce-import-pdfs.mjs <review-id> --from nuc --project ~/Downloads/<project-id>-with-texts.json
+//
+// --project: the texts a person collected in the browser (step 5, e.g. with the extension) come in through the project
+// file exported with full texts (step 8, "Project file incl. full texts"). Only records without a text in the run are
+// taken; each text keeps the way it was got (its method and source address).
 //
 // Needs pdftotext (poppler). Texts stay local (texts/ is git-ignored).
 import { readFile, writeFile, readdir, appendFile } from "node:fs/promises";
@@ -21,6 +26,25 @@ const records = (await readFile(join(RUN, "records.jsonl"), "utf8")).split("\n")
 const key = s => String(s || "").toLowerCase().replace(/[^a-z0-9.]+/g, "_");
 const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const byDoi = new Map(records.filter(r => r.doi).map(r => [key(r.doi), r]));
+const PROJECT = opt("project", "").replace(/^~/, homedir());
+if (PROJECT) {
+  const proj = JSON.parse(await readFile(PROJECT, "utf8")), byRid = new Map(records.map(r => [r.rid, r]));
+  const fts = Object.entries(proj.fulltext || {}).filter(([, f]) => f?.text);
+  console.log(`${fts.length} full texts in ${PROJECT}`);
+  let m = 0;
+  for (const [rid, f] of fts) {
+    const r = byRid.get(rid) || records.find(x => x.pmid && x.pmid === (proj.records || []).find(y => y.rid === rid)?.pmid);
+    if (!r) { console.log(`  ✗ ${rid}: no record in the run`); continue; }
+    if (existsSync(join(TEXTS, `${r.rid}.txt`))) continue;
+    if (f.text.length < 4000) { console.log(`  ✗ ${r.pmid}: only ${f.text.length} characters (an abstract or a cover page?)`); continue; }
+    await writeFile(join(TEXTS, `${r.rid}.txt`), f.text);
+    await appendFile(join(RUN, "imported-pdfs.jsonl"), JSON.stringify({ at: new Date().toISOString(), file: PROJECT.split("/").pop(), rid: r.rid, pmid: r.pmid, chars: f.text.length, source: `browser project (${f.method || "?"})`, url: f.source_url || "" }) + "\n");
+    console.log(`  ✓ ${r.pmid} (${f.text.length} characters, ${f.method || "?"}) · ${String(r.title).slice(0, 60)}`);
+    m++;
+  }
+  console.log(`${m} texts added to ${TEXTS}`);
+  process.exit(0);
+}
 const pdfs = existsSync(DIR) ? (await readdir(DIR)).filter(f => /\.pdf$/i.test(f)) : [];
 console.log(`${pdfs.length} PDFs in ${DIR}`);
 let n = 0;

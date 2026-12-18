@@ -30,19 +30,27 @@ normally.
 
 ## Install
 
+Step-by-step with download buttons: **https://sanderputs.com/sieve/#/extension**. Each change to `extension/` is
+built into a GitHub release (`.github/workflows/extension.yml`); these links always give the latest version:
+
+* Chrome / Edge: [sieve-fulltexts-chrome.zip](https://github.com/putssander/sieve/releases/latest/download/sieve-fulltexts-chrome.zip)
+* Firefox: [sieve-fulltexts-firefox.zip](https://github.com/putssander/sieve/releases/latest/download/sieve-fulltexts-firefox.zip)
+
 **Chrome / Edge**
-* For now, load it unpacked:
-  1. Download or clone this repository.
-  2. Open `chrome://extensions` (or `edge://extensions`) and switch on **Developer mode**.
-  3. Click **Load unpacked** and choose the `extension` folder.
-* Packaged: `node tools/build-extension.mjs` writes `dist/sieve-fulltexts-<version>-chrome.zip` for the Chrome Web
-  Store.
+1. Download the zip and unzip it. Keep the folder: the browser loads the extension from there.
+2. Open `chrome://extensions` (or `edge://extensions`) and switch on **Developer mode**.
+3. Click **Load unpacked** and choose the unzipped folder (the one with `manifest.json`). From a clone of this
+   repository you can choose the `extension` folder instead.
+4. To update: unzip the new version over the old folder and click reload ↻ on "Sieve full texts".
 
 **Firefox** (128 or later)
-* To try it: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, and choose
-  `extension/manifest.json`. It stays until Firefox restarts.
-* Permanently: the add-on has to be signed by Mozilla. Upload `dist/sieve-fulltexts-<version>-firefox.zip` to
-  addons.mozilla.org (it can be unlisted, i.e. not public in the store).
+* Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, and choose the downloaded zip (or
+  `extension/manifest.json` in a clone). It stays until Firefox restarts.
+* Permanently: the add-on has to be signed by Mozilla. Upload the Firefox zip to addons.mozilla.org (it can be
+  unlisted, i.e. not public in the store).
+
+Building the zips yourself: `node tools/build-extension.mjs` writes `dist/sieve-fulltexts-<version>-chrome.zip` and
+`-firefox.zip` (also what you would upload to the Chrome Web Store).
 
 After installing, the settings page opens.
 

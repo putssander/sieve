@@ -265,7 +265,7 @@ export function autoCard(ctx, cache) {
     h("summary", {}, h("strong", {}, "Auto mode: question in, manuscript draft out"), h("span", { class: "muted small" }, p.auto?.finished ? ` · last run ${p.auto.last}` : " · every AI step unattended, then you check")),
     h("p", { class: "small" }, "One click runs every AI step: plan, live search, screening, full texts, extraction, appraisal, summary, certainty, introduction and discussion. ",
       extensionVersion() ? "Full texts that are not open access are collected with the Sieve browser extension through your library; if a page asks you to log in, do that in the tab and click Continue here. "
-        : h("span", {}, "Only open-access texts are collected; ", h("a", { href: "https://github.com/putssander/sieve/blob/main/docs/browser-extension.md", target: "_blank" }, "the Sieve browser extension"), " also collects papers through your library. "),
+        : h("span", {}, "Only open-access texts are collected; ", h("a", { href: "#/extension" }, "the Sieve browser extension"), " also collects papers through your library. "),
       "The result is a manuscript draft marked ", h("strong", {}, "UNVERIFIED AI DRAFT"), " until you have done the checks below: guidance does not allow AI to fully automate any step, so the decisions in the draft are suggestions, not findings."),
     !canCall ? help(cache ? "This example has recorded answers: auto mode replays them without a key. Steps without a recorded answer need an API key or a local model."
       : "Auto mode needs a model that can be called without you: an API key or a local model (Models & keys). Copy-paste cannot run unattended: use the stages below instead.") : null,

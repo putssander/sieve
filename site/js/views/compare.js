@@ -50,7 +50,7 @@ export const STEPS = [
   { stage: "Full text", id: "fulltext", step: "Find open-access full texts", tests: ["fulltext-e2e\\.mjs", "JATS full text", "preprints are recognised", "full texts fit the prompt budget", "Unpaywall answers"], std: "",
     c: { sieve: Y("PMC, Europe PMC and Unpaywall, for all included records at once"), cov: Y("open-access upload (Unpaywall)"), ray: N("you upload PDFs"), eppi: P("via Zotero"), dist: Y("DOI, Unpaywall, PMC"), asr: N(), jbi: U() } },
   { stage: "Full text", id: "extension", step: "Collect subscription PDFs with your own access", tests: ["extension\\.test", "extension-e2e\\.mjs", "the PDF link on an article page", "library access link", "downloaded PDFs are matched", "manifest works in Chrome and Firefox"], std: "",
-    link: ["Sieve browser extension", "https://github.com/putssander/sieve/blob/main/docs/browser-extension.md"],
+    link: ["Sieve browser extension", "#/extension"],
     c: { sieve: Y("browser extension: your library link, campus or VPN; one paper at a time, stops for log-ins and checks; PDFs matched to the records by content"),
       cov: P("bulk import via a reference manager"), ray: P("matches PDFs you upload"), eppi: P("via Zotero"), dist: P("RightFind on higher tiers"), asr: N(), jbi: U() } },
   { stage: "Full text", id: "ftreasons", step: "Full-text screening with reasons", tests: ["criteriaFlow", "full-text screening goes into", "e2e.*inclusion/exclusion"], std: "PRISMA 2020 item 16",
@@ -158,7 +158,7 @@ export function render(m) {
     if (s.stage !== stage) { stage = s.stage; body.push(h("tr", { class: "cmp-stage" }, h("th", { colspan: TOOLS.length + 2 }, stage))); }
     const testLink = h("a", { class: "cmp-tests", href: `#/tests/${s.id}` }, s.tests?.length ? "tests…" : "");
     testLinks.push([s, testLink]);
-    body.push(h("tr", {}, h("th", { scope: "row" }, s.step, s.link ? h("div", {}, h("a", { class: "small", href: s.link[1], target: "_blank", rel: "noopener" }, `${s.link[0]} ↗`)) : null), h("td", { class: "muted small" }, s.std),
+    body.push(h("tr", {}, h("th", { scope: "row" }, s.step, s.link ? h("div", {}, (s.link[1].startsWith("#") ? h("a", { class: "small", href: s.link[1] }, s.link[0]) : h("a", { class: "small", href: s.link[1], target: "_blank", rel: "noopener" }, `${s.link[0]} ↗`))) : null), h("td", { class: "muted small" }, s.std),
       TOOLS.map(t => { const [k, note] = s.c[t.id] || ["?", ""]; return h("td", { class: t.id === "sieve" ? "cmp-sieve" : "", title: note || MARK[k][2] },
         h("span", { class: `cmp-mark ${MARK[k][1]}`, "aria-label": MARK[k][2] }, MARK[k][0]), note ? h("div", { class: "cmp-note" }, note) : null, t.id === "sieve" ? testLink : null); })));
   }
