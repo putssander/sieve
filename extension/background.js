@@ -59,7 +59,7 @@ async function hasAccess() {
 // ------------------------------------------------------------------ fetching bytes
 async function fetchBytes(url, { credentials = "include", post = null } = {}) {
   try {
-    const r = await fetch(url, { ...C.pdfRequest(post ? { post } : null, credentials), redirect: "follow" });
+    const r = await fetch(url, { ...C.pdfRequest(post ? { post } : null, credentials), redirect: "follow", signal: AbortSignal.timeout(20000) });   // a slow site must not hold up the rest
     if (!r.ok) return { status: r.status };
     const bytes = new Uint8Array(await r.arrayBuffer());
     return { bytes, type: r.headers.get("content-type") || "", url: r.url };
@@ -82,15 +82,17 @@ async function fetchInTab(pdf) {
   try {
     const C = globalThis.SieveCore;
     const p = typeof pdf === "string" ? { url: pdf } : pdf;
-    const r = await fetch(p.url, C.pdfRequest(p));
+    const r = await fetch(p.url, { ...C.pdfRequest(p), signal: AbortSignal.timeout(12000) });
     const bytes = new Uint8Array(await r.arrayBuffer());
     return C.isPdfBytes(bytes) ? { base64: C.toBase64(bytes), url: r.url } : { notPdf: true, type: r.headers.get("content-type") || "" };
   } catch (e) { return { error: String(e.message || e) }; }
 }
 
+// a page that keeps reloading (a looping human check) can leave a script waiting for ever: at most 15 seconds
+const within = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(`${what} took longer than ${ms / 1000} s`)), ms))]);
 async function run(tabId, func, args = []) {
-  await B.scripting.executeScript({ target: { tabId }, files: ["lib/core.js"] });
-  const [res] = await B.scripting.executeScript({ target: { tabId }, func, args });
+  await within(B.scripting.executeScript({ target: { tabId }, files: ["lib/core.js"] }), 15000, "the page");
+  const [res] = await within(B.scripting.executeScript({ target: { tabId }, func, args }), 15000, "the page");
   return res?.result;
 }
 
@@ -145,10 +147,13 @@ async function takeFromTab(tabId, t, info, tried) {
   }
   const viewer = info?.contentType === "application/pdf" || info?.error;
   if (viewer && due(t.url)) {
+    const first = !tried.has(`log ${t.url}`); tried.set(`log ${t.url}`, 1);
     const b = await fetchBytes(t.url);
     if (b.bytes && C.isPdfBytes(b.bytes)) return { bytes: b.bytes, url: b.url };
     const r = await fetchSameSite(t.url);
     if (r) return { base64: r.base64, url: r.url };
+    // say once per address what came back, so a PDF that is open but not taken can be explained
+    if (first) state.log.push(`  a PDF is open (${hostOf(t.url)}), but fetching it gave ${b.status ? `HTTP ${b.status}` : b.error || (b.bytes ? `no PDF (${b.type || "unknown type"})` : "nothing")}`);
   }
   return null;
 }
@@ -161,6 +166,7 @@ const NEEDS = {
   check: t => `The site asks you to confirm in the open tab (${t}). Do that; Sieve goes on by itself once the article is shown.`,
   pdf: t => `Sieve sees no PDF it can take in the open tab (${t}). Click the page's PDF or Download button there; Sieve takes the PDF when it opens or downloads.`,
 };
+const CHECK_TITLE = /^(just a moment|attention required|one more step)|security check|are you a robot|verify you are|checking your browser|captcha/i;
 async function waitForPerson(tabId, what, title, limit = 300, found = false) {
   state.needs = what === "pdf" && found
     ? `Sieve found the PDF link in the open tab (${title}) but could not take the PDF by itself. Click the page's View PDF or Download button there: Sieve takes the PDF when it opens (also in a new tab) or downloads.`
@@ -171,29 +177,34 @@ async function waitForPerson(tabId, what, title, limit = 300, found = false) {
   if (tab) await B.windows.update(tab.windowId, { focused: true }).catch(() => {});
   skipRequested = false; state.askedPerson = true;
   setPhase("waiting for you", { waitFor: what, pdfFound: !!found, site: hostOf(tab?.url || ""), waitSince: Date.now(), waitLimit: limit });
-  const tried = new Map();
+  const tried = new Map(), since = Date.now(), before = new Set((await B.tabs.query({}).catch(() => [])).map(t => t.id));
+  // a human check (Cloudflare and others) can restart when a script runs in its page: while the tab still shows the
+  // check (same address and title, or a check-like title), Sieve only reads the tab's address and title
+  const checkUrl = tab?.url || "", checkTitle = tab?.title || "";
+  const stillCheck = t => what === "check" && (CHECK_TITLE.test(t.title || "") || (t.url === checkUrl && (t.title || "") === checkTitle));
   const resumed = await new Promise(resolve => {
     waitingFor = resolve;
     const tick = async (n) => {
       if (!waitingFor || stopRequested) return resolve(!stopRequested && !waitingFor);
       if (downloadGot) { waitingFor = null; return resolve(true); }                // a download of theirs was taken
-      if (n > limit) { waitingFor = null; return resolve(false); }
+      if (n > limit || Date.now() - since > limit * 1000) { waitingFor = null; return resolve(false); }   // by the clock too: a slow tick does not stretch the wait
       const t = await B.tabs.get(tabId).catch(() => null);
       if (!t) { waitingFor = null; return resolve(false); }                       // the person closed the tab
       // every 2 seconds, once the page has loaded: is the PDF there (take it), or the article (go on)?
-      if (n % 2 === 0 && t.status === "complete") {
+      if (n % 2 === 0 && t.status === "complete" && !stillCheck(t)) {
         const info = t.url && /\.pdf($|\?)/i.test(t.url) ? { contentType: "application/pdf" } : await run(tabId, inspect).catch(e => ({ error: String(e.message || e) }));
         let got = waitingFor ? await takeFromTab(tabId, t, info, tried) : null;
         // a PDF the person opened from this page in a new tab ("View PDF" opens one at ScienceDirect and others)
         if (!got && waitingFor) {
-          const kids = (await B.tabs.query({}).catch(() => [])).filter(k => k.openerTabId === tabId && k.status === "complete" && /^https?:/i.test(k.url || ""));
+          // opened from this tab, or any tab opened while Sieve waits (a link with rel="noopener" can leave no opener)
+          const kids = (await B.tabs.query({}).catch(() => [])).filter(k => k.id !== tabId && (k.openerTabId === tabId || !before.has(k.id)) && k.status === "complete" && /^https?:/i.test(k.url || ""));
           for (const k of kids) {
             const ki = /\.pdf($|\?)/i.test(k.url) ? { contentType: "application/pdf" } : await run(k.id, inspect).catch(e => ({ error: String(e.message || e) }));
             got = await takeFromTab(k.id, k, ki, tried);
             if (got) break;
           }
         }
-        if (got && waitingFor) { downloadGot = got; waitingFor = null; state.log.push("  PDF in the tab: taken"); return resolve(true); }
+        if (got && waitingFor) { downloadGot = got; waitingFor = null; state.log.push(`  PDF in the tab: taken after ${Math.round((Date.now() - since) / 1000)} s (${hostOf(got.url || "")})`); return resolve(true); }
         if (waitingFor && passed(info, what)) { waitingFor = null; state.log.push("  access in the tab: going on by itself"); return resolve(true); }
       }
       setTimeout(() => tick(n + 1), 1000);
@@ -278,7 +289,7 @@ async function getPaper(job) {
   const doi = C.normDoi(job.doi), tried = [];
   const email = s.email || job.email || "";
   const openInTabLater = [];
-  state.askedPerson = false;
+  state.askedPerson = false; skipRequested = false;                                  // a Skip counts for one paper only
   if (s.openAccess && doi && email && !job.skipOpenAccess) {
     setPhase("looking for an open-access copy", { site: "unpaywall.org" });
     const r = await fetchBytes(`https://api.unpaywall.org/v2/${encodeURIComponent(doi)}?email=${encodeURIComponent(email)}`, { credentials: "omit" });
@@ -437,7 +448,22 @@ B.runtime.onMessage.addListener((m, sender, reply) => {
   if (m.type === "skip") { skipRequested = true; if (waitingFor) { const w = waitingFor; waitingFor = null; w(false); } reply({ ok: true }); return; }
   if (m.type === "focus") { (async () => { if (!workTab) return reply({ ok: false }); await B.tabs.update(workTab, { active: true }).catch(() => {}); const t = await B.tabs.get(workTab).catch(() => null); if (t) await B.windows.update(t.windowId, { focused: true }).catch(() => {}); reply({ ok: !!t }); })(); return true; }
   if (m.type === "continue") { if (waitingFor) { const w = waitingFor; waitingFor = null; w(true); } reply({ ok: true }); return; }
-  if (m.type === "status") { Promise.all([settings(), hasAccess()]).then(([s, access]) => reply({ ...state, access, configured: { openAccess: s.openAccess && !!s.email, library: s.library && !!s.prefix, publisher: s.publisher }, version: B.runtime.getManifest().version })); return true; }
+  if (m.type === "status") { Promise.all([settings(), hasAccess(), watchNext()]).then(([s, access, next]) => reply({ ...state, access, next, configured: { openAccess: s.openAccess && !!s.email, library: s.library && !!s.prefix, publisher: s.publisher }, version: B.runtime.getManifest().version })); return true; }
+  // From the menu: open the next paper the Sieve page still needs, in one tab of its own (the same tab each time).
+  if (m.type === "open-next") {
+    (async () => {
+      const next = await watchNext();
+      if (!next) return reply({ ok: false });
+      const { nextTab } = await store.get("nextTab");
+      const url = `https://doi.org/${next.item.doi}`;
+      let tab = nextTab ? await B.tabs.update(nextTab, { url, active: true }).catch(() => null) : null;
+      if (!tab) tab = await B.tabs.create({ url, active: true });
+      await store.set({ nextTab: tab.id, watchCursor: next.item.key, watchCursorAt: next.at - 1 });
+      await setTabDoi(tab.id, next.item.doi);                                       // so the tab is picked up as this paper
+      reply({ ok: true, ...next });
+    })();
+    return true;
+  }
   // From a Sieve page: the papers it still needs (or [] to stop). Tabs the person opens with one of them are picked up.
   if (m.type === "watch") {
     const items = (m.items || []).map(x => ({ key: String(x.key), doi: C.normDoi(x.doi), title: String(x.title || "").slice(0, 300) })).filter(x => x.doi);
@@ -471,6 +497,16 @@ B.runtime.onMessage.addListener((m, sender, reply) => {
 // service worker sleeps between events.
 const store = B.storage.session || B.storage.local;
 const getWatch = async () => (await store.get("watch")).watch || null;
+// The paper after the one opened last from the menu (papers already taken have left the list): { item, n, at }
+async function watchNext() {
+  const w = await getWatch(), items = w?.items || [];
+  if (!items.length) return null;
+  const { watchCursor, watchCursorAt = -1 } = await store.get(["watchCursor", "watchCursorAt"]);
+  const was = items.findIndex(x => x.key === watchCursor);
+  // still listed: the one after it; taken meanwhile: the one that moved up into its place
+  const i = (was >= 0 ? was + 1 : Math.max(0, watchCursorAt)) % items.length;
+  return { item: items[i], n: items.length, at: i + 1 };
+}
 const tabDoi = async tabId => ((await store.get("tabDois")).tabDois || {})[tabId] || "";
 async function setTabDoi(tabId, doi) {
   const all = (await store.get("tabDois")).tabDois || {};

@@ -9,7 +9,7 @@ import { showEvidence } from "./evidence.js";
 import { highlightHtml } from "../evidence.js";
 import { h, clear, toast, fmt, kappa, quoteInSource, quotedFragments, XLSX, esc, pickFile, normDoi, normTitle } from "../util.js";
 import { card, btn, help, row, table, modal, badge, select, textarea, runPanel, field, needsFirst, laterLine, drawer, stepTabs } from "../ui.js";
-import { DECISIONS, SYSTEM_SCREEN, screeningPrompt, screeningSchema, screeningBatchSchema, sourceBlock, decisionFromCriteria } from "../prompts.js";
+import { DECISIONS, SYSTEM_SCREEN, SYSTEM_SCREEN_EVIDENCE, screeningPrompt, screeningSchema, screeningBatchSchema, sourceBlock, decisionFromCriteria, normalizeScreening } from "../prompts.js";
 import { getText } from "../store.js";
 import { active } from "./records.js";
 import { peopleCard } from "./teamwork.js";
@@ -88,18 +88,24 @@ export async function render(m, ctx) {
   if (p.criteria.length) {
     let scope = "unscreened";
     const host = h("div");
+    // A quote and reason per criterion: by default at full text (few papers, every decision checked), optional at title/abstract
+    const evidence = stage === "ft" ? sc.evidence?.ft !== false : !!sc.evidence?.ta;
+    const evidenceBox = h("label", { class: "check small" }, h("input", { type: "checkbox", checked: evidence,
+      onchange: e => { sc.evidence = { ...(sc.evidence || {}), [stage]: e.target.checked }; ctx.save(); ctx.rerender(); } }),
+      " Quote and reason per criterion", h("span", { class: "muted" }, stage === "ft" ? " (recommended at full text)" : " (slower: about two to three times the output per record)"));
     const build = () => {
       const pick = scope === "all" ? recs : scope === "disagree" ? recs.filter(r => priority(p, r.rid, runs, layer) !== "ok")
         : recs.filter(r => !runs.some(id => sc.runs[id].results?.[r.rid] && (sc.runs[id].stage || "ta") === stage));
       clear(host).append(runPanel({
-        title: `screening-${stage}`, system: SYSTEM_SCREEN, attachHint: stage === "ft",
+        title: `screening-${stage}`, system: evidence ? SYSTEM_SCREEN_EVIDENCE : SYSTEM_SCREEN, attachHint: stage === "ft",
         items: pick.map(r => ({ id: r.rid, label: `${r.rid} ${r.title.slice(0, 40)}` })),
         build: (items, opt = {}) => {
           const src = items.map(it => { const r = p.records.find(x => x.rid === it.id); return { source: sourceBlock(r, stage === "ft" && !opt.attachments ? texts[r.rid] : "") }; });
-          return { prompt: screeningPrompt(p, src, opt), schema: items.length > 1 ? screeningBatchSchema(p) : screeningSchema(p), name: "screening" };
+          return { prompt: screeningPrompt(p, src, { ...opt, evidence }), schema: items.length > 1 ? screeningBatchSchema(p, { evidence }) : screeningSchema(p, { evidence }), name: "screening" };
         },
         save: (id, json, run) => {
           const R = (sc.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, stage, results: {} });
+          if (!json._error) json = normalizeScreening(p, json);
           const d = json._error ? null : decisionFromCriteria(p, json);
           R.results[id] = json._error ? json : { ...json, decision: normDecision(d.decision), ...(d.changed && { model_decision: d.changed }) };
         },
@@ -109,7 +115,7 @@ export async function render(m, ctx) {
     };
     modelCard = h("section", { class: "card model-card" },
       h("h3", {}, "Screen with a model"), help("Optional: the AI as an independent second reviewer. You still decide every record; its suggestion shows next to the record."),
-      row(field("Which records", select(scope, [["unscreened", "not yet screened at this stage"], ["disagree", "disagreements / flagged / needs review"], ["all", "all"]], v => { scope = v; build(); }))),
+      row(field("Which records", select(scope, [["unscreened", "not yet screened at this stage"], ["disagree", "disagreements / flagged / needs review"], ["all", "all"]], v => { scope = v; build(); })), evidenceBox),
       host);
     build();
   }
@@ -214,21 +220,23 @@ export const sourceText = (p, r, text) => [r.title, r.year, r.authors, r.journal
   r.year && `YEAR: ${r.year}`, r.authors && `AUTHORS: ${r.authors}`, r.journal && `JOURNAL: ${r.journal}`, r.doi && `DOI: ${r.doi}`, r.affiliation && `FIRST AUTHOR AFFILIATION: ${r.affiliation}`,
   r.abstract, text].filter(Boolean).join(" ");
 
+// The quotes of one answer: one per criterion (evidence), or, in answers without it, the exclusion and inclusion quotes.
+const answerQuotes = (p, id, res) => res.evidence
+  ? Object.entries(res.evidence).filter(([, e]) => e.quote).map(([cid, e]) => ({ key: `${id}|${cid}`, quote: e.quote,
+    label: `${id} · ${res.criteria?.[cid] || ""} · ${p.criteria.find(c => c.id === cid)?.label || cid}` }))
+  : [...(res.failed_criteria || []).filter(f => f.evidence_quote).map(f => ({ key: `${id}|${f.criterion}`, quote: f.evidence_quote, label: `${id} · exclusion · ${p.criteria.find(c => c.id === f.criterion)?.label || f.criterion}` })),
+     ...quotedFragments(res.eligibility_evidence).map(q => ({ key: `${id}|evidence`, quote: q, label: `${id} · ${res.decision === "Include" ? "inclusion" : "evidence"}` }))];
+
 function quotesOk(res, r, text, p) {
   const src = sourceText(p, r, text);
-  const qs = [...(res.failed_criteria || []).map(f => f.evidence_quote), ...quotedFragments(res.eligibility_evidence)].filter(Boolean);
+  const qs = answerQuotes(p, "", res).map(q => q.quote).filter(q => q && !/^No direct quote/i.test(q));
   const checks = qs.map(q => quoteInSource(q, src)).filter(x => x !== null);
   return checks.length ? checks.every(Boolean) : null;
 }
 
 // Inclusion and exclusion evidence of all runs for one record, highlighted in the paper.
 function screeningEvidence(p, r, texts, runs, focusKey) {
-  const qs = [];
-  for (const id of runs) {
-    const res = p.screening.runs[id].results[r.rid] || {};
-    for (const f of res.failed_criteria || []) if (f.evidence_quote) qs.push({ key: `${id}|${f.criterion}`, quote: f.evidence_quote, label: `${id} · exclusion · ${p.criteria.find(c => c.id === f.criterion)?.label || f.criterion}` });
-    for (const q of quotedFragments(res.eligibility_evidence)) qs.push({ key: `${id}|evidence`, quote: q, label: `${id} · ${res.decision === "Include" ? "inclusion" : "evidence"}` });
-  }
+  const qs = runs.flatMap(id => answerQuotes(p, id, p.screening.runs[id].results[r.rid] || {}));
   showEvidence(r, texts[r.rid], qs, { focus: Math.max(0, qs.findIndex(q => q.key === focusKey)), title: `${r.rid} · screening evidence` });
 }
 
@@ -257,8 +265,7 @@ function detail(ctx, r, order, layer, texts, stage, nav = {}) {
   const go = step => { const o = order[order.indexOf(r) + step]; if (o) detail(ctx, o, order, layer, texts, stage, nav); };
   // Exclusion quotes marked in the abstract/full text (robust to PDF line breaks); click a quote for the full view.
   const labels = labelEditor(ctx, r.rid);
-  const highlight = text => highlightHtml(text, runs.flatMap(id => (sc.runs[id].results[r.rid].failed_criteria || [])
-    .map(f => ({ quote: f.evidence_quote || "", label: `${id}: ${f.criterion}` })))).html;
+  const highlight = text => highlightHtml(text, runs.flatMap(id => answerQuotes(p, id, sc.runs[id].results[r.rid]))).html;
   // The panel: what the paper is, any warning, the abstract, the AI's suggestion; your decision always in view below.
   const pos = order.indexOf(r);
   const flags = p.resolve[r.rid]?.flags || [];
@@ -269,17 +276,23 @@ function detail(ctx, r, order, layer, texts, stage, nav = {}) {
       h("tbody", {},
         h("tr", {}, h("td", {}, h("strong", {}, "Decision")), runs.map(id => h("td", {}, dbadge(sc.runs[id].results[r.rid].decision)))),
         crit.map(c => h("tr", {}, h("td", { title: c.description }, c.label), runs.map(id => {
-          const v = sc.runs[id].results[r.rid].criteria?.[c.id];
-          return h("td", {}, v ? badge(v, v === "Yes" ? "ok" : v === "No" ? "err" : "warn") : "–");
+          const res = sc.runs[id].results[r.rid], v = res.criteria?.[c.id], ev = res.evidence?.[c.id];
+          const ok = ev?.quote ? quoteInSource(ev.quote, src) : null;
+          return h("td", {}, v ? badge(v, v === "Yes" ? "ok" : v === "No" ? "err" : "warn") : "–",
+            ev ? h("div", { class: "rec-ai-ev small" },
+              ev.quote ? h("a", { href: "#", title: "show in the paper", onclick: e => { e.preventDefault(); screeningEvidence(p, r, texts, runs, `${id}|${c.id}`); } }, `“${ev.quote}”`)
+                : h("span", { class: "muted" }, "no passage quoted"),
+              ok === true ? h("span", { class: "hit", title: "quote found in source" }, " ✓") : ok === false ? h("span", { class: "miss", title: "quote NOT found in source" }, " ✗ not in source") : null,
+              ev.reason ? h("div", { class: "muted" }, ev.reason) : null) : null);
         })))))),
     runs.map(id => {
       const res = sc.runs[id].results[r.rid];
-      const notes = [(res.failed_criteria || []).map(f => { const ok = quoteInSource(f.evidence_quote, src);
+      const notes = [(res.evidence ? [] : res.failed_criteria || []).map(f => { const ok = quoteInSource(f.evidence_quote, src);
           return h("p", { class: "small" }, h("b", {}, `${crit.find(c => c.id === f.criterion)?.label || f.criterion}: `),
             h("a", { href: "#", title: "show in the paper", onclick: e => { e.preventDefault(); screeningEvidence(p, r, texts, runs, `${id}|${f.criterion}`); } }, `“${f.evidence_quote}”`), " ",
             ok === true ? h("span", { class: "hit", title: "quote found in source" }, "✓") : ok === false ? h("span", { class: "miss", title: "quote NOT found in source" }, "✗ not in source") : "",
             h("br"), h("span", { class: "muted" }, f.interpretation)); }),
-        res.eligibility_evidence && h("p", { class: "small" }, res.eligibility_evidence, " ",
+        !res.evidence && res.eligibility_evidence && h("p", { class: "small" }, res.eligibility_evidence, " ",
           quotedFragments(res.eligibility_evidence).length ? h("a", { href: "#", onclick: e => { e.preventDefault(); screeningEvidence(p, r, texts, runs, `${id}|evidence`); } }, "show in the paper") : ""),
         res.screening_note && h("p", { class: "small muted" }, res.screening_note)].flat().filter(Boolean);
       return res._error || notes.length ? h("div", { class: "rec-ai-run" }, runs.length > 1 ? h("strong", { class: "small" }, id) : null, res._error && h("p", { class: "err-text small" }, res._error), ...notes) : null;
@@ -367,7 +380,10 @@ async function exportXlsx(p, rows, runs, layer) {
       o[`${id}_decision`] = x.decision || "";
       o[`${id}_reason`] = x.decision === "Include" ? x.eligibility_evidence || "" : (x.primary_exclusion_reason || (x.failed_criteria || []).map(f => f.criterion).join("; "));
       o[`${id}_needs_review`] = x.needs_human_review ? "yes" : "";
-      for (const c of p.criteria) o[`${id}_${c.id}`] = x.criteria?.[c.id] || "";
+      for (const c of p.criteria) {
+        o[`${id}_${c.id}`] = x.criteria?.[c.id] || "";
+        if (x.evidence) { o[`${id}_${c.id}_quote`] = x.evidence[c.id]?.quote || ""; o[`${id}_${c.id}_reason`] = x.evidence[c.id]?.reason || ""; }
+      }
     }
     o.review_priority = prio;
     return o;

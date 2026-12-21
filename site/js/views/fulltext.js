@@ -4,6 +4,7 @@ import { card, btn, help, row, table, progress, badge, modal, select, textarea, 
 import { europePmcFullText, unpaywall, localHealth, localFetch, localHelperAllowed, pmcText } from "../apis.js";
 import { matchPdf, isPdf } from "../pdfmatch.js";
 import { isPreprintDoi } from "../preprint.js";
+import { toRis } from "../bibparse.js";
 import { connectLocalHelper } from "./settings.js";
 import { getText, putText, setFulltext, textRids } from "../store.js";
 import { active } from "./records.js";
@@ -86,9 +87,13 @@ export async function render(m, ctx) {
         ? way(2, "With the browser extension", ["Your library access in this browser, one paper at a time: you only log in or pass a check. Best on the university network or VPN."],
             btn(`Get them together (${fmt(missingN)}) →`, () => getTogether(p, missingRecs)))
         : way(2, "With the browser extension", ["Install the ", h("a", { href: "#/extension" }, "Sieve browser extension"), " (Chrome, Firefox): it collects them through your library access."]),
-      way(3, "Add PDFs you downloaded", ["File names do not matter: each PDF is matched by the DOI or title inside it."],
+      way(3, "With Zotero", ["Import the file in Zotero, select the papers, right-click → ", h("b", {}, "Find Full Text"),
+          " (before Zotero 7: Find Available PDF). On the university network or VPN. Then add Zotero's storage folder in 4 (on a Mac usually ~/Zotero/storage)."],
+        btn(`Export ${fmt(missingN)} for Zotero (RIS)`, () => download(`${p.name || p.id} · missing full texts.ris`.replace(/[\\/:*?"<>|]/g, "-"), toRis(missingRecs), "application/x-research-info-systems"), "ghost")),
+      way(4, "Add PDFs you downloaded", ["File names do not matter: each PDF is matched by the DOI or title inside it."],
         btn("Add PDFs…", () => addPdfs(ctx, false, prog), "ghost"), btn("Add a folder…", () => addPdfs(ctx, true, prog), "ghost")))
       : h("p", {}, badge("✓ every paper has a full text", "ok"), " ", btn("Add more PDFs…", () => addPdfs(ctx, false, prog), "ghost sm")),
+    missingN ? zoteroOrExtension() : null,
     prog.el));
   const manual = recs.filter(r => !got.includes(r));
   if (manual.length) m.append(manualCard(ctx, manual));
@@ -100,6 +105,17 @@ export async function render(m, ctx) {
     { label: "Text", render: r => { const f = p.fulltext[r.rid]; return !f ? h("span", { class: "muted" }, "–") : f.failed ? badge(f.method || "failed", "err") : badge(`${f.method} · ${fmt(f.chars)} chars`, (f.chars || 0) >= MIN_CHARS ? "ok" : "warn"); } },
     { label: "Open access", render: r => { const f = p.fulltext[r.rid]; return f?.oa_pdf ? h("a", { href: f.oa_pdf, target: "_blank" }, "PDF ↗") : f?.oa_landing ? h("a", { href: f.oa_landing, target: "_blank" }, "page ↗") : ""; } },
   ], recs, { onRow: r => editText(ctx, r) })));
+}
+
+// When to use Zotero, when the extension: they reach different papers, and using both gets the most.
+function zoteroOrExtension() {
+  const li = (...c) => h("li", {}, ...c);
+  return h("details", { class: "ft-zotero muted small" }, h("summary", {}, "Zotero or the extension?"),
+    h("ul", {},
+      li(h("b", {}, "Zotero's Find Full Text"), " tries the publisher's page for each DOI or link, then open copies (Unpaywall). It gets a paywalled PDF only through the network's own access (on campus or the university VPN), not through a library login page or proxy, and it stops at a login or a human check. Quick for many papers at once; publishers may block it when it asks for many in a row. ",
+        h("a", { href: "https://www.zotero.org/blog/improved-pdf-retrieval-with-unpaywall-integration/", target: "_blank", rel: "noopener" }, "Zotero blog ↗")),
+      li(h("b", {}, "The browser extension"), " works in your own browser: you log in or pass a human check when a site asks, and you click a page's PDF button when it hides the PDF. Slower, but it reaches papers Zotero cannot."),
+      li(h("b", {}, "Both"), ": run Find Full Text first, add Zotero's storage folder here, then get the rest with the extension. Sieve checks every PDF against its record, so a wrong PDF from either route is caught.")));
 }
 
 // With the browser extension: one paper at a time; each PDF is read and checked against the record like an added PDF.

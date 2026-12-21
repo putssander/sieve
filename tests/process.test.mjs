@@ -180,7 +180,7 @@ test("preprints are recognised and replaced by the published version", () => {
   assert.match(r.version_note, /Published version used \(AMIA/);
 });
 
-import { mergeProject } from "../site/js/store.js";
+import { mergeProject, setupDifferences } from "../site/js/store.js";
 test("updating a project from a newer file keeps the work done in the browser", () => {
   const base = () => ({ records: [{ rid: "1", title: "A" }, { rid: "2", title: "B", duplicate_of: "1", dup_manual: "dup" }], fulltext: { 1: { chars: 10 } },
     screening: { human: { 1: { decision: "Exclude", note: "mine" } }, human_ft: {}, runs: {} }, criteria: [{ id: "c1", label: "mine" }],
@@ -189,7 +189,7 @@ test("updating a project from a newer file keeps the work done in the browser", 
   const inc = { records: [{ rid: "1", title: "A (fixed)" }, { rid: "2", title: "B" }, { rid: "3", title: "C" }], fulltext: { 2: { chars: 20 }, 3: { chars: 30 } },
     screening: { human: { 1: { decision: "Include" }, 3: { decision: "Include" } }, human_ft: { 3: { decision: "Include" } } },
     criteria: [{ id: "c1", label: "theirs" }, { id: "c2", label: "new" }], protocol: { question: "Other" },
-    extraction: { fields: [{ id: "f" }, { id: "g" }], instructions: "their rule", runs: { b: { results: { 3: {} } } } } };
+    extraction: { fields: [{ id: "f", label: "theirs" }, { id: "g" }], instructions: "their rule", runs: { b: { results: { 3: {} } } } } };
   const m = mergeProject(cur, inc);
   assert.equal(m.records.length, 3);
   assert.equal(m.records[0].title, "A (fixed)");
@@ -200,6 +200,8 @@ test("updating a project from a newer file keeps the work done in the browser", 
   assert.deepEqual(m.criteria.map(c => c.label), ["mine", "new"]);
   assert.equal(m.protocol.question, "My question");
   assert.equal(m.extraction.instructions, "my rule");
+  assert.deepEqual(m.extraction.fields.map(f => f.id), ["f", "g"], "a form field new in the file is added after its predecessor");
+  assert.equal(m.extraction.fields[0].label, undefined, "a field already here keeps your version");
   assert.deepEqual(Object.keys(m.extraction.runs).sort(), ["a", "b"]);
   assert.equal(m.extraction.human[1].f, "verified");
   assert.deepEqual(cur, base(), "the current project object is not modified");
@@ -276,4 +278,24 @@ test("the version shown in the app matches sieve/__init__.py", async () => {
   assert.equal(v.version, py.match(/__version__\s*=\s*"([^"]+)"/)[1]);
   const { versionText } = await import("../site/js/version.js");
   assert.equal(versionText({ version: "0.2.0", commit: "5f099df", built: "2026-11-10T19:58Z" }), "Sieve 0.2.0 · 5f099df · built 2026-11-10 19:58 UTC");
+});
+
+test("updating with the file's setup takes its form, criteria and question, and keeps decisions and values", () => {
+  const cur = { records: [{ rid: "1" }], fulltext: {}, screening: { human: { 1: { decision: "Include" } }, human_ft: {}, runs: {} },
+    criteria: [{ id: "c1", label: "old" }], protocol: { question: "Old question" },
+    extraction: { fields: [{ id: "type_ade", label: "Type ADE" }, { id: "f1", label: "F1" }], core_rule: "old rule", instructions: "old", runs: {}, human: { 1: { f1: "0.83" } } } };
+  const inc = { records: [{ rid: "1" }], criteria: [{ id: "c1", label: "new" }, { id: "c2", label: "added" }], protocol: { question: "New question" },
+    extraction: { fields: [{ id: "type_mrh", label: "Type MRH" }, { id: "f1", label: "F1" }], core_rule: "new rule", core_until_year: 2020, instructions: "new", runs: {} } };
+  assert.deepEqual(setupDifferences(cur, inc), ["extraction form: 2 items here, 2 in the file", "criteria: 1 here, 2 in the file", "the review question"]);
+  assert.deepEqual(setupDifferences(cur, cur), []);
+  const kept = mergeProject(cur, inc);
+  assert.deepEqual(kept.extraction.fields.map(f => f.id), ["type_mrh", "type_ade", "f1"], "default: your form, a new item added at its place in the file");
+  const m = mergeProject(cur, inc, { setup: true });
+  assert.deepEqual(m.extraction.fields.map(f => f.id), ["type_mrh", "f1"]);
+  assert.equal(m.extraction.core_rule, "new rule");
+  assert.equal(m.extraction.instructions, "new");
+  assert.deepEqual(m.criteria.map(c => c.label), ["new", "added"]);
+  assert.equal(m.protocol.question, "New question");
+  assert.equal(m.extraction.human[1].f1, "0.83", "filled-in values stay");
+  assert.equal(m.screening.human[1].decision, "Include", "decisions stay");
 });

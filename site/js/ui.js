@@ -1,7 +1,7 @@
 // Shared UI components: cards, tables, modal, and the RUN PANEL that executes any LLM task
 // through the chosen route (copy-paste chat, API key, or a job file for Colab / local GPU).
 
-import { h, clear, copy, toast, download, pickFile, extractJson, pool, slug, esc } from "./util.js";
+import { h, clear, copy, toast, download, pickFile, extractJson, pool, slug, esc, fmt } from "./util.js";
 import { call, KINDS, CHAT_SITES, chatSite, SIEVE_GPT_URL } from "./llm.js";
 import { getSettings, setSettings } from "./store.js";
 
@@ -93,11 +93,14 @@ export function activeBackend() {
   return s.backends.find(b => b.id === s.activeBackend) || s.backends[0];
 }
 
+const CHAT_ROUTE = "Copy-paste to a chat (ChatGPT, Claude, Gemini, …)";
 export function backendPicker(onchange) {
   const s = getSettings();
   return h("div", { class: "backend-picker" },
     h("span", { class: "flabel" }, "Model route"),
-    select(s.activeBackend, s.backends.map(b => [b.id, `${b.label}${b.model ? ` · ${b.model}` : ""}`]), v => {
+    // The copy-paste routes differ only in which chat opens (the prompt is the same): one entry, the chat is picked in the panel
+    select(s.activeBackend, s.backends.filter((b, i, all) => b.kind !== "manual" || b === (all.find(x => x.kind === "manual" && x.id === s.activeBackend) || all.find(x => x.kind === "manual")))
+      .map(b => [b.id, b.kind === "manual" ? CHAT_ROUTE : `${b.label}${b.model ? ` · ${b.model}` : ""}`]), v => {
       setSettings({ ...getSettings(), activeBackend: v }); onchange?.();
     }),
     h("a", { href: "#/settings", class: "small" }, "manage"));
@@ -122,7 +125,10 @@ export function runPanel(task) {
   host.append(head);
   if (!task.items.length) { host.append(help("Nothing to run: no items match the current selection.")); return host; }
   const runName = () => slug(nameIn.value || defaultRunName(b));
-  host.append(b.kind === "manual" ? chatPanel(task, b, runName) : apiPanel(task, b, runName));
+  // a chat picked in the panel names the run (claude-chat, chatgpt, …), unless the person typed a name of their own
+  let auto = nameIn.value;
+  const nameFor = chat => { if (nameIn.value === auto) { auto = defaultRunName({ ...b, chat, chatName: "" }); nameIn.value = auto; } };
+  host.append(b.kind === "manual" ? chatPanel(task, b, runName, nameFor) : apiPanel(task, b, runName));
   host.append(h("details", { class: "advanced" }, h("summary", {}, "Run on Colab / a local GPU instead (job file)"),
     help("Export a job file, run it with ", h("code", {}, "python -m sieve run job.json --backend hf --model Qwen/Qwen3-8B"),
       " (Colab notebook in ", h("code", {}, "colab/"), "), then import the results file here."),
@@ -166,52 +172,73 @@ function apiPanel(task, b, runName) {
     row(start, stop), prog.el, log);
 }
 
-// Copy-paste route: one prompt per batch of items; the answer JSON is pasted back.
-function chatPanel(task, b, runName) {
+// Copy-paste route: one prompt per batch of items; the answer JSON is pasted back. The prompt is the same for every
+// chat; the chat picked in step 2 only opens that site and names the run.
+const MAIN_CHATS = ["chatgpt", "claude", "gemini", "mistral"];
+function chatPanel(task, b, runName, nameFor = () => {}) {
   const size = task.batchable === false ? 1 : Math.max(1, Number(task.batchSize || b.batch) || 5);
   const chunks = [];
   for (let i = 0; i < task.items.length; i += size) chunks.push(task.items.slice(i, i + size));
   let idx = 0, attach = false;
+  const saved = new Set();                                  // item ids saved from this panel
   const box = h("div", { class: "chat" });
-  const site = chatSite(b);
+  const own = chatSite(b);                                  // the default chat (or the person's own link, e.g. a GPT)
+  let picked = b.chat && b.chat !== "other" ? b.chat : "chatgpt", pickedSite = own;
+  const batchDone = k => chunks[k].every(it => saved.has(String(it.id)));
 
   function render() {
     clear(box);
     const items = chunks[idx];
     const { prompt } = task.build(items, { attachments: attach });
     const answer = h("textarea", { class: "answer", placeholder: "Paste the complete answer from the chat here (the JSON part is found automatically)" });
+    const nSaved = task.items.filter(it => saved.has(String(it.id))).length, nBatches = chunks.filter((c, k) => batchDone(k)).length;
+    const bar = h("div", { class: "bar" }, h("div", { class: "fill", style: { width: `${Math.round(100 * nSaved / task.items.length)}%` } }));
+    const openChat = (id, site) => h("a", { class: `btn${id === picked ? " primary" : ""}`, href: site.url, target: "_blank", rel: "noopener",
+      onclick: () => { picked = id; pickedSite = site; nameFor(id); setTimeout(render, 0); } }, site.label);
+    const chats = MAIN_CHATS.map(id => [id, id === b.chat ? own : CHAT_SITES[id]]).filter(([, x]) => x?.url);
+    const more = Object.entries(CHAT_SITES).filter(([id, x]) => x.url && !MAIN_CHATS.includes(id) && id !== "other");
     box.append(
-      row(h("strong", {}, `Batch ${idx + 1} of ${chunks.length}`), h("span", { class: "muted" }, items.map(i => i.label || i.id).join(" · ").slice(0, 160)),
-        chunks.length > 1 && btn("◀", () => { idx = Math.max(0, idx - 1); render(); }, "ghost"),
-        chunks.length > 1 && btn("▶", () => { idx = Math.min(chunks.length - 1, idx + 1); render(); }, "ghost")),
+      // what there is to do, and how far it is
+      h("div", { class: "chat-overview" },
+        h("div", { class: "chat-overview-numbers" },
+          h("span", {}, h("b", {}, fmt(task.items.length)), ` paper${task.items.length === 1 ? "" : "s"}`),
+          h("span", {}, h("b", {}, fmt(chunks.length)), ` batch${chunks.length === 1 ? "" : "es"} of up to ${size}`),
+          h("span", {}, h("b", {}, `${fmt(nSaved)} of ${fmt(task.items.length)}`), " saved", nBatches ? ` (${nBatches} batch${nBatches === 1 ? "" : "es"} done)` : "")),
+        bar,
+        chunks.length > 1 ? h("div", { class: "chat-batches", role: "group", "aria-label": "Batches" },
+          chunks.map((c, k) => btn(`${batchDone(k) ? "✓ " : ""}${k + 1}`, () => { idx = k; render(); }, `sm${k === idx ? " on" : batchDone(k) ? " ghost done" : " ghost"}`))) : null),
+      h("p", { class: "chat-batch-now" }, h("strong", {}, `Batch ${idx + 1} of ${chunks.length}`), " · ", h("span", { class: "muted" }, items.map(i => i.label || i.id).join(" · ").slice(0, 200))),
       h("ol", { class: "steps" },
         h("li", {}, btn("1 · Copy prompt", () => copy(task.build(items, { attachments: attach }).prompt), "primary"), " ",
           h("details", { class: "inline" }, h("summary", {}, `view (${Math.round(prompt.length / 1000)}k characters)`), h("pre", { class: "prompt" }, prompt))),
-        h("li", {}, site.url ? h("a", { class: "btn", href: site.url, target: "_blank", rel: "noopener" }, `2 · Open ${site.label}`) : h("a", { class: "btn", href: "#/settings" }, `2 · Add the address of ${site.label} in Settings`), " ",
-          h("details", { class: "inline chat-others" }, h("summary", { class: "small" }, "or another chat"),
-            h("span", { class: "small" }, Object.entries(CHAT_SITES).filter(([id, s]) => s.url && s.label !== site.label && id !== "sievegpt").flatMap(([, s], i) => [i ? " · " : "", h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.label)]),
-              " · ", h("a", { href: "#/settings" }, "change the default"))),
-          (!b.chat || b.chat === "chatgpt") && !b.gptUrl && h("a", { class: "small muted", href: "#/settings" }, SIEVE_GPT_URL ? " · use the Sieve GPT" : " · make a Sieve GPT"),
-          help("Start a new chat, paste the prompt and send. A reasoning/thinking model gives the best screening. ",
+        h("li", {}, h("span", { class: "chat-open-label" }, "2 · Open a chat and paste it: "),
+          b.chat === "other" ? (own.url ? openChat("other", own) : h("a", { class: "btn", href: "#/settings" }, `Add the address of ${own.label} in Settings`)) : null,
+          ...chats.map(([id, x]) => openChat(id, x)), " ",
+          h("details", { class: "inline chat-others" }, h("summary", { class: "small" }, "more chats"),
+            h("span", { class: "small" }, more.flatMap(([id, x], i) => [i ? " · " : "", h("a", { href: x.url, target: "_blank", rel: "noopener", onclick: () => { picked = id; pickedSite = x; nameFor(id); setTimeout(render, 0); } }, x.label)]))),
+          picked === "chatgpt" && !b.gptUrl ? h("a", { class: "small muted", href: "#/settings" }, SIEVE_GPT_URL ? " · use the Sieve GPT" : " · make a Sieve GPT") : null,
+          help("The prompt is the same for every chat. Start a new chat, paste the prompt and send. A reasoning/thinking model gives the best screening. ",
             task.attachHint ? "If you have the PDFs (e.g. via university access), tick the box below and attach them in the chat." : "")),
-        h("li", {}, answer, row(btn("3 · Save answer", () => {
+        h("li", {}, answer, row(btn(`3 · Save answer from ${pickedSite.label}`, () => {
           try {
             const json = extractJson(answer.value);
             const list = Array.isArray(json) ? json : json.results || [json];
-            const run = { id: runName(), label: `${site.label} (copy-paste)`, model: site.label, backend: "copy-paste", date: new Date().toISOString().slice(0, 10) };
+            const run = { id: runName(), label: `${pickedSite.label} (copy-paste)`, model: pickedSite.label, backend: "copy-paste", date: new Date().toISOString().slice(0, 10) };
             let n = 0;
             list.forEach((res, k) => {
               const id = String(res.id ?? items[k]?.id ?? "");
-              if (items.some(i => String(i.id) === id) || items.length === 1) { task.save(items.length === 1 ? items[0].id : id, res, run); n++; }
+              if (items.some(i => String(i.id) === id) || items.length === 1) { const key = items.length === 1 ? items[0].id : id; task.save(key, res, run); saved.add(String(key)); n++; }
             });
             if (!n) throw new Error("no result matched the paper IDs of this batch");
             toast(`Saved ${n} of ${items.length} results`);
             task.done();
-            if (idx < chunks.length - 1) { idx++; render(); }
+            const next = chunks.findIndex((c, k) => k > idx && !batchDone(k));
+            if (next >= 0) idx = next; else if (!batchDone(idx)) { /* stay: some of this batch are missing */ } else { const any = chunks.findIndex((c, k) => !batchDone(k)); if (any >= 0) idx = any; }
+            render();
           } catch (e) { toast(e.message, "err"); }
         }, "primary"))),
       ),
-      ...(task.attachHint ? [h("label", { class: "check" }, h("input", { type: "checkbox", checked: attach, onchange: e => { attach = e.target.checked; render(); } }), " I will attach the PDFs in the chat")] : []),   // native append would print "undefined"
+      ...(task.attachHint ? [h("label", { class: "check" }, h("input", { type: "checkbox", checked: attach, onchange: e => { attach = e.target.checked; render(); } }), " I will attach the PDFs in the chat")] : []),
     );
   }
   render();

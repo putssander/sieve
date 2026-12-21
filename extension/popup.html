@@ -9,6 +9,11 @@
   </div>
   <div id="state" class="state" role="status" aria-live="polite"></div>
   <div id="needs" class="note warn" hidden><p><b>Your turn:</b> <span id="needsText"></span></p><p id="countdown" class="muted small"></p><button id="continue" class="primary">I'm done, continue</button> <button id="skip">Skip this paper</button></div>
+  <div id="nextBox" class="note" hidden>
+    <p><b>Your Sieve page still needs <span id="nextN"></span>.</b> Next: <span id="nextTitle"></span></p>
+    <button id="openNext" class="primary">Open the next paper →</button>
+    <p class="muted small">It opens in a tab of its own. Log in or click the PDF button there if the site asks: Sieve takes the PDF and sends it to your Sieve page. Then click the Sieve icon again for the one after.</p>
+  </div>
   <label for="dois"><b>1.</b> Paste DOIs (one per line)</label>
   <textarea id="dois" rows="5" placeholder="10.1093/jamia/ocz018&#10;10.1002/cpt.70100"></textarea>
   <p id="doiCount" class="muted small"></p>

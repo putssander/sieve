@@ -19,9 +19,13 @@ function plain(err = "") {
 }
 const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
-let last = null;
+let last = null, next = null;
 function show(st) {
   last = st;
+  // the next paper the Sieve page still needs (only the status answer carries it; progress messages do not)
+  if ("next" in st) next = st.next;
+  $("nextBox").hidden = !next || !!st.running;
+  if (next) { $("nextN").textContent = `${next.n} paper${next.n === 1 ? "" : "s"}`; $("nextTitle").textContent = `${next.item.title || next.item.doi} (${next.at} of ${next.n})`; }
   const box = $("state");
   box.className = "state";
   $("start").disabled = !!st.running; $("stop").disabled = !st.running;
@@ -83,6 +87,7 @@ $("start").onclick = async () => {
 $("stop").onclick = () => B.runtime.sendMessage({ type: "stop" });
 $("continue").onclick = () => B.runtime.sendMessage({ type: "continue" });
 $("skip").onclick = () => B.runtime.sendMessage({ type: "skip" });
+$("openNext").onclick = async () => { const r = await B.runtime.sendMessage({ type: "open-next" }); if (!r?.ok) refresh(); };
 $("settings").onclick = e => { e.preventDefault(); B.runtime.openOptionsPage(); };
 B.runtime.onMessage.addListener(m => { if (m && m.kind === "sieve-progress") show(m); });
 setInterval(() => { if (last?.waitSince) show(last); }, 1000);   // the countdown while Sieve waits for you

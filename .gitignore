@@ -27,3 +27,7 @@ docs/reproduction/runs/**/texts/
 # browser tests: Europe PMC responses replayed locally (open-access texts stay on this machine)
 tests/.cache/
 synergy_cache.sqlite
+
+# Private use cases (students' reviews, their data and names): local only, never in this public repo.
+# Each use case under local/ has its own private git repo. A pre-commit hook also refuses anything under local/.
+local/

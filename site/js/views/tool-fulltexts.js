@@ -338,11 +338,17 @@ PDFs are often copyrighted: share them only within your review team.\n`;
     // step 3: together
     const got = n("got") + n("scanned"), left = recs.length - got;
     const coach = h("div", { class: "ft-coach", "aria-live": "polite" });
+    const add = (...parts) => coach.append(...parts.filter(x => x !== null && x !== undefined && x !== false));   // append() would print "null"
+    // where to go once the papers are in: back to the project (step 5), or on to full-text screening
+    const whatNext = () => s.project
+      ? row(btn(`Back to “${s.project.name}”: step 5 →`, () => { location.hash = `#/p/${s.project.id}/fulltext`; }, "primary"),
+          !left ? btn("Next: full-text screening (step 6) →", () => { location.hash = `#/p/${s.project.id}/screening`; }) : null)
+      : null;
     const drawCoach = () => {
       clear(coach);
       if (!running && !current) {
         coach.className = "ft-coach";
-        if (!recs.length) { coach.append(h("b", {}, "No papers yet"), h("p", {}, "Add them in step 1.")); return; }
+        if (!recs.length) { add(h("b", {}, "No papers yet"), h("p", {}, "Add them in step 1.")); return; }
         if (seen) {                                // a paper the person opened in a tab of their own
           const t = `“${seen.r.title.slice(0, 90)}”`;
           const say = { got: ["✓ Taken from your tab", `${t} from ${seen.site}: the PDF is kept${s.project ? " in your project" : ""}.`],
@@ -354,20 +360,33 @@ PDFs are often copyrighted: share them only within your review team.\n`;
             downloaded: [`✋ The PDF is in your Downloads: ${seen.file}`, `${t}: the extension could not read the download. Drag the file onto this paper's row below (or use Add PDF there).`],
             "no-pdf": [`Seen on ${seen.site}, no PDF yet`, `${t}: the page shows no PDF link. Log in (your library's link) or click the PDF button on the page; the extension takes it from there.`] }[seen.status];
           coach.className = `ft-coach${["your-turn", "no-pdf", "open-pdf", "pdf-blocked", "downloaded"].includes(seen.status) ? " turn" : ""}`;
-          coach.append(h("b", {}, say[0]), h("p", {}, say[1]));
-          if (seen.status === "got" || seen.status === "wrong") coach.append(h("p", { class: "muted small" }, left ? `${left} to go: open the next one, or click Start.` : "Every paper has a full text: step 4."));
+          add(h("b", {}, say[0]), h("p", {}, say[1]));
+          if (seen.status === "got" || seen.status === "wrong") add(h("p", { class: "muted small" }, left ? `${left} to go: open the next one (Open ↗ in its row, or “Open the next paper” in the extension's menu), or click Start.` : "Every paper has a full text."), left ? null : whatNext());
           return;
         }
-        coach.append(h("b", {}, left ? `Ready: ${left} paper${left === 1 ? "" : "s"} to get` : "Done: every paper has a full text"),
-          h("p", {}, left ? "Click Start. The extension opens each paper in a tab of this browser. When a site asks you to log in or to confirm you are human, this page tells you; you do it in that tab, and the extension takes the PDF by itself and comes back here." : "Download the results in step 4."),
-          left && ext ? h("p", { class: "muted small" }, "Or open any of these papers yourself (Open ↗, or the DOI in any tab): the extension recognises it and takes the PDF; it shows up here.") : null);
+        const tried = n("not found") + n("skipped") + n("wrong");
+        if (!left) { add(h("b", {}, "Done: every paper has a full text"), h("p", {}, s.project ? `The texts are in your project “${s.project.name}”.` : "Take them away in step 4 below."), whatNext()); return; }
+        if (tried) {                               // a run has ended, and some papers are still missing
+          add(h("b", {}, `${got} of ${recs.length} have a full text; ${left} not yet`),
+            h("p", {}, "For the ones not yet, any of these (in any order):"),
+            h("ol", { class: "ft-next" },
+              h("li", {}, h("b", {}, "Open them yourself: "), "Open ↗ in a paper's row, or ", h("b", {}, "Open the next paper"), " in the extension's menu (the Sieve icon in the toolbar). Log in or click the PDF button there: the extension takes the PDF and it shows up here."),
+              h("li", {}, h("b", {}, "Try again: "), `Start with the ${left} left, after connecting to the university network or VPN.`),
+              h("li", {}, h("b", {}, "Zotero: "), "Not obtained · RIS in step 4 → import in Zotero → Find Full Text; then add Zotero's storage folder in your project's step 5."),
+              h("li", {}, h("b", {}, "Go on without them: "), s.project ? "what you have is already in your project." : "take what you have away in step 4.")),
+            whatNext());
+          return;
+        }
+        add(h("b", {}, `Ready: ${left} paper${left === 1 ? "" : "s"} to get`),
+          h("p", {}, "Click Start. The extension opens each paper in a tab of this browser. When a site asks you to log in or to confirm you are human, this page tells you; you do it in that tab, and the extension takes the PDF by itself and comes back here."),
+          ext ? h("p", { class: "muted small" }, "Or open the papers yourself (Open ↗ in a row, or “Open the next paper” in the extension's menu): the extension recognises each one and takes the PDF; it shows up here.") : null);
         return;
       }
       const c = coachText(live, current);
       coach.className = `ft-coach${c.turn ? " turn" : ""}`;
       const waited = live.waitSince ? Math.round((Date.now() - live.waitSince) / 1000) : 0;
       const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
-      coach.append(h("div", { class: "muted small" }, current ? `${c.turn ? "" : ""}${current.title.slice(0, 110)}` : ""),
+      add(h("div", { class: "muted small" }, current ? `${c.turn ? "" : ""}${current.title.slice(0, 110)}` : ""),
         h("b", {}, c.turn ? `✋ ${c.head}` : c.body || "Working…"),
         c.turn ? h("p", {}, c.body) : null,
         c.turn ? h("div", { class: "muted small" }, `Waiting ${mmss(waited)} of ${mmss(live.waitLimit || 900)}; after that this paper is skipped.`) : null,

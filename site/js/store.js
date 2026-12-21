@@ -110,7 +110,9 @@ export async function importProject(obj, { overwrite = true } = {}) {
 // Update an existing project from a newer file of the same project (e.g. a rebuilt project with more full
 // texts) without losing work done in the browser: human decisions, verified cells, notes, edited protocol,
 // criteria and form stay; records, full texts and model runs from the file are added or updated.
-export function mergeProject(cur, inc) {
+// setup: true takes the file's setup as well (extraction form, core rule and instructions, criteria, question), e.g. when the
+// review team changed the form; decisions and extracted values stay, stored per record and field.
+export function mergeProject(cur, inc, { setup = false } = {}) {
   const out = structuredClone(cur);
   const keep = ["duplicate_of", "dup_manual", "dup_rule"];
   const byRid = new Map(out.records.map(r => [r.rid, r]));
@@ -127,22 +129,51 @@ export function mergeProject(cur, inc) {
   out.screening.runs = { ...(inc.screening?.runs || {}), ...(out.screening.runs || {}) };
   out.extraction.runs = { ...(out.extraction.runs || {}), ...(inc.extraction?.runs || {}) };
   if (!out.extraction.fields?.length) Object.assign(out.extraction, { fields: inc.extraction?.fields || [], core_rule: inc.extraction?.core_rule, core_until_year: inc.extraction?.core_until_year });
+  else {
+    // Form fields the file has and this project lacks (e.g. items added to the protocol) are added after the field that
+    // precedes them in the file; fields already here keep your edits.
+    const have = new Set(out.extraction.fields.map(f => f.id));
+    let prev = null;
+    for (const f of inc.extraction?.fields || []) {
+      if (!have.has(f.id)) {
+        const at = prev ? out.extraction.fields.findIndex(x => x.id === prev) + 1 : 0;
+        out.extraction.fields.splice(at > 0 ? at : (prev ? out.extraction.fields.length : 0), 0, structuredClone(f));
+        have.add(f.id);
+      }
+      prev = f.id;
+    }
+  }
   if (!out.extraction.instructions) out.extraction.instructions = inc.extraction?.instructions || "";
   const ids = new Set(out.criteria.map(c => c.id));
   for (const c of inc.criteria || []) if (!ids.has(c.id)) out.criteria.push(structuredClone(c));
   if (!out.protocol.question) out.protocol = structuredClone(inc.protocol || out.protocol);
   out.dedup_distinct = [...new Set([...(out.dedup_distinct || []), ...(inc.dedup_distinct || [])])];
+  if (setup) {
+    if (inc.extraction?.fields?.length) Object.assign(out.extraction, structuredClone({ fields: inc.extraction.fields, core_rule: inc.extraction.core_rule, core_until_year: inc.extraction.core_until_year, instructions: inc.extraction.instructions || out.extraction.instructions }));
+    if (inc.criteria?.length) out.criteria = structuredClone(inc.criteria);
+    if (inc.protocol?.question) out.protocol.question = inc.protocol.question;
+  }
   return out;
 }
 
-export async function updateProjectFromFile(obj) {
+// What differs between this project's setup and a file's: [] when the same (used to ask before taking it over).
+export function setupDifferences(cur, inc) {
+  const ids = l => (l || []).map(x => `${x.id}\u0000${x.label}\u0000${x.description || ""}`).join("\n");
+  const d = [];
+  if (inc.extraction?.fields?.length && ids(cur.extraction?.fields) !== ids(inc.extraction.fields)) d.push(`extraction form: ${cur.extraction?.fields?.length || 0} items here, ${inc.extraction.fields.length} in the file`);
+  if (inc.criteria?.length && ids(cur.criteria) !== ids(inc.criteria)) d.push(`criteria: ${cur.criteria?.length || 0} here, ${inc.criteria.length} in the file`);
+  if (inc.protocol?.question && cur.protocol?.question && inc.protocol.question !== cur.protocol.question) d.push("the review question");
+  return d;
+}
+
+export async function updateProjectFromFile(obj, opts = {}) {
   const cur = await loadProject(obj.id);
   if (!cur) return importProject(obj);
   const inc = normalize(structuredClone(obj));
   for (const [rid, ft] of Object.entries(inc.fulltext || {})) {
     if (ft.text) { await putText(cur.id, rid, ft.text); ft.chars = ft.text.length; delete ft.text; }
   }
-  const merged = mergeProject(cur, inc);
+  const merged = mergeProject(cur, inc, opts);
   await saveProject(merged);
   return merged;
 }

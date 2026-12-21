@@ -134,6 +134,16 @@ tr.sel td { background: var(--accent-soft); }
 .runname { max-width: 260px; }
 .chat .steps { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
 .chat .answer { min-height: 110px; font-family: var(--mono); font-size: 12px; }
+/* copy-paste panel: how much there is to do and how far it is, in view at the top */
+.chat-overview { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; margin: 4px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+.chat-overview-numbers { display: flex; gap: 22px; flex-wrap: wrap; font-size: 15px; }
+.chat-overview-numbers b { font-size: 20px; margin-right: 3px; }
+.chat-overview .bar { max-width: none; height: 8px; background: var(--panel); }
+.chat-batches { display: flex; gap: 4px; flex-wrap: wrap; }
+.chat-batches .btn.done { color: var(--ok); border-color: var(--ok); }
+.chat-batch-now { margin: 6px 0 0; }
+.chat-open-label { font-weight: 600; margin-right: 4px; }
+.chat .steps .btn + .btn { margin-left: 4px; }
 .prompt { max-height: 300px; }
 details.inline { display: inline-block; vertical-align: middle; }
 details.inline[open] { display: block; }

@@ -1,5 +1,5 @@
 import { h, pickFile, toast, download, fmt } from "../util.js";
-import { listProjects, emptyProject, saveProject, importProject, deleteProject, exportProject, loadProject, updateProjectFromFile } from "../store.js";
+import { listProjects, emptyProject, saveProject, importProject, deleteProject, exportProject, loadProject, updateProjectFromFile, setupDifferences } from "../store.js";
 import { card, btn, help, table, row } from "../ui.js";
 import { STEPS } from "../app.js";
 import { pickDocument, setPending } from "./docload.js";
@@ -67,8 +67,10 @@ async function projectsParts(ctx, projects) {
         const obj = JSON.parse(await f.text());
         const existing = obj.id && await loadProject(obj.id);
         let p;
-        if (existing && confirm(`"${existing.name}" is already in this browser.\n\nOK = update it from this file: new records, full texts and model runs are added; your decisions, verified cells and edits are kept.\nCancel = import it as a separate copy.`)) {
-          p = await updateProjectFromFile(obj);
+        if (existing && confirm(`"${existing.name}" is already in this browser.\n\nOK = update it from this file: new records, full texts, model runs, criteria and form fields are added; your decisions, verified cells and edits are kept.\nCancel = import it as a separate copy.`)) {
+          const diff = setupDifferences(existing, obj);
+          const setup = diff.length > 0 && confirm(`The file's setup differs from the one in this browser:\n• ${diff.join("\n• ")}\n\nOK = take the file's setup (e.g. the team changed the extraction form). Your decisions and filled-in values stay.\nCancel = keep your setup; only new items are added.`);
+          p = await updateProjectFromFile(obj, { setup });
           toast(`Updated "${p.name}": ${p.records.length} records, ${Object.keys(p.fulltext || {}).length} full texts`);
         } else p = await importProject(obj, { overwrite: false });
         ctx.go(`#/p/${p.id}/protocol`);

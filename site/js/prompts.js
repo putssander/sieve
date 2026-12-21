@@ -8,6 +8,9 @@ export const DECISIONS = ["Include", "Exclude", "Exclude, but save for snowballi
 // its descriptions to the model, which then fills the field with filler. The system text is not part of the answer
 // fingerprints (scanKeys), so recorded answers still replay.
 export const SYSTEM_SCREEN = "You are a careful systematic-review screening assistant. You screen papers against fixed eligibility criteria and return ONLY JSON matching the requested schema. Start with \"checks\": for every criterion one short line with the deciding fact copied from the source and whether it meets the criterion (e.g. \"[design] 11 patients; more than 10: Yes\"; compare numbers carefully). Only then judge each criterion; the decision comes last and follows from the criteria.";
+// With evidence per criterion (full-text screening): each criterion carries its own quote and reason, written before
+// its answer, so every judgement can be checked against the paper like an extracted value.
+export const SYSTEM_SCREEN_EVIDENCE = "You are a careful systematic-review screening assistant. You screen papers against fixed eligibility criteria and return ONLY JSON matching the requested schema. For every criterion, first copy the deciding passage verbatim from the source (\"quote\", at most 40 words; \"\" if the source says nothing about it), then say in one short line what it shows (\"reason\"; compare numbers carefully), and only then answer Yes, No or Unclear. No quote means the source does not show it: answer Unclear, not Yes. The decision comes last and follows from the criteria.";
 export const SYSTEM_EXTRACT = "You are a careful systematic-review data-extraction assistant. You extract only what the paper reports, with short verbatim quotes as evidence, and return ONLY JSON matching the requested schema.";
 export const SYSTEM_SEARCH = "You are an expert information specialist who builds and peer-reviews (PRESS) systematic search strategies. Return ONLY JSON matching the requested schema.";
 
@@ -72,9 +75,21 @@ export function sourceBlock(rec, text = "", maxChars = 16000) {
 }
 
 // ------------------------------------------------------------------ screening
-export function screeningSchema(project) {
+export function screeningSchema(project, { evidence = false } = {}) {
   const ids = project.criteria.map(c => c.id);
   const decisions = project.criteria.some(c => c.fail_decision === DECISIONS[2]) ? DECISIONS : DECISIONS.filter(d => d !== DECISIONS[2]);
+  // Evidence per criterion: quote, reason, then the answer (in that order, so the model reads before it judges).
+  if (evidence) return obj({
+    id: str("PAPER_ID exactly as given"),
+    criteria: obj(Object.fromEntries(ids.map(id => [id, obj({
+      quote: str("The deciding passage, verbatim from the source (<= 40 words); '' if the source says nothing about this criterion"),
+      reason: str("One short line: what the quote shows for this criterion"),
+      answer: { type: "string", enum: ["Yes", "No", "Unclear"] } })]))),
+    decision: { type: "string", enum: decisions },
+    primary_exclusion_reason: str("Single main reason; 'N/A' if included"),
+    screening_note: str(),
+    needs_human_review: { type: "boolean" },
+  });
   // Order matters: models write the fields in this order, so the facts ("checks") come before the judgements and the
   // decision comes last. With the decision first, a model commits before it has reasoned (reproduction of Langford
   // 2020: "12 patients ... not more than 10", then "Wait, 12 is more than 10" after the No was already written).
@@ -94,6 +109,7 @@ export function screeningSchema(project) {
 // The decision follows from the criteria by the rule the prompt states (SCREEN_RULES); a model's own decision field is
 // not trusted when it disagrees. Returns the decision and, if the model's differed, what it said.
 export function decisionFromCriteria(project, json) {
+  json = normalizeScreening(project, json);
   const judged = project.criteria.map(c => [c, json?.criteria?.[c.id]]);
   if (!json?.criteria || judged.some(([, v]) => !["Yes", "No", "Unclear"].includes(v))) return { decision: json?.decision, changed: null };
   const no = judged.find(([, v]) => v === "No");
@@ -101,6 +117,27 @@ export function decisionFromCriteria(project, json) {
   const said = String(json.decision || "");
   const same = said.toLowerCase().startsWith(decision.toLowerCase().slice(0, 4)) && (decision !== "Exclude" || !/snowball/i.test(said));
   return { decision, changed: same ? null : said };
+}
+
+// An answer with evidence per criterion ({quote, reason, answer}) is also written in the form the rest of Sieve reads:
+// criteria {id: answer}, failed_criteria (No and Unclear, with their quotes), eligibility_evidence (quotes, if all are
+// Yes) and checks. The quote and reason per criterion stay in "evidence". Other answers are returned as they are.
+export function normalizeScreening(project, json) {
+  const c = json?.criteria;
+  if (!c || typeof c !== "object" || !Object.values(c).some(v => v && typeof v === "object")) return json;
+  const flat = {}, evidence = {};
+  for (const [id, v] of Object.entries(c)) {
+    const o = v && typeof v === "object" ? v : { answer: v };
+    flat[id] = o.answer;
+    evidence[id] = { quote: String(o.quote || "").trim(), reason: String(o.reason || "").trim() };
+  }
+  const label = id => project.criteria.find(x => x.id === id)?.label || id;
+  const ids = Object.keys(flat), allYes = ids.length && ids.every(id => flat[id] === "Yes");
+  return { ...json, criteria: flat, evidence,
+    checks: ids.map(id => `[${id}] ${evidence[id].reason}: ${flat[id]}`).join("\n"),
+    failed_criteria: ids.filter(id => flat[id] === "No" || flat[id] === "Unclear").map(id => ({ criterion: id,
+      evidence_quote: evidence[id].quote || "No direct quote available in provided source material.", interpretation: evidence[id].reason })),
+    eligibility_evidence: allYes ? ids.filter(id => evidence[id].quote).map(id => `${label(id)}: “${evidence[id].quote}”`).join("; ") : "" };
 }
 
 function criteriaText(project) {
@@ -113,7 +150,13 @@ const SCREEN_RULES = `General rules:
 - failed_criteria: only criteria that are No or Unclear, each with a SHORT verbatim quote (<= 25 words) copied from the source. If there is no exact quote, write "No direct quote available in provided source material." and set needs_human_review=true.
 - Be transparent when only the title/abstract is available.`;
 
-export function screeningPrompt(project, items, { attachments = false } = {}) {
+const SCREEN_RULES_EVIDENCE = `General rules:
+- For each criterion: quote the deciding passage verbatim from the source (<= 40 words), give the reason in one short line, then answer Yes / No / Unclear from the source material only.
+- No passage about a criterion: quote "" and answer Unclear (not Yes).
+- decision: Include only if every criterion is Yes. If any criterion is No, exclude (use the decision named in that criterion if given). If none is No but some are Unclear, use "Unclear" and set needs_human_review=true.
+- Be transparent when only the title/abstract is available.`;
+
+export function screeningPrompt(project, items, { attachments = false, evidence = false } = {}) {
   const p = project.protocol;
   const many = items.length > 1;
   return `${many ? `Screen the ${items.length} papers below` : "Screen the paper below"} for a ${p.review_type || "systematic"} review.
@@ -123,14 +166,16 @@ Review question: ${p.question || "(see criteria)"}${p.purpose ? `\nReview purpos
 Eligibility criteria:
 ${criteriaText(project)}
 
-${SCREEN_RULES}
+${evidence ? SCREEN_RULES_EVIDENCE : SCREEN_RULES}
 ${project.screening_rules ? `\nReview-specific rules:\n${project.screening_rules}\n` : ""}${attachments ? "\nThe full texts are attached as PDF files; each file name starts with the PAPER_ID. Use them in addition to the metadata below.\n" : ""}
-${many ? `Return JSON {"results": [...]} with one object per paper, in the same order` : "Return one JSON object"} with exactly these keys: id, decision, criteria{${project.criteria.map(c => c.id).join(", ")}}, failed_criteria[{criterion, evidence_quote, interpretation}], primary_exclusion_reason, eligibility_evidence, screening_note, needs_human_review.
+${many ? `Return JSON {"results": [...]} with one object per paper, in the same order` : "Return one JSON object"} with exactly these keys: ${evidence
+    ? `id, criteria{${project.criteria.map(c => c.id).join(", ")}} (each {quote, reason, answer}), decision, primary_exclusion_reason, screening_note, needs_human_review.`
+    : `id, decision, criteria{${project.criteria.map(c => c.id).join(", ")}}, failed_criteria[{criterion, evidence_quote, interpretation}], primary_exclusion_reason, eligibility_evidence, screening_note, needs_human_review.`}
 
 ${items.map(it => `=== PAPER ===\n${it.source}`).join("\n\n")}`;
 }
 
-export const screeningBatchSchema = project => batch(screeningSchema(project));
+export const screeningBatchSchema = (project, opt) => batch(screeningSchema(project, opt));
 
 // ------------------------------------------------------------------ extraction
 export function applicableFields(project, rec) {

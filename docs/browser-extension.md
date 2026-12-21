@@ -23,7 +23,7 @@ and waits until you have done it: as soon as the tab shows the article (or the P
 does the same; after 5 minutes it gives up on that paper). It does not try to get around these checks. It pauses
 between papers (8 seconds by default), and only works on the papers you give it.
 
-Why not Zotero's "Find Available PDF"? Several publishers (e.g. Oxford University Press, Wiley) answer programs that
+Why not Zotero's "Find Full Text" (called "Find Available PDF" before Zotero 7)? Several publishers (e.g. Oxford University Press, Wiley) answer programs that
 are not a browser with a "Just a moment…" check before any library access is looked at, and others (Elsevier,
 Springer) only reach the PDF through JavaScript. The extension works inside your browser, where those pages behave
 normally.
