@@ -541,6 +541,7 @@ function screenStage(ctx, st, cache) {
       return { prompt: screeningPrompt(p, src, opt), schema: items.length > 1 ? screeningBatchSchema(p) : screeningSchema(p), name: "screening" };
     },
     save: (id, json, run) => { const r = p.records.find(x => x.rid === String(id)); if (r) saveScreen(p, r.rid, json, run, scanKeys.screen(p, r)); },
+    checkpoint: () => ctx.save(),
     done: () => { ctx.save(); ctx.rerender(); },
   }));
   if (st.screenAI) body.push(h("h4", { class: "scan-check-title" }, "Your decisions"),
@@ -603,6 +604,7 @@ function extractStage(ctx, st, cache, texts) {
       return { prompt: extractionPrompt(p, src, fields, opt), schema: items.length > 1 ? extractionBatchSchema(fields) : extractionSchema(fields), name: "extraction" };
     },
     save: (id, json, run) => { const r = p.records.find(x => x.rid === String(id)); if (r) saveExtract(p, r.rid, json, run, scanKeys.extract(p, r, texts[r.rid], fields)); },
+    checkpoint: () => ctx.save(),
     done: () => { ctx.save(); ctx.rerender(); },
   }));
   if (fields.length && st.extractAI) body.push(h("h4", { class: "scan-check-title" }, "Your check of the values"),

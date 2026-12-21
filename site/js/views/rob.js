@@ -66,6 +66,7 @@ export function robCard(ctx, recs, opts = {}) {
       const t = toolFor(p, r.rid);
       (rob.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, results: {} }).results[r.rid] = json._error ? json : { ...json, tool: t.id, _key: robKey(p, t, r, texts[r.rid]) };
     },
+    checkpoint: () => ctx.save(),
     done: () => { ctx.save(); ctx.rerender(); },
   }));
   // You can judge with or without an AI draft; a draft that arrives later shows next to each domain.

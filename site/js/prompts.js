@@ -10,7 +10,7 @@ export const DECISIONS = ["Include", "Exclude", "Exclude, but save for snowballi
 export const SYSTEM_SCREEN = "You are a careful systematic-review screening assistant. You screen papers against fixed eligibility criteria and return ONLY JSON matching the requested schema. Start with \"checks\": for every criterion one short line with the deciding fact copied from the source and whether it meets the criterion (e.g. \"[design] 11 patients; more than 10: Yes\"; compare numbers carefully). Only then judge each criterion; the decision comes last and follows from the criteria.";
 // With evidence per criterion (full-text screening): each criterion carries its own quote and reason, written before
 // its answer, so every judgement can be checked against the paper like an extracted value.
-export const SYSTEM_SCREEN_EVIDENCE = "You are a careful systematic-review screening assistant. You screen papers against fixed eligibility criteria and return ONLY JSON matching the requested schema. For every criterion, first copy the deciding passage verbatim from the source (\"quote\", at most 40 words; \"\" if the source says nothing about it), then say in one short line what it shows (\"reason\"; compare numbers carefully), and only then answer Yes, No or Unclear. No quote means the source does not show it: answer Unclear, not Yes. The decision comes last and follows from the criteria.";
+export const SYSTEM_SCREEN_EVIDENCE = "You are a careful systematic-review screening assistant. You screen papers against fixed eligibility criteria and return ONLY JSON matching the requested schema. For every criterion, first copy the deciding passage verbatim from the source (\"quote\", at most 40 words; \"\" if the source says nothing about it), then say in one short line what it shows (\"reason\"; compare numbers carefully), and only then answer Yes, No or Unclear. No quote means the source does not show it: answer Unclear, not Yes. A quote is always copied from the source, never your own words; for something the whole text shows (such as its language), copy a short sentence of it. The decision comes last and follows from the criteria.";
 export const SYSTEM_EXTRACT = "You are a careful systematic-review data-extraction assistant. You extract only what the paper reports, with short verbatim quotes as evidence, and return ONLY JSON matching the requested schema.";
 export const SYSTEM_SEARCH = "You are an expert information specialist who builds and peer-reviews (PRESS) systematic search strategies. Return ONLY JSON matching the requested schema.";
 
@@ -153,6 +153,7 @@ const SCREEN_RULES = `General rules:
 const SCREEN_RULES_EVIDENCE = `General rules:
 - For each criterion: quote the deciding passage verbatim from the source (<= 40 words), give the reason in one short line, then answer Yes / No / Unclear from the source material only.
 - No passage about a criterion: quote "" and answer Unclear (not Yes).
+- A quote is copied from the source, never written in your own words. For something the whole text shows (such as its language), copy a short sentence of it.
 - decision: Include only if every criterion is Yes. If any criterion is No, exclude (use the decision named in that criterion if given). If none is No but some are Unclear, use "Unclear" and set needs_human_review=true.
 - Be transparent when only the title/abstract is available.`;
 

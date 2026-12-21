@@ -87,9 +87,10 @@ export function extractJson(text) {
   throw new Error("no valid JSON found in the pasted/model output");
 }
 
-// Is a (short) evidence quote present in the source text? Whitespace, case, quote style insensitive.
+// Is a (short) evidence quote present in the source text? Whitespace, case, quote style insensitive. NFKC turns the
+// ligatures PDF text often has ("identiﬁed", "ﬂow") into plain letters, as models write them; soft hyphens are dropped.
 export function quoteInSource(quote, source) {
-  const n = s => cleanText(s).toLowerCase().replace(/[“”„"]/g, '"').replace(/[‘’`]/g, "'").replace(/[‐-―]/g, "-").replace(/\s*…\s*|\.\.\./g, " … ");
+  const n = s => cleanText(String(s ?? "").normalize("NFKC").replace(/\u00ad/g, "")).toLowerCase().replace(/[“”„"]/g, '"').replace(/[‘’`]/g, "'").replace(/[‐-―]/g, "-").replace(/\s*…\s*|\.\.\./g, " … ");
   const q = n(quote).replace(/^["']|["']$/g, "");
   if (!q || q.startsWith("no direct quote")) return null;
   const src = n(source);

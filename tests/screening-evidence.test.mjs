@@ -44,3 +44,10 @@ test("answers in the older form pass through unchanged", () => {
   const old = { criteria: { ai: "Yes", data: "No" }, failed_criteria: [{ criterion: "data", evidence_quote: "q", interpretation: "i" }] };
   assert.equal(normalizeScreening(p, old), old);
 });
+
+test("quote check: PDF ligatures and soft hyphens match the plain letters a model writes", async () => {
+  const { quoteInSource } = await import("../site/js/util.js");
+  assert.equal(quoteInSource("ADER identified as current", "that ADER identiﬁed as current and"), true);
+  assert.equal(quoteInSource("the workflow of", "in the work\u00adﬂow of the ward"), true);
+  assert.equal(quoteInSource("not in the paper", "that ADER identiﬁed as current"), false);
+});

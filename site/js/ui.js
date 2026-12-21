@@ -114,6 +114,8 @@ export function backendPicker(onchange) {
 //   build(items) -> {prompt, schema, name}     // prompt for 1..n items (n>1 only for copy-paste batches)
 //   save(id, json, run)                        // store one result
 //   done()                                     // re-render after saving
+//   checkpoint()                               // optional: store the results so far (called at most every 10 s
+//                                              // during a run, so closing the tab or a crash loses little)
 //   runName: suggested name, batchable: bool, batchSize: items per copy-paste prompt, attachHint: bool
 // }
 export function runPanel(task) {
@@ -150,7 +152,8 @@ function apiPanel(task, b, runName) {
     ctrl = new AbortController();
     start.disabled = true; stop.disabled = false;
     const run = { id: runName(), label: `${b.label} · ${b.model || ""}`, model: b.model, backend: b.kind, date: new Date().toISOString().slice(0, 10) };
-    let errors = 0;
+    let errors = 0, stored = Date.now();
+    const keep = () => { if (task.checkpoint && Date.now() - stored > 10000) { stored = Date.now(); task.checkpoint(); } };
     await pool(task.items, b.concurrency || 2, async it => {
       const { prompt, schema, name } = task.build([it]);
       try {
@@ -162,6 +165,7 @@ function apiPanel(task, b, runName) {
         task.save(it.id, { _error: String(e.message || e) }, run);
         log.prepend(h("div", { class: "err" }, `✗ ${it.label || it.id}: ${e.message}`));
       }
+      keep();
     }, (d, t) => prog.set(d, t, errors ? `· ${errors} errors` : ""), ctrl.signal);
     start.disabled = false; stop.disabled = true;
     task.done();

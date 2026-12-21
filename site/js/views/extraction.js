@@ -92,6 +92,7 @@ export async function render(m, ctx) {
         return { prompt: extractionPrompt(p, src, fields, opt), schema: items.length > 1 ? extractionBatchSchema(fields) : extractionSchema(fields), name: "extraction" };
       },
       save: (id, json, run) => { (ex.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, results: {} }).results[id] = json; },
+      checkpoint: () => ctx.save(),
       done: () => ctx.save(),
     }));
     host.append(row(btn("Show the values to verify", () => { sessionStorage.setItem(`extraction-tab:${p.id}`, "verify"); ctx.rerender(); }, "ghost"),

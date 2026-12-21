@@ -109,6 +109,7 @@ export async function render(m, ctx) {
           const d = json._error ? null : decisionFromCriteria(p, json);
           R.results[id] = json._error ? json : { ...json, decision: normDecision(d.decision), ...(d.changed && { model_decision: d.changed }) };
         },
+        checkpoint: () => ctx.save(),
         done: () => { ctx.save(); },
       }));
       host.append(row(btn("Refresh table", () => ctx.rerender(), "ghost")));

@@ -52,6 +52,23 @@ const isPaper = (r, text) => {   // is this text that paper? DOI or the start of
   return t.length > 15 && norm(head).includes(t) ? "title" : "";
 };
 
+// Agreement of an extraction run with an earlier run in the project file, per item (both filled in).
+function agreementWith(run, cmpId) {
+  const cmp = cmpId && src.extraction?.runs?.[cmpId];
+  const val = x => (x && typeof x === "object" && "value" in x ? x.value : x);
+  // Numbers: the first number of each value ("83.18% (Task 2 …)" = "0.8318"; "88.1" = "0.881"), when both start with one.
+  const firstNum = v => { const m = String(v).trim().match(/^[~≈]?\s*(-?\d+(?:[.,]\d+)?)\s*%?/); return m ? Number(m[1].replace(",", ".")) : NaN; };
+  const same = (a, b) => { const na = firstNum(a), nb = firstNum(b);
+    if (!isNaN(na) && !isNaN(nb)) return Math.abs((na > 1 ? na / 100 : na) - (nb > 1 ? nb / 100 : nb)) <= 0.005;
+    return norm(a) === norm(b); };
+  const filled = v => v !== undefined && v !== null && String(v).trim() !== "" && !/^(nr|na|n\/a|not reported)$/i.test(String(v).trim());
+  if (!run || !cmp) return null;
+  return src.extraction.fields.map(f => { let n = 0, agree = 0;
+      for (const rid of Object.keys(run.results || {})) { const a = val(run.results[rid]?.fields?.[f.id]), b = val(cmp.results?.[rid]?.fields?.[f.id]);
+        if (filled(a) && filled(b)) { n++; if (same(a, b)) agree++; } }
+      return { id: f.id, label: f.label, n, agree }; }).filter(a => a.n);
+}
+
 // ------------------------------------------------------------------ zotero (no Chrome needed)
 if (STAGE === "zotero") {
   if (!args.includes("--read")) {
@@ -108,10 +125,13 @@ if (STAGE === "report") {
         return `| ${r.rid} | ${String(r.title).slice(0, 70)} (${r.year || ""}) | ${cell(f)} | ${cell(z)} | ${known.has(r.rid) ? "✓" : "–"} |`; }), "");
     if (ft?.needs_person?.length) lines.push(`Pages that asked for a person: ${ft.needs_person.length}.`, "");
   }
+  if (ex && opt("compare-run") && existsSync(join(OUT, "extraction-run.json"))) {   // recomputed: the comparison may have been improved since the run
+    ex.compare_run = opt("compare-run"); ex.agreement = agreementWith(JSON.parse(readFileSync(join(OUT, "extraction-run.json"), "utf8")), ex.compare_run);
+  }
   if (ex) {
     lines.push("## Extraction", "", `${ex.model} via ${ex.backend}, ${ex.papers} papers, ${ex.minutes} min, ${ex.errors} errors.`, "");
     if (ex.agreement) {
-      lines.push(`Agreement with run \`${ex.compare_run}\` (same item, both filled in; numbers equal within 0.005, text equal ignoring case and punctuation):`, "",
+      lines.push(`Agreement with run \`${ex.compare_run}\` (same item, both filled in; numbers: the first number of each value, equal within 0.005; text: equal ignoring case and punctuation, so a different wording counts as a disagreement):`, "",
         "| Item | Compared | Agree |", "|---|---|---|", ...ex.agreement.map(a => `| ${a.label} | ${a.n} | ${a.n ? Math.round(100 * a.agree / a.n) + "%" : "–"} |`), "");
     }
   }
@@ -251,20 +271,7 @@ if (STAGE === "extraction") {
   }
   const run = await tab.js(`const s = await import("/js/store.js"); const p = await s.loadProject(${JSON.stringify(PID)}); return p.extraction.runs[${JSON.stringify(runId)}] || null`);
   const errs = await tab.js(`return (document.querySelector(".log")?.innerText || "").split("\\n").filter(l => /error|failed/i.test(l)).slice(0, 30)`).catch(() => []);
-  // agreement with an earlier run in the project file
-  const cmpId = opt("compare-run", ""), cmp = cmpId && src.extraction?.runs?.[cmpId];
-  const val = x => (x && typeof x === "object" && "value" in x ? x.value : x);
-  const same = (a, b) => { const na = Number(String(a).replace(",", ".").replace("%", "")), nb = Number(String(b).replace(",", ".").replace("%", ""));
-    if (!isNaN(na) && !isNaN(nb) && String(a).trim() !== "" && String(b).trim() !== "") return Math.abs((na > 1 ? na / 100 : na) - (nb > 1 ? nb / 100 : nb)) <= 0.005;
-    return norm(a) === norm(b); };
-  const filled = v => v !== undefined && v !== null && String(v).trim() !== "" && !/^(nr|na|n\/a|not reported)$/i.test(String(v).trim());
-  let agreement = null;
-  if (run && cmp) {
-    agreement = src.extraction.fields.map(f => { let n = 0, agree = 0;
-      for (const rid of Object.keys(run.results || {})) { const a = val(run.results[rid]?.fields?.[f.id]), b = val(cmp.results?.[rid]?.fields?.[f.id]);
-        if (filled(a) && filled(b)) { n++; if (same(a, b)) agree++; } }
-      return { id: f.id, label: f.label, n, agree }; }).filter(a => a.n);
-  }
+  const cmpId = opt("compare-run", ""), agreement = agreementWith(run, cmpId);
   await writeFile(join(OUT, "extraction-run.json"), JSON.stringify(run, null, 1));
   await writeFile(join(OUT, "extraction-log.json"), JSON.stringify({ date: new Date().toISOString(), model, backend: "local server via sieve serve", papers: Object.keys(run?.results || {}).length,
     minutes: Math.round((Date.now() - t0) / 60000), errors: errs.length, error_lines: errs, compare_run: cmpId || null, agreement }, null, 1));
