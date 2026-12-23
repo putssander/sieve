@@ -20,12 +20,6 @@ export function platformLogo(id, className = "", decorative = false) {
     h("img", { src: `assets/brands/${file}.svg`, width: 28, height: 28, alt: decorative ? "" : name }));
 }
 
-export function platformStrip() {
-  return h("div", { class: "platform-strip" }, h("span", { class: "platform-strip-label" }, "Works with your tools"),
-    h("div", { class: "platform-strip-items" }, ["chatgpt", "claude", "ollama", "lmstudio", "colab"].map(id =>
-      h("a", { href: "#/guide/options", class: "platform-chip" }, platformLogo(id, "", true), h("span", {}, MARKS[id][0])))));
-}
-
 export function backendPlatform(b) {
   if (b.kind === "openai") return "openai";
   if (b.kind === "anthropic") return "claude";

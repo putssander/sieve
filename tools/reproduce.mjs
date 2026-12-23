@@ -156,7 +156,8 @@ const startHash = await js(`
   q.focus(); q.value = ${JSON.stringify(draft.question)}; q.dispatchEvent(new Event("input", { bubbles: true }));
   (await wait('[data-purpose="${draft.purpose}"]')).click();
   await new Promise(r => setTimeout(r, 300));
-  (await wait('[data-type-card="${draft.type}"] .card-link')).click();             // the review type, from its card
+  (await wait('[data-type-card="${draft.type}"]')).click();                         // the review type: its details under "What Sieve supports" …
+  (await wait('[data-use-type="${draft.type}"]')).click();                          // … and "Use this type for my question"
   await new Promise(r => setTimeout(r, 500));
   const scan = [...document.querySelectorAll(".review-start-actions button")].find(b => /Quick scan first/.test(b.textContent));
   if (!scan) throw new Error("no 'Quick scan first' button");

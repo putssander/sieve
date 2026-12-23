@@ -64,7 +64,7 @@ const epmc = await europePmcCache(send);
 ws.addEventListener("message", e => epmc.onEvent(JSON.parse(e.data)));
 await send("Page.navigate", { url: `${BASE}/` }); await sleep(800); await send("Page.reload", { ignoreCache: true }); await sleep(800);
 await send("Page.navigate", { url: `${BASE}/#/` }); await sleep(1500);
-check(await js(`return [...document.querySelectorAll("button")].some(b=>b.textContent.includes("New project from a document"))`), "home: 'New project from a document…' button");
+check(await js(`const t = [...document.querySelectorAll(".home-projects button")].map(b => b.textContent.trim()); return t.includes("New project") && t.includes("Import project")`), "home: 'New project' and 'Import project' next to the question");
 await sleep(500);
 check(await js(`const [site, ext] = [...document.querySelectorAll(".side-version")].map(e => e.textContent); return /^Site ?Sieve \\d+\\.\\d+\\.\\d+/.test(site || "") && /^Browser extension ?not installed in this browser/.test(ext || "")`), "sidebar: site version, and that the browser extension is not installed");
 

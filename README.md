@@ -11,14 +11,19 @@ read back automatically.
 ## Explore before starting a project
 
 The home page opens with **What do you want to know, and why?** Seven illustrative questions rotate every
-six seconds with a rolling crossfade, a progress rail, pause, previous and next controls. Hovering keeps the
+six seconds with a rolling crossfade and pause, previous and next controls. Hovering keeps the
 cycle running; editing the question pauses it. Reduced-motion preferences
-disable autoplay. Choose a purpose to see a suggested review type and compare systematic, scoping,
-narrative, rapid and umbrella reviews, with question frameworks, reporting guidance and work involved.
+disable autoplay. Choose a purpose to see a suggested review type; systematic, scoping, narrative, rapid and
+umbrella reviews are compared under **What Sieve supports**, and in full in step 1 of a project.
 An update or living approach is recorded separately from the underlying review type.
-The landing page keeps the animated question, purpose, short suggestion and start button together at
-comfortable reading sizes. The eight-step preview follows below. Full comparisons and project management
-unfold on demand. The home page uses a simple header; narrow layouts tuck navigation into **Steps & help**
+The landing page gives each part one job. The question card: the (animated example) question, its purpose, the
+suggested review type and the start buttons; *Compare types* opens the review types further down. Next to it, the
+projects already in this browser (**Continue a review**, the three most recent, with *New project* and *Import
+project*), also behind **Your projects** in the header; `#/projects` has the full list. Then the eight steps on one
+line, **What Sieve supports** as three tabs (review types, paper sources, shortcuts: a short list, with the
+illustration and details of the item you pick) and **Frequently asked questions**: short answers that link to the methods,
+comparison, formats and test-result pages. Rows that do not fit a narrow screen scroll sideways instead of wrapping.
+The home page uses a simple header; narrow layouts tuck navigation into **Steps & help**
 instead of showing an icon grid. The menu supports Escape and closes when clicking outside it.
 
 **Start with this question** creates a project with the draft question and selected plan. Step 1 begins
@@ -200,7 +205,7 @@ IndexedDB; export the project file to move it or share it with a co-reviewer.
 
 | # | Step | What you do | Automated help |
 |---|---|---|---|
-| 1 | Protocol | question, PICO/PICo/SPIDER/PCC, eligibility criteria (each with "if it fails" → exclude / snowball), extra rules | **Start from a document** (top of the step, or *New project from a document* on the home page): a ticket, protocol, PICO form or proposal fills in the question, PICO, known articles (PMIDs → validation set, DOIs looked up in PubMed) and search tables; the copy-paste assistant reads the whole document and adds eligibility criteria. You review everything before it is applied |
+| 1 | Protocol | question, PICO/PICo/SPIDER/PCC, eligibility criteria (each with "if it fails" → exclude / snowball), extra rules | **Start from a document** (top of the step, or *New project from a document* on the projects page): a ticket, protocol, PICO form or proposal fills in the question, PICO, known articles (PMIDs → validation set, DOIs looked up in PubMed) and search tables; the copy-paste assistant reads the whole document and adds eligibility criteria. You review everything before it is applied |
 | 2 | Search | concept blocks in PubMed syntax, validation + hold-out PMIDs; or a line-numbered **database strategy** (e.g. MEDLINE via Ovid from a ticket) | live counts, recall, missed-article diagnosis, term diagnostics, MeSH analyser, precision sample, versions + diff, term suggestions; **translations to MEDLINE/Embase (Ovid), Web of Science, PsycInfo (EBSCO) and ACM DL**: an instant rule-based draft with a list of what to check, then the copy-paste assistant checks the drafts and maps MeSH → Emtree / APA Thesaurus (JSON back into the app); counts per line, Markdown export |
 | 3 | Records | import PubMed / RIS / CSV / Excel / PMIDs, one export per database | automatic deduplication after every import following the Bramer method (DOI/PMID, then author/year/title/journal/volume/issue/normalised pages from strict to loose; first import kept, links not deletions; [docs/deduplication.md](docs/deduplication.md)), a review list for the cases the method checks by hand, RIS and MEDLINE/.nbib exports, overlap per database (PRISMA-S), **recall per database**: every export is checked against the validation and hold-out articles, which validates each translated string; missing abstracts from PubMed |
 | 4 | Verify | fix flagged records | Crossref: DOI ↔ title ↔ year, publication type, supplement/erratum, shared wrong links, DOI by title |

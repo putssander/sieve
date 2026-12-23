@@ -5,7 +5,18 @@ import { disclosure } from "../disclosure.js";
 import { PURPOSES, REVIEW_TYPES, QUESTION_EXAMPLES, TYPE_PATHS, TYPE_PROTOCOLS, TYPE_PURPOSE, suggestedType } from "../review-plan.js";
 import { illustration, pathStrip, pathLegend } from "../illustrations.js";
 
-export function reviewStarter({ initial = {}, home = false, resumeHref = "", walkthrough = null, onChange = () => {}, onStart, onScan } = {}) {
+// What the suggested review types are based on (shown wherever a type is chosen).
+export function typeChoiceSources() {
+  return h("p", { class: "small" }, "Choosing a type: ", h("a", { href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6245623/", target: "_blank", rel: "noopener" }, "Munn et al. (2018)"), " · ",
+        h("a", { href: "https://doi.org/10.1111/j.1471-1842.2009.00848.x", target: "_blank", rel: "noopener" }, "Grant & Booth (2009)"), " · ",
+        h("a", { href: "https://methods.cochrane.org/rapidreviews/cochrane-rr-methods", target: "_blank", rel: "noopener" }, "Cochrane rapid review guidance"), " · ",
+        h("a", { href: "https://jbi-global-wiki.refined.site/space/MANUAL/355862791/jbi-global-wiki.refined.site", target: "_blank", rel: "noopener" }, "JBI: scoping review appraisal"));
+}
+
+// Home: the card does one thing, from a question (and why you ask it) to a started review. heroAside is shown under
+// the hero text, next to the card: the projects already in this browser. onCompare(type) opens the review types
+// where the page explains them (the card itself only names the suggested type).
+export function reviewStarter({ initial = {}, home = false, heroAside = null, onCompare = null, onChange = () => {}, onStart, onScan } = {}) {
   const first = QUESTION_EXAMPLES[0];
   const initialIndex = QUESTION_EXAMPLES.findIndex(e => e.id === initial.exampleId || e.question === initial.question);
   let index = Math.max(0, initialIndex), edited = false, timer = null, destroyed = false;
@@ -25,7 +36,7 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
   const exampleCount = h("span", { class: "example-count", "aria-hidden": "true" });
   const question = textarea(draft.question, value => {
     edited = true; pause(); stopTransition(); draft.question = value; draft.exampleId = null;
-    exampleLabel.textContent = "Your question. Your next discovery.";
+    exampleLabel.textContent = home ? "Your question" : "Your question. Your next discovery.";
     onChange({ ...draft }, "question");
   }, { rows: home ? 4 : 3, required: true, placeholder: "What do you want to find out?", "aria-label": "Your review question" });
   question.addEventListener("focus", () => { pause(); stopTransition(); });
@@ -76,7 +87,7 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
     Object.assign(draft, { question: e.question, purpose: e.purpose, type: e.type, framework: REVIEW_TYPES[e.type].framework, exampleId: e.id, maintenance: "update" });
     question.value = e.question;
     edited = false;
-    exampleLabel.textContent = e.name;
+    exampleLabel.textContent = home ? `Example · ${e.name}` : e.name;
     updateIndicators();
     if (!reducedMotion && question.animate && previous !== e.question) {
       ghost = h("div", { class: "question-transition-ghost", "aria-hidden": "true" }, previous);
@@ -102,7 +113,6 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
 
   const indicatorButtons = QUESTION_EXAMPLES.map((e, n) => h("button", { type: "button", class: "example-indicator", "aria-label": `Show example ${n + 1}: ${e.name}`, title: e.name,
     onclick: () => { pause(); chooseExample(n); } }, h("span", { class: "example-indicator-track", "aria-hidden": "true" }, h("span", { class: "example-indicator-fill" }))));
-  const indicators = h("nav", { class: "example-indicators", "aria-label": "Example questions" }, indicatorButtons);
   function updateIndicators() {
     indicatorButtons.forEach((b, n) => {
       b.classList.toggle("current", n === index);
@@ -110,24 +120,30 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
     });
     exampleCount.textContent = `${String(index + 1).padStart(2, "0")} / ${String(QUESTION_EXAMPLES.length).padStart(2, "0")}`;
   }
-  const questionCard = h("div", { class: "question-card" },
-    h("div", { class: "question-card-top" }, h("span", { class: "question-topic" }, h("span", { class: "question-topic-kicker" }, "One question can change your direction"), exampleLabel), exampleCount),
-    h("span", { class: "question-quote", "aria-hidden": "true" }, "“"),
-    field("Your review question", questionStage),
-    h("div", { class: "example-controls" }, home && indicators,
-    h("div", { class: "example-toolbar" }, h("span", {}, "Need inspiration?"),
-      btn([stageIcon("chevron-left"), "Previous"], () => { pause(); chooseExample(index - 1); }, "example-control"),
-      home && playback,
-      btn(["Next example", stageIcon("chevron")], () => { pause(); chooseExample(index + 1); }, "example-control"))));
+  const stepExample = (label, icon, by) => {
+    const b = btn(home ? stageIcon(icon) : icon === "chevron" ? [label, stageIcon(icon)] : [stageIcon(icon), label], () => { pause(); chooseExample(index + by); }, "example-control");
+    if (home) { b.setAttribute("aria-label", label); b.title = label; }
+    return b;
+  };
+  const toolbar = h("div", { class: "example-toolbar" }, !home && h("span", {}, "Need inspiration?"),
+    stepExample(home ? "Previous example" : "Previous", "chevron-left", -1), home && playback, stepExample("Next example", "chevron", 1));
+  // Home: topic and example arrows on one line, then the question. (The indicators stay out of the page there;
+  // their progress animation still times the rotation.)
+  const questionCard = home ? h("div", { class: "question-card" },
+    h("div", { class: "question-card-top" }, exampleLabel, toolbar),
+    field("Your review question", questionStage))
+    : h("div", { class: "question-card" },
+      h("div", { class: "question-card-top" }, h("span", { class: "question-topic" }, h("span", { class: "question-topic-kicker" }, "One question can change your direction"), exampleLabel), exampleCount),
+      h("span", { class: "question-quote", "aria-hidden": "true" }, "“"),
+      field("Your review question", questionStage),
+      h("div", { class: "example-controls" }, toolbar));
   if (home) {
-    exampleLabel.textContent = first.name;
+    exampleLabel.textContent = `Example · ${first.name}`;
     root.append(h("header", { class: "question-hero" },
-      h("div", { class: "question-hero-copy" }, h("div", { class: "eyebrow" }, h("span", { class: "hero-live-dot", "aria-hidden": "true" }), "Question first. Evidence next."),
+      h("div", { class: "question-hero-copy" },
         h("h1", {}, "What do you want", h("br"), "to know, ", h("span", {}, "and why?")),
-        h("p", { class: "lead" }, "Start with your question. Choose its purpose. Build a review you can stand behind."),
-        h("div", { class: "question-hero-links" }, resumeHref && h("a", { class: "btn", href: resumeHref }, stageIcon("folder"), "Continue your review"),
-          h("a", { href: "#/guide/protocol" }, "Explore the eight steps →")),
-        h("p", { class: "small muted" }, "No account or API key needed · AI is optional"), walkthrough), questionCard));
+        h("p", { class: "lead" }, "A literature review in eight guided steps, from question to PRISMA report. You decide; AI helps where you want it."),
+        h("p", { class: "small muted hero-facts" }, "Free · no account · stays in your browser · AI optional"), heroAside), questionCard));
   } else {
     exampleLabel.textContent = "Your question · a draft is enough";
     root.append(h("div", { class: "section-heading" }, h("div", {}, h("div", { class: "eyebrow" }, "Start here"), h("h2", {}, "What do you want to know, and why?"))), questionCard);
@@ -137,8 +153,16 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
     purposeHost.replaceChildren(...PURPOSES.map(p => h("button", { type: "button", title: p.hint, "data-purpose": p.id, class: `purpose-choice${draft.purpose === p.id ? " selected" : ""}`, "aria-pressed": String(draft.purpose === p.id), onclick: () => {
       pause(); draft.purpose = p.id; draft.type = p.suggested; draft.framework = REVIEW_TYPES[p.suggested].framework;
       drawPurpose(); drawPlan(); purposeHost.querySelector(`[data-purpose="${p.id}"]`).focus(); onChange({ ...draft }, "purpose");
-    } }, stageIcon(p.icon), h("strong", {}, home ? ({ answer: "Answer a question", map: "Map a field", background: "Background", decision: "Inform a decision", update: "Update evidence" }[p.id]) : p.label),
+    } }, !home && stageIcon(p.icon), h("strong", {}, home ? ({ answer: "Answer a question", map: "Map a field", background: "Background", decision: "Inform a decision", update: "Update evidence" }[p.id]) : p.label),
       h("small", {}, p.hint))));
+    // Home: the purposes are one row that scrolls sideways on a narrow screen; keep the chosen one in view
+    // (the rotating examples choose it too). Only the row moves, never the page.
+    const chosen = home && purposeHost.querySelector(".selected");
+    if (chosen && purposeHost.scrollWidth > purposeHost.clientWidth) {
+      const left = chosen.offsetLeft, right = left + chosen.offsetWidth;
+      if (left < purposeHost.scrollLeft) purposeHost.scrollLeft = left - 8;
+      else if (right > purposeHost.scrollLeft + purposeHost.clientWidth) purposeHost.scrollLeft = right - purposeHost.clientWidth + 8;
+    }
   }
 
   function drawPlan() {
@@ -149,6 +173,22 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
     }
     const type = REVIEW_TYPES[draft.type] || REVIEW_TYPES.systematic;
     const recommendation = suggestedType(draft.purpose);
+    if (home) {
+      const ready = () => { pause(); if (question.value.trim()) return true; question.focus(); question.reportValidity(); return false; };
+      const run = fn => async e => {
+        if (!ready()) return;
+        const button = e.currentTarget; button.disabled = true;
+        try { await fn?.({ ...draft, question: question.value.trim() }); }
+        catch (err) { toast(err.message, "err"); button.disabled = false; }
+      };
+      const scan = onScan && btn([stageIcon("scan"), "Quick scan first"], run(onScan), "scan-start");
+      if (scan) scan.title = "A cited answer from open sources in about an hour; continue it as a full review any time.";
+      planHost.append(
+        h("p", { class: "home-type-line" }, h("span", { class: "muted" }, draft.type === recommendation ? "Suggested: " : "Review type: "), h("strong", {}, type.label),
+          onCompare && h("button", { type: "button", class: "home-type-compare", onclick: () => { pause(); onCompare(draft.type); } }, "Compare types")),
+        h("div", { class: "review-start-actions" }, btn(["Start my review", stageIcon("arrow")], run(onStart), "primary"), scan));
+      return;
+    }
     const picker = h("div", { class: "review-type-picker", "aria-label": "Review type" }, Object.entries(REVIEW_TYPES).map(([key, t]) =>
       h("button", { type: "button", "data-review-type": key, class: draft.type === key ? "selected" : "", "aria-pressed": String(draft.type === key), onclick: () => {
         pause(); draft.type = key; draft.framework = t.framework; compareOpen = true; drawPlan(); planHost.querySelector(`[data-review-type="${key}"]`).focus(); onChange({ ...draft }, "type");
@@ -169,31 +209,7 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
         pause(); draft.maintenance = value; onChange({ ...draft }, "maintenance");
       })), h("p", { class: "review-choice-note" }, "Keep the underlying review type of the original review unless you deliberately change the method. “Living” describes ongoing updates. Sieve does not monitor new publications automatically."));
     const fullPlan = h("div", { class: "review-plan" }, picker, details);
-    if (!home) planHost.append(fullPlan);
-    else planHost.append(h("div", { class: "home-review-suggestion" }, h("div", { class: "il-frame" }, illustration(draft.type)),
-      h("div", {}, h("strong", {}, stageIcon("verify"), type.label), h("p", {}, type.short), pathStrip(draft.type))));
-    if (home) planHost.append(h("div", { class: "review-start-actions" },
-      btn(["Start my review", stageIcon("arrow")], async e => {
-        pause();
-        if (!question.value.trim()) { question.focus(); question.reportValidity(); return; }
-        const button = e.currentTarget; button.disabled = true;
-        try { await onStart?.({ ...draft, question: question.value.trim() }); }
-        catch (err) { toast(err.message, "err"); button.disabled = false; }
-      }, "primary"),
-      onScan && btn([stageIcon("scan"), "Quick scan first"], async e => {
-        pause();
-        if (!question.value.trim()) { question.focus(); question.reportValidity(); return; }
-        const button = e.currentTarget; button.disabled = true;
-        try { await onScan({ ...draft, question: question.value.trim() }); }
-        catch (err) { toast(err.message, "err"); button.disabled = false; }
-      }, "scan-start"),
-      h("span", { class: "small muted" }, onScan ? "A quick scan gives a cited answer from open sources in about an hour; continue it as a full review any time." : "Refine your choices in step 1.")));
-    if (home) {
-      const comparison = h("details", { class: "home-type-comparison", open: compareOpen },
-        h("summary", {}, "Compare review types & methods", stageIcon("chevron")), fullPlan, methodGuidance);
-      comparison.addEventListener("toggle", () => { if (comparison.isConnected) compareOpen = comparison.open; });
-      planHost.append(comparison);
-    }
+    planHost.append(fullPlan);
   }
 
   const purposeSection = h("div", { class: "purpose-section" }, h("div", { class: "section-heading" }, h("div", {},
@@ -201,24 +217,20 @@ export function reviewStarter({ initial = {}, home = false, resumeHref = "", wal
   const methodGuidance = disclosure("info", "How do I choose confidently?", "Question, purpose and methods belong together",
       h("p", {}, "These are suggestions to discuss with your team or librarian. A research gap is often a finding of the review, not its only purpose. The same topic can support different review types."),
       h("p", {}, "Sieve helps organise the work. Your chosen type still needs appropriate appraisal, synthesis and reporting; selecting a type does not complete those methods."),
-      h("p", { class: "small" }, "Sources: ", h("a", { href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6245623/", target: "_blank", rel: "noopener" }, "Munn et al. (2018)"), " · ",
-        h("a", { href: "https://doi.org/10.1111/j.1471-1842.2009.00848.x", target: "_blank", rel: "noopener" }, "Grant & Booth (2009)"), " · ",
-        h("a", { href: "https://methods.cochrane.org/rapidreviews/cochrane-rr-methods", target: "_blank", rel: "noopener" }, "Cochrane rapid review guidance"), " · ",
-        h("a", { href: "https://jbi-global-wiki.refined.site/space/MANUAL/355862791/jbi-global-wiki.refined.site", target: "_blank", rel: "noopener" }, "JBI: scoping review appraisal")));
+      typeChoiceSources());
   if (home) questionCard.append(purposeSection, planHost);
   else root.append(purposeSection, planHost, methodGuidance);
   drawPurpose(); drawPlan(); updatePlayback(); updateIndicators();
   if (home) { document.addEventListener("visibilitychange", visibilityChanged); schedule(); }
-  // From the home page's review-type cards: show that type in the comparison, opened and in view.
+  // From the review types further down the home page: use that type for the question in the card, and show the card.
   function selectType(key) {
     if (!REVIEW_TYPES[key]) return;
     pause();
     if (!draft.purpose) draft.purpose = PURPOSES.find(p => p.suggested === key)?.id || "answer";
-    draft.type = key; draft.framework = REVIEW_TYPES[key].framework; compareOpen = true;
+    draft.type = key; draft.framework = REVIEW_TYPES[key].framework;
     drawPurpose(); drawPlan(); onChange({ ...draft }, "type");
-    const target = planHost.querySelector(".home-type-comparison") || planHost;
-    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-    planHost.querySelector(`[data-review-type="${key}"]`)?.focus({ preventScroll: true });
+    questionCard.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    planHost.querySelector(".review-start-actions .btn")?.focus({ preventScroll: true });
   }
   return { el: root, destroy, selectType };
 }

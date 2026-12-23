@@ -1,7 +1,7 @@
 // App shell: hash router, step sidebar, project load/save.
 
 import { h, clear, toast } from "./util.js";
-import { loadProject, saveProject } from "./store.js";
+import { loadProject, saveProject, listProjects } from "./store.js";
 import * as home from "./views/home.js";
 import * as settings from "./views/settings.js";
 import * as protocol from "./views/protocol.js";
@@ -179,7 +179,11 @@ function renderSide() {
     toggle.setAttribute("aria-expanded", String(open));
   } }, stageIcon("menu"), "Steps & help");
   const content = h("div", { class: "navigation-content", id: "site-navigation" });
-  el.append(toggle, content);
+  // Start page: the projects in this browser are one click away, in the top bar (shown there only; see app.css).
+  const projectsCount = h("span", { class: "side-projects-n" });
+  const projectsLink = h("a", { class: "side-projects", href: "#/projects", "aria-label": "Your projects" }, stageIcon("folder"), h("span", {}, "Your projects"), projectsCount);
+  if (!parts[1]) listProjects().then(list => { if (list.length) projectsCount.textContent = String(list.length); }).catch(() => {});
+  el.append(projectsLink, toggle, content);
   el.onkeydown = e => {
     if (e.key === "Escape" && el.classList.contains("menu-open")) {
       el.classList.remove("menu-open"); toggle.setAttribute("aria-expanded", "false"); toggle.focus();
@@ -334,10 +338,10 @@ async function route() {
   window.scrollTo(0, 0);
 }
 
-// Footer on every page: the pages about Sieve itself (methods, comparison, formats), reachable from any step without
-// scrolling the sidebar. Kept as the last element of the page even when a view adds content later.
-const FOOT_LINKS = [["#/methods", "Methods & guidance"], ["#/compare", "How Sieve compares"], ["#/tests", "Test results"], ["#/formats", "Integrations & formats"],
-  ["#/tools", "Review tools"], ["#/guide/protocol", "Workflow tour"], ["#/guide/options", "AI, tokens & local tools"], ["#/settings", "Models & keys"]];
+// Footer on every page: the pages about Sieve itself (methods, comparison, formats, tests, AI and costs) on one line,
+// reachable from any step without scrolling the sidebar; the working pages (tools, tour, models) are in the menu.
+// Kept as the last element of the page even when a view adds content later.
+const FOOT_LINKS = [["#/methods", "Methods"], ["#/compare", "Comparison"], ["#/formats", "Formats"], ["#/tests", "Test results"], ["#/guide/options", "AI & costs"]];
 let footObserver = null;
 function pageFooter(m) {
   const ver = h("span", { class: "muted" });
