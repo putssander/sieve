@@ -15,7 +15,16 @@ export function counts(p) {
   const taExcluded = ta.filter(x => isInclude(x.d) === false);
   const sought = ta.filter(x => isInclude(x.d) !== false);
   const notRetrieved = sought.filter(x => { const f = p.fulltext[x.r.rid]; return !f || f.failed; });
-  const ftExcl = sought.map(x => p.screening.human_ft?.[x.r.rid]).filter(d => d && isInclude(d.decision) === false);
+  // The full-text decision: yours, else the full-text model runs (their reason marked as not checked by a person).
+  const ftDecision = rid => {
+    const hum = p.screening.human_ft?.[rid];
+    if (hum) return hum;
+    const d = consensus(p, rid, "human_ft");
+    if (!d) return null;
+    const why = Object.values(p.screening.runs).filter(r => r.stage === "ft").map(r => r.results?.[rid]).find(y => y && !y._error && isInclude(y.decision) === false)?.primary_exclusion_reason;
+    return { decision: d, reason: why && !/^n\/?a$/i.test(why) ? `${why} (model, not checked)` : "" };
+  };
+  const ftExcl = sought.map(x => ftDecision(x.r.rid)).filter(d => d && isInclude(d.decision) === false);
   const reasons = {};
   const NONE = "reason not recorded";
   ftExcl.forEach(d => { const k = (d.reason || "").trim() || NONE; reasons[k] = (reasons[k] || 0) + 1; });

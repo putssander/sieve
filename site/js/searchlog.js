@@ -19,7 +19,7 @@ const PLATFORMS = [
   [/^pubmed|pubmed$/i, "PubMed (NLM)"], [/europe ?pmc/i, "Europe PMC (EMBL-EBI)"], [/web of science|wos/i, "Web of Science Core Collection (Clarivate)"],
   [/scopus/i, "Scopus (Elsevier)"], [/central|cochrane/i, "Cochrane Library (Wiley)"], [/clinicaltrials/i, "ClinicalTrials.gov (NLM), API v2"],
   [/ictrp|who/i, "WHO ICTRP search portal"], [/psyc ?info/i, "APA PsycNet"], [/acm/i, "ACM Digital Library"], [/ieee/i, "IEEE Xplore"],
-  [/google scholar/i, "Google Scholar"], [/pmid list/i, "PubMed (NLM), PMIDs supplied"],
+  [/google scholar/i, "Google Scholar"], [/openalex/i, "OpenAlex (OurResearch), API"], [/pmid list/i, "PubMed (NLM), PMIDs supplied"],
 ];
 export const guessPlatform = db => (PLATFORMS.find(([re]) => re.test(db)) || [, ""])[1];
 export const isRegister = db => /clinicaltrials|ictrp|registry|register|euctr|isrctn|anzctr/i.test(db);
@@ -52,7 +52,7 @@ export function searchLog(project) {
       platform: own.platform ?? guessPlatform(r.db), platformGuessed: own.platform === undefined,
       date: own.date || dates[dates.length - 1] || "", coverage: own.coverage || "",
       limits: own.limits ?? r.limits ?? "", filters: own.filters || "",
-      found: own.found ?? r.found ?? (r.n || ""), imported: r.n, query: r.queries[r.queries.length - 1] || "", notes: own.notes || "",
+      found: own.found ?? r.found ?? (r.n || ""), imported: r.n, query: own.query || r.queries[r.queries.length - 1] || "", notes: own.notes || "",
     };
   });
 }

@@ -62,7 +62,7 @@ export function pageSnapshot(step, p) {
   switch (step) {
     case "protocol":
       out.push(`Project: ${p.name}`, ...protocolShort(), `Framework: ${p.protocol.framework} · review type: ${p.protocol.review_type}`,
-        `Eligibility criteria (${p.criteria.length}):`, ...p.criteria.map((c, i) => `${i + 1}. ${c.label} [if it fails: ${c.fail_decision || "Exclude"}]: ${c.description}`),
+        `Eligibility criteria (${p.criteria.length}):`, ...p.criteria.map((c, i) => `${i + 1}. ${c.label} [if it fails: ${c.fail_decision || "Exclude"}${c.full_text_only ? "; judged at full text only" : ""}]: ${c.description}`),
         `Extra screening rules: ${p.screening_rules || "(none)"}`, `Notes: ${p.protocol.notes || "(none)"}`);
       for (const d of p.protocol.documents.slice(0, 2)) out.push(`--- Document "${d.name}" ---`, cut(d.text, 12000));
       break;

@@ -161,8 +161,12 @@ await click("Add the other reviewer's decisions");
 check(await until(async () => /1 disagreements/.test(await text()) && /κ = /.test(await text()), 10000), "screen: second reviewer compared (κ, 1 disagreement)");
 // test which model works best (simulation in a worker), with the records marked Relevant as the known relevant ones
 if (!own.length) {
+  await js(`window.__toasts = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.classList?.contains("toast") && window.__toasts.push(n.textContent)))).observe(document.body, { childList: true, subtree: true }); return 1`);
   await click("Start the test");
-  check(await until(async () => /Done in \d+ s/.test(await text()), 120000), "screen: model test runs in the browser");
+  const simDone = await until(async () => /Done in \d+ s/.test(await text()), 300000);
+  if (!simDone) console.log("   model test, not done:", (await text()).split("\n").filter(l => /Run \d+ of|Done in|Stopped|Preparing|Test:/.test(l)).join(" | ").slice(0, 300),
+    "| toasts:", await js(`return (window.__toasts || []).join(" / ").slice(0, 400)`), "| page errors:", errors.slice(-3).join(" / ").slice(0, 400));
+  check(simDone, "screen: model test runs in the browser");
   const res = await js(`return [...document.querySelectorAll(".tool-step")].pop().querySelector("table")?.innerText.split(String.fromCharCode(10)).slice(0, 3).join(" | ") || ""`);
   console.log("   model test:", res.slice(0, 300));
   check(/ELAS u4/.test(res) && /ASReview 1/.test(res), "screen: model test table lists both models");

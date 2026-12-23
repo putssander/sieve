@@ -53,7 +53,7 @@ export async function render(m, ctx, tools) {
     // ---- step 3
     const decide = async (x, same) => {
       if (same) {
-        const b = byRid.get(x.b); b.duplicate_of = x.a; b.dup_manual = "dup"; b.dup_rule = x.rule;
+        const b = byRid.get(x.b); let a = byRid.get(x.a); for (let i = 0; a?.duplicate_of && i < 50; i++) a = byRid.get(a.duplicate_of); b.duplicate_of = a?.rid || x.a; b.dup_manual = "dup"; b.dup_rule = x.rule;
         res.linked++; res.byRule.manual = (res.byRule.manual || 0) + 1;
       } else s.distinct.push(`${x.a}|${x.b}`);
       // drop this pair and any pair whose two records are now one paper

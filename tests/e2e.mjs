@@ -15,6 +15,8 @@ import { join } from "node:path";
 import { existsSync } from "node:fs";
 import { makeDocx, ticketXml } from "./fixtures.mjs";
 import { europePmcCache } from "./epmc-cache.mjs";
+// The recorded example scan: its counts (records, included papers) come from the file, not from this test.
+const EX = JSON.parse(await readFile(new URL("../site/examples/scans/writing.json", import.meta.url), "utf8")).stats;
 
 const REPO = new URL("..", import.meta.url).pathname;
 const docPath = process.argv[2];
@@ -396,10 +398,17 @@ check(/example-llm-screening\/screening/.test(await js(`return location.hash`)),
   const afterScreen = await js(`const a = await import("/js/app.js"); const p = a.ctx.project; const h = Object.values(p.screening.human);
     return { human: h.length, blind: h.filter(x => x.blind).length, kappa: (document.getElementById("scan-screen")?.innerText.match(/κ = ([0-9.]+)/) || [])[1] }`);
   console.log("   your screening:", decided, JSON.stringify(afterScreen));
-  check(afterScreen.human === 32 && afterScreen.blind === 32 && afterScreen.kappa === "1.00", "example scan: 32 blind decisions by you, agreement with the AI (κ) shown");
+  check(afterScreen.human === EX.records && afterScreen.blind === EX.records && afterScreen.kappa === "1.00", `example scan: ${EX.records} blind decisions by you, agreement with the AI (κ) shown`);
   await playOn();
   // Play collects the open-access texts first; Europe PMC can take minutes (each request is retried).
-  for (let i = 0; i < 420 && !(await js(`return [...document.querySelectorAll("#scan-extract button")].some(b => /^(Values checked|Use \\d+ example answers)/.test(b.textContent))`)); i++) await sleep(1000);
+  // Wait for the full-text stage to finish first: the extraction answers match only papers with the same text, so
+  // "Use N example answers" can show a part while texts are still coming in (a preprint that fails takes a while).
+  let tw = 0; for (; tw < 420 && !(await js(`return (document.getElementById("scan-texts")?.innerText || "").trim().startsWith("✓")`)); tw++) await sleep(1000);
+  await playOn();
+  let vw = 0; for (; vw < 120 && !(await js(`return [...document.querySelectorAll("#scan-extract button")].some(b => /^Values checked/.test(b.textContent))`)); vw++) { if (vw % 10 === 9) await playOn(); await sleep(1000); }
+  console.log(`   waited ${tw} s for the texts, ${vw} s for the extraction`);
+  if (vw >= 120) console.log("   hint: the example's recorded answers match the texts it was recorded with. If the Europe PMC replay cache (tests/.cache/europepmc) is older than the example, run once with SIEVE_E2E_REFRESH=1.");
+  if (vw >= 120) console.log("   extraction stage:", (await js(`return ((document.getElementById("scan-extract")?.innerText || "(no #scan-extract)") + " || TEXTS: " + (document.getElementById("scan-texts")?.innerText || "") + " || BUTTONS: " + [...document.querySelectorAll(".scan-cache button")].map(b => b.textContent.trim()).join(" / ")).slice(0, 900)`)).replace(/\s+/g, " "));
   console.log("   texts:", JSON.stringify(await js(`const a = await import("/js/app.js"); const f = Object.values(a.ctx.project.fulltext || {}); return { texts: f.filter(x => !x.failed).length, failed: f.filter(x => x.failed).length }`)));
   const checkedPapers = await js(`let n = 0; for (let i = 0; i < 20; i++) { const b = [...document.querySelectorAll("#scan-extract button")].find(x => x.textContent.startsWith("Values checked")); if (!b) break; b.click(); n++; await new Promise(r => setTimeout(r, 100)); } return n;`);
   await sleep(2000);
@@ -409,11 +418,11 @@ check(/example-llm-screening\/screening/.test(await js(`return location.hash`)),
       drafts: Object.keys(a.ctx.project.rob?.runs?.example?.results || {}).length, human: Object.keys(a.ctx.project.rob?.human || {}).length, aiShown: /AI: /.test(t) }`);
   console.log("   appraise stage:", JSON.stringify(appraise));
   check(appraise.tool && appraise.skip && appraise.summaryGated, "example scan: play stops at the appraisal (tool suggested from the question); the summary waits for it");
-  check(appraise.drafts === 7 && appraise.human === 0 && appraise.aiShown, "example scan: the recorded risk-of-bias drafts are shown next to every domain; nothing is judged for you");
+  check(appraise.drafts === EX.included && appraise.human === 0 && appraise.aiShown, "example scan: the recorded risk-of-bias drafts are shown next to every domain; nothing is judged for you");
   await click("Skip appraisal for this scan"); await sleep(1500);
   await playOn(); await sleep(1500);
   const sum = await js(`return { draft: /approve it/.test(document.getElementById("scan-summary")?.innerText || ""), answer: !!document.querySelector(".scan-answer") }`);
-  check(checkedPapers === 7 && sum.answer && sum.draft, `example scan: you check the values of all 7 papers; the recorded summary appears as a draft for your approval (${checkedPapers} checked)`);
+  check(checkedPapers === EX.included && sum.answer && sum.draft, `example scan: you check the values of all ${EX.included} papers; the recorded summary appears as a draft for your approval (${checkedPapers} checked)`);
   await click("I checked the summary"); await sleep(2000);
   const fin = await js(`const t = document.body.innerText; return { approved: /Checked and approved by you/.test(t), disclosure: document.querySelectorAll(".scan-disclosure li").length, routes: document.querySelectorAll(".scan-deeper-route").length, rec: document.querySelector(".scan-deeper-rec")?.innerText,
     limits: document.querySelector(".scan-limits")?.innerText.includes("screened every record independently of the AI") }`);
@@ -533,7 +542,7 @@ check(/example-llm-screening\/screening/.test(await js(`return location.hash`)),
   await sleep(3000);
   const edited = await js(`const t = document.getElementById("scan-screen")?.innerText || ""; return { yours: (t.match(/([0-9]+) of your decisions were made with an earlier/) || [])[1] }`);
   console.log("   after editing a criterion:", JSON.stringify(edited));
-  check(edited.yours === "32", "example scan: editing a criterion marks your 32 decisions as made under earlier criteria");
+  check(edited.yours === String(EX.records), `example scan: editing a criterion marks your ${EX.records} decisions as made under earlier criteria`);
   check(errors.length === before, `example scan: no page errors${errors.length > before ? ": " + errors.slice(before).join(" / ") : ""}`);
   await js(`const s = await import("/js/store.js"); await s.deleteProject(location.hash.split("/")[2]); return true`);
 }
@@ -551,18 +560,21 @@ check(/example-llm-screening\/screening/.test(await js(`return location.hash`)),
   check(card, "auto mode: card on the scan page");
   await js(`window.__calls = []; const of = window.fetch; window.fetch = (u, o) => { if (/api\.anthropic\.com|api\.openai\.com/.test(String(u))) window.__calls.push(String(u)); return of(u, o); };
     [...document.querySelectorAll(".auto-card button")].find(b => /Run auto mode/.test(b.textContent)).click(); return 1`);
-  const waitDone = async () => { for (let i = 0; i < 240 && !(await js(`return /Done: the manuscript draft/.test(document.querySelector(".auto-log")?.innerText || "")`)); i++) await sleep(1000); await sleep(2500); };
+  const waitDone = async () => { let i = 0; for (; i < 420 && !(await js(`return /Done: the manuscript draft/.test(document.querySelector(".auto-log")?.textContent || "")`)); i++) await sleep(1000);
+    if (i >= 420) console.log("   auto log (not done):", (await js(`return (document.querySelector(".auto-log")?.textContent || "").split("\\n").slice(-6).join(" | ")`)));
+    else console.log(`   auto mode done in about ${i} s`);
+    await sleep(2500); };
   await waitDone();
   const state = `const a = await import("/js/app.js"); const p = a.ctx.project; const m = document.getElementById("auto-manuscript");
     return { calls: window.__calls.length, human: Object.keys(p.screening.human).length, checked: Object.keys(p.scan.extract_checked || {}).length, robHuman: Object.keys(p.rob?.human || {}).length,
       certHuman: Object.keys(p.certainty?.human || {}).length, robAI: Object.keys(p.rob?.runs?.auto?.results || {}).length, exampleScreens: Object.keys(p.screening.runs.example?.results || {}).length,
       summary: !!p.scan.summary && !p.scan.summary.approved, certainty: !!p.certainty?.ai, manuscript: p.auto?.manuscript?.model || "", title: p.auto?.manuscript?.title || "",
-      skipped: /skipped/.test(document.querySelector(".auto-log")?.innerText || ""),
+      skipped: /skipped/.test(document.querySelector(".auto-log")?.textContent || ""),
       badge: m?.querySelector(".badge")?.innerText, unverified: /UNVERIFIED AI DRAFT/.test(m?.innerText || ""), methods: /2\. Methods/.test(m?.innerText || ""), refs: m?.querySelectorAll(".manuscript-preview ol li").length }`;
   const auto = await js(state);
   console.log("   auto mode, no key:", JSON.stringify(auto));
   check(auto.human === 0 && auto.checked === 0 && auto.robHuman === 0 && auto.certHuman === 0, "auto mode: no human decision, check, judgement or rating is written by the AI run");
-  check(auto.calls === 0 && auto.exampleScreens >= 30 && auto.robAI === 7 && auto.summary && auto.certainty && /example answer/.test(auto.manuscript) && !auto.skipped,
+  check(auto.calls === 0 && auto.exampleScreens >= 30 && auto.robAI === EX.included && auto.summary && auto.certainty && /example answer/.test(auto.manuscript) && !auto.skipped,
     "auto mode without a key: the whole example replays from recorded answers (appraisal, certainty, introduction and discussion included)");
   check(auto.unverified && /0 of 9 steps checked/.test(auto.badge || "") && auto.methods && auto.refs >= 5, "auto mode: manuscript draft labelled UNVERIFIED AI DRAFT with the verification list; methods written from what was run");
   // 2 · a changed input: only the step whose prompt changed calls the model (mocked), the rest stays replayed.
@@ -578,7 +590,7 @@ check(/example-llm-screening\/screening/.test(await js(`return location.hash`)),
   await waitDone();
   const auto2 = await js(state);
   console.log("   auto mode, search peer reviewed:", JSON.stringify(auto2));
-  check(auto2.calls === 1 && auto2.title === "Mock text." && auto2.robAI === 7 && auto2.certainty && auto2.human === 0,
+  check(auto2.calls === 1 && auto2.title === "Mock text." && auto2.robAI === EX.included && auto2.certainty && auto2.human === 0,
     "auto mode: after a change (the search was peer reviewed) only the manuscript, whose limitations changed, calls the model; every other recorded answer is kept");
   check(errors.length === before, `auto mode: no page errors${errors.length > before ? ": " + errors.slice(before).join(" / ") : ""}`);
   await js(`const st = await import("/js/store.js"); const s = st.getSettings(); s.activeBackend = "chat"; s.backends.find(b => b.kind === "anthropic").apiKey = ""; st.setSettings(s); await st.deleteProject(location.hash.split("/")[2]); return 1`);

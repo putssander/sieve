@@ -69,9 +69,9 @@ export async function resolveSeeds(seeds, opts = {}) {
 }
 
 // Backward: every reference of every seed (OpenAlex ids, fetched in batches of 50).
-export async function backward(seedWorks, opts = {}) {
+// out: the list to add to (kept by the caller when a later request fails).
+export async function backward(seedWorks, opts = {}, out = []) {
   const ids = [...new Set(seedWorks.flatMap(({ work }) => (work.referenced_works || []).map(u => u.replace("https://openalex.org/", ""))))];
-  const out = [];
   for (const [i, c] of chunk(ids, 50).entries()) {
     const j = await getJson(`${OA}/works?filter=openalex:${c.join("|")}&per_page=100&select=${SELECT}`, opts);
     out.push(...(j.results || []));
@@ -81,23 +81,27 @@ export async function backward(seedWorks, opts = {}) {
 }
 
 // Forward: every work that cites a seed (pages of 100; maxPerSeed guards against very highly cited seeds).
-export async function forward(seedWorks, { maxPerSeed = 2000, ...opts } = {}) {
-  const out = [];
+// state.seedsDone: how many seeds are complete (for a search that stops partway).
+export async function forward(seedWorks, { maxPerSeed = 2000, state = {}, ...opts } = {}, out = []) {
+  state.seedsDone = 0;
   for (const [k, { work }] of seedWorks.entries()) {
+    const before = out.length;
     const id = String(work.id).replace("https://openalex.org/", "");
     for (let page = 1; page <= Math.ceil(maxPerSeed / 100); page++) {
-      const j = await getJson(`${OA}/works?filter=cites:${id}&per_page=100&page=${page}&select=${SELECT}`, opts);
+      let j;
+      try { j = await getJson(`${OA}/works?filter=cites:${id}&per_page=100&page=${page}&select=${SELECT}`, opts); }
+      catch (e) { out.length = before; throw e; }   // a seed counts only when all its citing papers are in
       out.push(...(j.results || []));
       if ((j.results || []).length < 100) break;
     }
+    state.seedsDone = k + 1;
     opts.onProgress?.(`forward: seed ${k + 1} of ${seedWorks.length}`);
   }
   return out;
 }
 
 // Europe PMC references and citations for seeds with a PMID (or PMCID).
-export async function europePmcChase(seeds, { direction = "both", fetchImpl = fetch, onProgress } = {}) {
-  const out = [];
+export async function europePmcChase(seeds, { direction = "both", fetchImpl = fetch, onProgress } = {}, out = []) {
   for (const [k, s] of seeds.entries()) {
     const src = s.pmid ? ["MED", s.pmid] : s.pmcid ? ["PMC", s.pmcid] : null;
     if (!src) continue;
@@ -107,7 +111,8 @@ export async function europePmcChase(seeds, { direction = "both", fetchImpl = fe
         const list = j.referenceList?.reference || j.citationList?.citation || [];
         for (const x of list) out.push({ direction: dir === "references" ? "backward" : "forward", seed: s,
           record: { title: x.title || "", authors: x.authorString || "", year: String(x.pubYear || ""), journal: x.journalAbbreviation || x.journalTitle || "",
-            volume: x.volume || "", issue: x.issue || "", pages: x.pageInfo || "", doi: x.doi ? normDoi(x.doi) : "", pmid: x.source === "MED" ? String(x.id || "") : "" } });
+            volume: x.volume || "", issue: x.issue || "", pages: x.pageInfo || "", doi: x.doi ? normDoi(x.doi) : "", pmid: x.source === "MED" ? String(x.id || "") : "",
+            ...(x.source && x.id && { europepmc_id: `${x.source}:${x.id}` }) } });
         if (list.length < 1000) break;
       }
     }
@@ -116,10 +121,41 @@ export async function europePmcChase(seeds, { direction = "both", fetchImpl = fe
   return out;
 }
 
+// Europe PMC's reference and citation lists carry no abstracts, and without one title/abstract screening can only say
+// Unclear (found in the Modi 2024 reproduction: 2,450 records, 1,400 Unclear). Records without an abstract are completed
+// from Europe PMC's search (resultType=core), by Europe PMC id or PMID, 100 per request. Returns how many got one.
+export async function fillAbstracts(records, { fetchImpl = fetch, onProgress } = {}) {
+  const idOf = r => r.europepmc_id || (r.pmid ? `MED:${r.pmid}` : "");
+  const todo = records.filter(r => !r.abstract && idOf(r));
+  let filled = 0;
+  for (const [i, part] of chunk(todo, 100).entries()) {
+    const bySrc = {};
+    for (const r of part) { const [src, id] = idOf(r).split(":"); (bySrc[src] ||= []).push(id); }
+    const q = Object.entries(bySrc).map(([src, ids]) => `((${ids.map(id => `EXT_ID:${id}`).join(" OR ")}) AND SRC:${src})`).join(" OR ");
+    const j = await getJson(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=1000&query=${encodeURIComponent(q)}`, { fetchImpl });
+    const got = new Map((j.resultList?.result || []).map(x => [`${x.source}:${x.id}`, x]));
+    for (const r of part) {
+      const x = got.get(idOf(r));
+      if (!x) continue;
+      const a = String(x.abstractText || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      if (a) { r.abstract = a; filled++; }
+      if (!r.doi && x.doi) r.doi = normDoi(x.doi);
+      if (!r.pmcid && x.pmcid) r.pmcid = x.pmcid;
+    }
+    const done = Math.min((i + 1) * 100, todo.length);
+    onProgress?.(`Europe PMC abstracts: ${done} of ${todo.length}`, done, todo.length);
+  }
+  return filled;
+}
+
 // The whole citation search: resolve seeds, backward and/or forward, merge, mark what is already known.
 // known: records you already have (the search results), matched by DOI, PMID or OpenAlex id.
 export async function citationSearch(seeds, { direction = "both", known = [], europePmc = false, ...opts } = {}) {
-  const { works, missing } = await resolveSeeds(seeds, opts);
+  const incomplete = [];
+  // OpenAlex refusing the seeds (its daily limit) does not stop a Europe PMC search, which needs no key.
+  let works = [], missing = [];
+  try { ({ works, missing } = await resolveSeeds(seeds, opts)); }
+  catch (e) { if (!europePmc) throw e; incomplete.push({ part: "openalex", error: String(e.message || e) }); }
   const seen = new Map();
   const add = (rec, dir, seedTitle) => {
     const k = rec.doi ? `doi:${rec.doi}` : rec.pmid ? `pmid:${rec.pmid}` : rec.openalex ? `oa:${rec.openalex}` : `t:${rec.title.toLowerCase()}`;
@@ -127,12 +163,28 @@ export async function citationSearch(seeds, { direction = "both", known = [], eu
     if (cur) { cur.via.add(dir); cur.seeds.add(seedTitle); return; }
     seen.set(k, { ...rec, via: new Set([dir]), seeds: new Set([seedTitle]) });
   };
-  if (direction !== "forward") for (const w of await backward(works, opts)) add(openAlexToRecord(w), "backward", "");
-  if (direction !== "backward") for (const w of await forward(works, opts)) add(openAlexToRecord(w), "forward", "");
-  if (europePmc) for (const x of await europePmcChase(seeds, { direction, ...opts })) add(x.record, x.direction, x.seed.title || "");
+  // A request that fails partway (such as OpenAlex's daily limit without a key) keeps what was found so far, and says
+  // where it stopped: "incomplete" lists each part that did not finish. Found in the Modi 2024 reproduction (228 seeds).
+  const openAlex = !incomplete.length;   // false: OpenAlex refused the seeds, only Europe PMC below
+  if (openAlex && direction !== "forward") { const got = [];
+    try { await backward(works, opts, got); } catch (e) { incomplete.push({ part: "backward", error: String(e.message || e), found: got.length }); }
+    for (const w of got) add(openAlexToRecord(w), "backward", ""); }
+  if (openAlex && direction !== "backward") {
+    if (incomplete.length) incomplete.push({ part: "forward", error: "not started", seedsDone: 0, seeds: works.length });
+    else { const got = [], state = {};
+      try { await forward(works, { ...opts, state }, got); } catch (e) { incomplete.push({ part: "forward", error: String(e.message || e), seedsDone: state.seedsDone, seeds: works.length }); }
+      for (const w of got) add(openAlexToRecord(w), "forward", ""); }
+  }
+  if (europePmc) { const got = [];
+    try { await europePmcChase(seeds, { direction, ...opts }, got); } catch (e) { incomplete.push({ part: "europepmc", error: String(e.message || e), found: got.length }); }
+    for (const x of got) add(x.record, x.direction, x.seed.title || ""); }
   const kd = new Set(known.map(r => normDoi(r.doi || "")).filter(Boolean)), kp = new Set(known.map(r => String(r.pmid || "")).filter(Boolean));
   const seedKeys = new Set(seeds.flatMap(s => [s.doi && normDoi(s.doi), s.pmid && String(s.pmid)]).filter(Boolean));
   const records = [...seen.values()].map(r => ({ ...r, via: [...r.via].join(" + "),
     status: (r.doi && seedKeys.has(r.doi)) || (r.pmid && seedKeys.has(r.pmid)) ? "seed" : (r.doi && kd.has(r.doi)) || (r.pmid && kp.has(r.pmid)) ? "already in your records" : "new" }));
-  return { seedsFound: works.length, missing, records };
+  // Not part of the search itself: a failure here leaves records without an abstract, which step 3 can still fetch.
+  let abstractsError = "";
+  if (europePmc) try { await fillAbstracts(records.filter(r => r.status === "new"), opts); }
+  catch (e) { abstractsError = String(e.message || e); }
+  return { seedsFound: works.length, missing, records, ...(incomplete.length && { incomplete }), ...(abstractsError && { abstractsError }) };
 }

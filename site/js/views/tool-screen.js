@@ -246,9 +246,11 @@ export async function render(m, ctx, tools) {
 
   // Replays screening on these records with each model, using papers known to be relevant (a simulation, as ASReview's
   // "simulate" mode). Runs in a background worker: the page stays usable; Stop keeps what is done.
-  let simWorker = null, simResult = null;
+  // The page can redraw while a test runs: the worker then writes to the panel shown now (simView), not to a removed one.
+  let simWorker = null, simResult = null, simStatus = "", simView = null;
+  const setStatus = t => { simStatus = t; if (simView) simView.prog.textContent = t; };
   function testPanel() {
-    const out = h("div"), prog = h("div", { class: "small muted" });
+    const out = h("div"), prog = h("div", { class: "small muted" }, simStatus);
     let known = new Set(), source = "decisions";
     const fromDecisions = () => new Set(Object.entries(s.labels).filter(([, l]) => l.label === 1).map(([rid]) => rid));
     const matchList = list => {
@@ -263,7 +265,7 @@ export async function render(m, ctx, tools) {
     setKnown(fromDecisions(), " (the records you marked Relevant)");
     const pasted = h("textarea", { rows: 3, placeholder: "DOIs of papers you know are relevant (e.g. your included papers), one per line" });
     const embOk = emb && emb.n === s.records.length;
-    const modelBoxes = Object.entries(MODELS).map(([k, mm]) => h("label", { class: "check" }, h("input", { type: "checkbox", value: k, checked: k !== "embed_svm" || embOk, disabled: k === "embed_svm" && !embOk }), ` ${mm.label}`));
+    const modelBoxes = Object.entries(MODELS).map(([k, mm]) => h("label", { class: "check" }, h("input", { type: "checkbox", value: k, checked: !needsEmbeddings(k) || embOk, disabled: needsEmbeddings(k) && !embOk }), ` ${mm.label}`));
     const runsSel = select("3", [["3", "3 runs (quick)"], ["5", "5 runs"], ["10", "10 runs (as in the published tables)"]], () => {});
     const show = (res, partial) => {
       clear(out);
@@ -285,7 +287,8 @@ export async function render(m, ctx, tools) {
         "With more known relevant records (e.g. your included papers after full-text screening) the comparison is more reliable."),
         row(btn("Download the results (CSV)", () => download(`model-test-${today()}.csv`, toCsv(names.map(k => ({ model: k, runs: res[k].runs, n95_mean: res[k].n95?.mean, n95_sd: res[k].n95?.sd, n100_mean: res[k].n100?.mean, recall_phase1: res[k].recallA?.mean, stop_phase1: res[k].stopA?.mean, recall_protocol: res[k].recallB?.mean, stop_protocol: res[k].stopB?.mean })))), "ghost sm")));
     };
-    if (simResult) show(simResult);
+    simView = { prog, show };
+    if (simResult) show(simResult, !!simWorker);
     return h("div", {},
       howTo("Tell Sieve which records are relevant: the ones you marked Relevant here, a file with your included papers, or a list of DOIs.",
         "Choose the models and the number of runs, and click Start. Sieve replays the screening with each model, as if you screened again, and counts how many records each one needed.",
@@ -306,20 +309,19 @@ export async function render(m, ctx, tools) {
           simWorker = new Worker(new URL("../simulate-worker.js", import.meta.url), { type: "module" });
           const truth = s.records.map(r => (known.has(r.rid) ? 1 : 0));
           const t0 = Date.now();
-          prog.textContent = "Preparing the models…";
+          setStatus("Preparing the models…");
           simWorker.onmessage = e => {
             const d = e.data;
             if (d.type === "progress") {
               const left = Math.round(((Date.now() - t0) / d.done) * (d.total - d.done) / 1000);
-              prog.textContent = `Run ${d.done} of ${d.total} done (${MODELS[d.model].label.split(":")[0]}, run ${d.run}: ${(d.ms / 1000).toFixed(0)} s) · about ${left < 90 ? `${left} s` : `${Math.round(left / 60)} min`} left`;
-              simResult = { ...(simResult || {}), [d.model]: d.summary }; show(simResult, true);
+              setStatus(`Run ${d.done} of ${d.total} done (${MODELS[d.model].label.split(":")[0]}, run ${d.run}: ${(d.ms / 1000).toFixed(0)} s) · about ${left < 90 ? `${left} s` : `${Math.round(left / 60)} min`} left`);
+              simResult = { ...(simResult || {}), [d.model]: d.summary }; simView.show(simResult, true);
             } else if (d.type === "done" || d.type === "stopped") {
-              simResult = d.results; show(simResult); prog.textContent = d.type === "done" ? `Done in ${Math.round((Date.now() - t0) / 1000)} s.` : "Stopped: the table shows the runs that finished.";
-              simWorker.terminate(); simWorker = null;
-            } else if (d.type === "error") { prog.textContent = ""; toast(`Test: ${d.message}`, "err"); }
+              simResult = d.results; simWorker.terminate(); simWorker = null; simView.show(simResult); setStatus(d.type === "done" ? `Done in ${Math.round((Date.now() - t0) / 1000)} s.` : "Stopped: the table shows the runs that finished.");
+            } else if (d.type === "error") { setStatus(""); toast(`Test: ${d.message}`, "err"); }
           };
           simResult = null; clear(out);
-          simWorker.postMessage({ type: "start", texts: s.records.map(recordText), truth, models, embeddings: models.includes("embed_svm") ? emb.rows : null,
+          simWorker.postMessage({ type: "start", texts: s.records.map(recordText), truth, models, embeddings: models.some(needsEmbeddings) ? emb.rows : null,
             runs: Number(runsSel.value), priors: [5, 5], rules: [s.rules[1].consecutive, s.rules[1].minPct, s.rules[2].consecutive] });
         }, "primary"),
         btn("Stop", () => simWorker?.postMessage({ type: "stop" }), "ghost")),

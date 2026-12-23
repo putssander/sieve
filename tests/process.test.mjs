@@ -239,6 +239,16 @@ test("downloaded PDFs are matched to their paper by content, not file name", () 
   assert.equal(matchPdf("download.pdf", "Text-based approach for detecting cases of ADEs from EHRs of participants", recs).rid, "45");
   assert.equal(matchPdf("45.pdf", "Some other paper entirely about something else", recs).rid, null, "a wrong file name is caught");
   assert.equal(matchPdf("52.pdf", "doi 10.1016/j.jbi.2021.103968", recs).rid, "52");
+  // a number from another list (a co-reviewer's numbering): matched by content instead
+  const m = matchPdf("45.pdf", "Journal of Biomedical Informatics https://doi.org/10.1016/j.jbi.2021.103968", recs);
+  assert.equal(m.rid, "52");
+  assert.match(m.why, /file name points to another record/);
+  // shared vocabulary is not a match: the title must be there as a phrase (a review we checked: MADEx vs Kim & Meystre)
+  const madex = { rid: "19", doi: "10.1007/s40264-018-0761-0", title: "MADEx: A System for Detecting Medications, Adverse Drug Events, and Their Relations from Clinical Notes" };
+  const kim = "Research and Applications\nEnsemble method–based extraction of medication and\nrelated information from clinical texts\nObjective: detecting medications, adverse drug events and their relations in clinical notes with a system";
+  assert.equal(matchPdf("19.pdf", kim, [madex]).rid, null);
+  assert.equal(matchPdf("x.pdf", "MADEx: A System for Detect-\ning Medications, Adverse Drug Events, and Their Relations", [madex]).rid, "19", "hyphenation at a line end");
+  assert.equal(matchPdf("x.pdf", "HELIOT: LLM-B ASED CDSS FOR A DVERSE D RUG R EACTION \nM ANAGEMENT", [{ rid: "42", title: "HELIOT: LLM-Based CDSS for adverse drug reaction management" }]).rid, "42", "words split by the PDF text");
   assert.equal(isPdf(new TextEncoder().encode("%PDF-1.7 ...")), true);
   assert.equal(isPdf(new TextEncoder().encode("<!DOCTYPE html><html>")), false, "a saved web page is rejected");
 });

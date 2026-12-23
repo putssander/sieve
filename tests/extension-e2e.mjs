@@ -327,7 +327,7 @@ await tab.send("Page.navigate", { url: `${BASE}/#/` }); await sleep(1000);
 await tab.js(`const s = await import("/js/store.js"); await s.saveTool("fulltexts", { records: [{ doi: "10.5555/sieve.watch6", title: ${JSON.stringify(TITLE)} }, { doi: "10.5555/sieve.watch7", title: ${JSON.stringify(TITLE)} }, { doi: "10.5555/sieve.watch13", title: ${JSON.stringify(TITLE)} }, { doi: "10.5555/sieve.watch15", title: ${JSON.stringify(TITLE)} }], files: [], results: {}, project: null, savePdfs: false }); return true`);
 await tab.send("Page.navigate", { url: `${BASE}/#/tools/fulltexts` }); await sleep(2000);
 const idle = await tab.js(`return document.querySelector(".ft-coach")?.innerText || ""`);
-check(/open any of these papers yourself/.test(idle), "tool 5 tells the person they can open the papers themselves");
+check(/open (any of these|the) papers yourself/i.test(idle), "tool 5 tells the person they can open the papers themselves");
 const toolState = () => tab.js(`const s = await import("/js/store.js"); const t = await s.loadTool("fulltexts"); return Object.fromEntries(Object.entries(t?.results || {}).map(([k, v]) => [k, (v.status || "") + "/" + (v.source || "")]))`);
 await browserWs.send("Target.createTarget", { url: `${PUBLISHER}/article/6` });
 let own = {};

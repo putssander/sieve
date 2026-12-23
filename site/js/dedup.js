@@ -197,6 +197,9 @@ export function dedupe(records, { distinct = [] } = {}) {
     seenPair.add(pair);
     review.push({ ...x, rule: "fuzzy", reason: `${Math.round(x.sim * 100)}% similar titles` });
   }
+  // Every link points to the kept record itself: a later pass can link a record that an earlier pass made the target
+  // of another link (the OpenAlex record linked to the Europe PMC one by DOI, that one to PubMed by PMID).
+  for (const r of records) if (r.duplicate_of) { const k = root(r); if (k && k !== r && !k.duplicate_of) r.duplicate_of = k.rid; }
   // Fill gaps in the kept record from its duplicates (undone on the next run, see above).
   for (const r of records) {
     if (!r.duplicate_of) continue;

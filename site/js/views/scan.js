@@ -14,7 +14,7 @@ import { pmCount, pmIds, pmFetch, europePmcPage } from "../apis.js";
 import { ctgovQuery, ctgovSearch, ctgovToRecord } from "../registers.js";
 import { REVIEW_TYPES } from "../review-plan.js";
 import { SYSTEM_SCREEN, screeningPrompt, screeningSchema, screeningBatchSchema, sourceBlock,
-  SYSTEM_EXTRACT, extractionPrompt, extractionSchema, extractionBatchSchema, modelFields, recordValue, decisionFromCriteria } from "../prompts.js";
+  SYSTEM_EXTRACT, extractionPrompt, extractionSchema, extractionBatchSchema, modelFields, recordValue, decisionFromCriteria, stageRunId } from "../prompts.js";
 import { SCAN_STAGES, SCAN_EXAMPLES, SYSTEM_SCAN, scanPlanPrompt, scanPlanSchema, applyScanPlan, epmcToRecord, scanQueries, periodClauses,
   scanSummaryPrompt, scanSummarySchema, scanLimits, summaryMarkdown, surname, scanKeys, aiUseDisclosure, goDeeperAdvice, defaultCaps } from "../scan.js";
 import { screenCheckCard, extractCheckCard, calibrationResult, disclosureInfo, screeningComplete, screenMode, SCREEN_MODES } from "./scan-check.js";
@@ -91,10 +91,10 @@ export function papersForSummary(p, texts) {
 
 // ------------------------------------------------------------------ saving answers (from a run or from the cache)
 export function saveScreen(p, rid, json, run, key) {
-  const R = (p.screening.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, stage: "ta", results: {} });
+  const R = (p.screening.runs[stageRunId(p.screening.runs, run.id, "ta")] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, stage: "ta", results: {} });
   if (json._error) { R.results[rid] = json; return; }
-  const d = decisionFromCriteria(p, json);
-  R.results[rid] = { ...json, decision: normDecision(d.decision), ...(d.changed && { model_decision: d.changed }), _key: key };
+  const d = decisionFromCriteria(p, json, { stage: "ta" });
+  R.results[rid] = { ...json, decision: normDecision(d.decision), ...(d.changed && { model_decision: d.changed }), ...(d.unsupported && { unsupported_no: d.unsupported }), ...(d.deferred && { deferred: d.deferred }), _key: key };
 }
 export function saveExtract(p, rid, json, run, key) {
   (p.extraction.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, results: {} }).results[rid] = json._error ? json : { ...json, _key: key };

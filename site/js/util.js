@@ -141,7 +141,7 @@ export function toast(msg, kind = "ok") {
   if (!host) { host = h("div", { id: "toasts" }); document.body.appendChild(host); }
   const t = h("div", { class: `toast ${kind}` }, msg);
   host.appendChild(t);
-  setTimeout(() => t.remove(), kind === "err" ? 8000 : 3500);
+  setTimeout(() => t.remove(), kind === "ok" ? 3500 : 8000);   // a warning needs reading time too
 }
 
 export function toCsv(rows, cols) {
@@ -234,7 +234,8 @@ export async function pdfToText(buf) {
     const tc = await page.getTextContent();
     parts.push(tc.items.map(it => it.str + (it.hasEOL ? "\n" : " ")).join(""));
   }
-  return { text: parts.join("\n").replace(/[ \t]+/g, " ").trim(), pages: doc.numPages };
+  // a blank line between pages: the text then has paragraph-like blocks (prompts.js fitText keeps whole blocks)
+  return { text: parts.join("\n\n").replace(/[ \t]+/g, " ").trim(), pages: doc.numPages };
 }
 
 export async function docxToText(buf) {

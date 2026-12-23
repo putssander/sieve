@@ -152,7 +152,10 @@ function apiPanel(task, b, runName) {
     ctrl = new AbortController();
     start.disabled = true; stop.disabled = false;
     const run = { id: runName(), label: `${b.label} · ${b.model || ""}`, model: b.model, backend: b.kind, date: new Date().toISOString().slice(0, 10) };
-    let errors = 0, stored = Date.now();
+    // The same error many times in a row (no model server, a wrong key, a limit) stops the run instead of failing every
+    // item: found in the Modi 2024 reproduction, where 2,450 records failed in a minute on "No model server set".
+    let errors = 0, stored = Date.now(), streak = 0, lastErr = "", stopped = "";
+    const limit = Math.max(8, 2 * (b.concurrency || 2));
     const keep = () => { if (task.checkpoint && Date.now() - stored > 10000) { stored = Date.now(); task.checkpoint(); } };
     await pool(task.items, b.concurrency || 2, async it => {
       const { prompt, schema, name } = task.build([it]);
@@ -160,14 +163,21 @@ function apiPanel(task, b, runName) {
         const r = await call(b, { system: task.system, prompt, schema, name, signal: ctrl.signal });
         task.save(it.id, r.json, { ...run, model: r.model || run.model });
         log.prepend(h("div", {}, `✓ ${it.label || it.id}`));
+        streak = 0;
       } catch (e) {
+        if (ctrl.signal.aborted) return;   // stopped: not an answer, tried again next time
         errors++;
-        task.save(it.id, { _error: String(e.message || e) }, run);
+        const msg = String(e.message || e);
+        task.save(it.id, { _error: msg }, run);
         log.prepend(h("div", { class: "err" }, `✗ ${it.label || it.id}: ${e.message}`));
+        streak = msg === lastErr ? streak + 1 : 1; lastErr = msg;
+        if (streak >= limit && !stopped) { stopped = msg; ctrl.abort(); }
       }
       keep();
     }, (d, t) => prog.set(d, t, errors ? `· ${errors} errors` : ""), ctrl.signal);
     start.disabled = false; stop.disabled = true;
+    if (stopped) { log.prepend(h("div", { class: "err" }, `Stopped: the last ${limit} calls failed with the same error. Fix it and run again; the failed items are tried again. ${stopped}`));
+      toast(`Run stopped: ${stopped.slice(0, 160)}`, "err"); }
     task.done();
   }, "primary");
   const stop = btn("Stop", () => ctrl?.abort(), "ghost");

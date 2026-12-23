@@ -63,7 +63,7 @@ export async function render(m, ctx, tools) {
           dedupe(pool);
           const byRid = new Map(pool.map(r => [r.rid, r])); const root = r => { let x = r, i = 0; while (x.duplicate_of && i++ < 50) x = byRid.get(x.duplicate_of); return x; };
           for (const r of pool) if (!r._known && r.status === "new" && root(r)._known) r.status = "already in your records";
-          s.result = { date: today(), seedsFound: res.seedsFound, missing: res.missing, records: pool.filter(r => !r._known && !(r.duplicate_of && !root(r)._known && byRid.get(r.duplicate_of))).map(({ duplicate_of, dup_rule, _filled, ...r }) => r) };
+          s.result = { date: today(), seedsFound: res.seedsFound, missing: res.missing, ...(res.incomplete && { incomplete: res.incomplete }), ...(res.abstractsError && { abstractsError: res.abstractsError }), records: pool.filter(r => !r._known && !(r.duplicate_of && !root(r)._known && byRid.get(r.duplicate_of))).map(({ duplicate_of, dup_rule, _filled, ...r }) => r) };
           await save(); prog.textContent = ""; draw();
         } catch (e) { prog.textContent = ""; toast(e.message, "err"); }
       }, "primary"), prog));
@@ -75,6 +75,9 @@ export async function render(m, ctx, tools) {
     host.append(step(4, "Results and download",
       h("div", { class: "stats" }, stat(`${R.seedsFound} / ${s.records.length}`, "seeds found"), stat(fmt(by("backward")), "references (backward)"), stat(fmt(by("forward")), "citing papers (forward)"),
         stat(fmt(R.records.filter(r => r.status === "already in your records").length), "already in your records"), stat(fmt(neu.length), "new records")),
+      R.incomplete ? h("p", { class: "small warn-text" }, "Incomplete: ", R.incomplete.map(incompleteText).join("; "),
+        ` (${R.incomplete[0].error}). What was found is kept below. Add a free OpenAlex API key above, or search again tomorrow, and report the search as incomplete if you stop here.`) : null,
+      R.abstractsError ? h("p", { class: "small warn-text" }, `Abstracts could not be fetched from Europe PMC (${R.abstractsError}): records without an abstract can only be screened on their title. After adding them, use "Fetch missing abstracts" in step 3, Records.`) : null,
       R.missing.length ? help(`Not found in OpenAlex (${R.missing.length}): `, R.missing.slice(0, 10).map(x => x.doi || x.pmid || x.title).join("; "), R.missing.length > 10 ? "…" : "", ". Check them by hand (e.g. Google Scholar \"Cited by\").") : null,
       row(btn(`New records (${fmt(neu.length)}) · RIS`, () => download(`citation-search-new-${R.date}.ris`, risFile(neu, ["via"])), "primary"),
         btn("All found, with status (CSV)", () => download(`citation-search-${R.date}.csv`, toCsv(R.records.map(r => ({ status: r.status, via: r.via, title: r.title, year: r.year, journal: r.journal, doi: r.doi, pmid: r.pmid, openalex: r.openalex })))), "ghost"),
@@ -83,9 +86,13 @@ export async function render(m, ctx, tools) {
         R.records.slice().sort((a, b) => (a.status === "new" ? 0 : 1) - (b.status === "new" ? 0 : 1)), { limit: 30 }),
       h("details", { class: "tool-methods" }, h("summary", {}, "For your methods section and PRISMA"),
         h("p", {}, `${s.direction === "both" ? "Backward and forward" : s.direction === "backward" ? "Backward" : "Forward"} citation searching of ${s.records.length} seed records (included studies and relevant reviews) was done on ${R.date} in OpenAlex${s.europePmc ? " and Europe PMC" : ""} using Sieve; `
-          + `${R.seedsFound} seeds were found, ${fmt(R.records.length)} records were retrieved, of which ${fmt(neu.length)} were not already among the database search results and were screened.`),
+          + `${R.seedsFound} seeds were found, ${fmt(R.records.length)} records were retrieved, of which ${fmt(neu.length)} were not already among the database search results and were screened.`
+          + (R.incomplete ? ` The search was incomplete: ${R.incomplete.map(incompleteText).join("; ")}.` : "")),
         help("PRISMA 2020: report these in the right-hand column, ", h("em", {}, "Identification of studies via other methods: citation searching"), `, records identified = ${fmt(neu.length)}.`))));
   }
   draw();
 }
+const incompleteText = x => x.part === "openalex" ? "OpenAlex refused the search (only Europe PMC was searched)"
+  : x.part === "forward" ? `the OpenAlex forward search covered ${x.seedsDone} of ${x.seeds} seeds`
+  : x.part === "backward" ? `the OpenAlex backward search stopped after ${fmt(x.found)} references` : `the Europe PMC search stopped after ${fmt(x.found)} records`;
 const stat = (n, label) => h("div", { class: "stat" }, h("b", {}, typeof n === "number" ? fmt(n) : n), h("span", {}, label));

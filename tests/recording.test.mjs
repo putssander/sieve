@@ -65,7 +65,7 @@ test("a recording holds the question, period, frozen search and the answers by f
 test("Europe PMC gets hyphenated words as phrases, so co-infection* does not silently find nothing", async () => {
   const { epmcQuery } = await import("../site/js/scan.js");
   const q = epmcQuery([{ id: "a", label: "Co-infection", terms: ["co-infection*[tiab]", "co-infection[tiab]", "bacteri*[tiab]", '"secondary infection"[tiab]'] }]);
-  assert.match(q, /TITLE_ABS:"co infection\*"/);
+  assert.match(q, /\(TITLE_ABS:"co-infection" OR TITLE_ABS:"co-infections"\)/);   // Europe PMC ignores * inside a phrase
   assert.match(q, /TITLE_ABS:"co-infection"/);
   assert.match(q, /TITLE_ABS:bacteri\*/);
   assert.ok(!/TITLE_ABS:co-infection\*/.test(q));

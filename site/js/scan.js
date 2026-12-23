@@ -119,20 +119,36 @@ export function applyScanPlan(project, plan, { replace = true } = {}) {
 // ------------------------------------------------------------------ Europe PMC
 // PubMed block syntax → Europe PMC: [tiab]/[ti]/[ab] → TITLE_ABS / TITLE / ABSTRACT, [Mesh] → MESH (also matched
 // in title/abstract, because preprints have no MeSH), proximity pairs become AND within TITLE_ABS.
+// Europe PMC ignores truncation inside a phrase: "adverse event*" finds exactly "adverse event" (53,765) and none of the
+// 297,333 with "adverse events" (counts 2026-12-22). A truncated phrase is searched as the phrase and its plural forms.
+// Single words truncate as expected (infection* 2.26 M vs infection 1.76 M).
+export function epmcPhraseForms(text) {
+  const t = String(text).replace(/"/g, "").trim();
+  if (!/\*$/.test(t)) return [t];
+  const base = t.replace(/\*+$/, "").trim();
+  if (!/\s|-/.test(base)) return [t];                     // one word: Europe PMC truncates it itself
+  if (/[^aeiou]y$/i.test(base)) return [base, `${base.slice(0, -1)}ies`];        // therapy → therapies
+  if (/(s|x|z|ch|sh)$/i.test(base)) return [base, `${base}es`];                   // virus → viruses
+  return [base, `${base}s`];
+}
+
 function epmcTerm(t) {
   const phrase = s => (/[\s-]/.test(s) || /^".*"$/.test(s) ? `"${s.replace(/"/g, "")}"` : s);
+  const field = (f, forms) => (forms.length === 1 ? `${f}:"${forms[0]}"` : `(${forms.map(x => `${f}:"${x}"`).join(" OR ")})`);
   if (t.kind === "near") return `(TITLE_ABS:(${t.left.map(phrase).join(" OR ")}) AND TITLE_ABS:(${t.right.map(phrase).join(" OR ")}))`;
   if (t.kind === "raw") return null;
   const f = String(t.field).replace(/:~\d+$/, "");
-  // Europe PMC finds nothing for an unquoted hyphenated word (co-infection* → 0 records): search it as a phrase,
-  // and with truncation as a phrase of its parts ("co infection*" finds co-infection, co-infections).
-  const txt = t.quoted ? `"${t.text}"` : /-/.test(t.text) ? `"${/\*$/.test(t.text) ? t.text.replace(/-/g, " ") : t.text}"` : t.text;
-  if (f.startsWith("mesh") || f === "majr") return `(MESH:"${t.text}" OR TITLE_ABS:"${t.text}")`;
-  if (f === "ti") return `TITLE:${txt}`;
-  if (f === "ab") return `ABSTRACT:${txt}`;
+  const multi = /[\s-]/.test(String(t.text).trim());   // a phrase (or hyphenated word); a quoted single word is a word
+  // A hyphenated word is searched as a phrase ("co-infection"; unquoted it finds nothing), and its truncation as above.
+  const forms = multi ? epmcPhraseForms(t.text) : [t.text];
+  // A MeSH clause gets its own brackets: (MESH:"x" OR TITLE_ABS:"x") is misread by Europe PMC (611,083 records for
+  // "Natural Language Processing", while MESH 4,334 and TITLE_ABS 16,386); ((MESH:"x") OR TITLE_ABS:"x") gives 20,031.
+  if (f.startsWith("mesh") || f === "majr") return `((MESH:"${t.text}") OR TITLE_ABS:"${t.text}")`;
+  if (f === "ti") return multi ? field("TITLE", forms) : `TITLE:${t.text}`;
+  if (f === "ab") return multi ? field("ABSTRACT", forms) : `ABSTRACT:${t.text}`;
   if (f === "dp") { const [a, b] = t.text.split(":").map(x => x.slice(0, 4)); return b ? `PUB_YEAR:[${a} TO ${b}]` : `PUB_YEAR:${a}`; }
   // [la] is left out: Europe PMC preprints have no language field, so LANG:eng drops almost all of them.
-  if (["tiab", "tw", "all", "tw:noexp"].includes(f)) return `TITLE_ABS:${txt}`;
+  if (["tiab", "tw", "all", "tw:noexp"].includes(f)) return multi ? field("TITLE_ABS", forms) : `TITLE_ABS:${t.text}`;
   return null;   // publication types and other PubMed-only fields: no safe Europe PMC equivalent
 }
 

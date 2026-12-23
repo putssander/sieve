@@ -107,7 +107,7 @@ try {
 
   // 1. PDFs added, then back to the project list and the project reopened while they are still being read.
   await js(`location.hash = "#/p/${pid}/fulltext"`); await sleep(1500);
-  check(await chooseFiles("2 · Add PDFs", files), "full text: the file chooser opens for 'Add PDFs'");
+  check(await chooseFiles("Add PDFs…", files), "full text: the file chooser opens for 'Add PDFs'");
   await sleep(150);
   await js(`location.hash = "#/"`); await sleep(150);
   // Reopened on another step: step 5 would list stored texts again by itself, which would hide a lost save.
@@ -141,7 +141,9 @@ try {
   await js(`sessionStorage.setItem("screen-stage", "ft"); sessionStorage.removeItem("screen-filter"); location.hash = "#/p/${pid}/screening"`); await sleep(1500);
   await js(`[...document.querySelectorAll("tr.clickable")].find(tr => tr.firstElementChild?.textContent === "1")?.click()`); await sleep(500);
   await click("Exclude"); await sleep(300);
-  check(await js(`const m = [...document.querySelectorAll(".modal-bg")].pop(); return !!m && !m.querySelector(".err-text").hidden`), "screening (full text): Exclude without a reason is refused with a message");
+  const refused = await js(`const m = [...document.querySelectorAll(".modal-bg")].pop() || document.querySelector(".rec-decide"); return { modal: !!m, rows: document.querySelectorAll("tr.clickable").length, errs: m ? [...m.querySelectorAll(".err-text")].map(e => (e.hidden ? "hidden: " : "shown: ") + e.textContent.slice(0, 50)) : [], buttons: m ? [...m.querySelectorAll("button")].map(b => b.textContent.trim().slice(0, 20)).slice(0, 12) : [] }`);
+  if (!refused.errs.some(e => e.startsWith("shown: Give the reason"))) console.log("   exclude without reason:", JSON.stringify(refused));
+  check(refused.errs.some(e => e.startsWith("shown: Give the reason")), "screening (full text): Exclude without a reason is refused with a message");
   check(!(await js(`const s = await import("/js/store.js"); return (await s.loadProject(${JSON.stringify(pid)})).screening.human_ft?.["1"] || null`)), "screening (full text): no decision saved without a reason");
   check(await click("Not met: Peer writing group"), "screening (full text): reasons offered per criterion");
   await click("Exclude"); await sleep(800);

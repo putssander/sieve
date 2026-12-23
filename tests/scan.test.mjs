@@ -49,7 +49,7 @@ test("applyScanPlan keeps what the user already filled in", () => {
 
 test("PubMed blocks become a Europe PMC query", () => {
   const q = epmcQuery(applyScanPlan(project(), PLAN).search.blocks);
-  assert.equal(q, '(TITLE_ABS:"large language model*" OR (MESH:"Large Language Models" OR TITLE_ABS:"Large Language Models")) AND (TITLE_ABS:screen* OR TITLE:"systematic review*") AND (SRC:PPR OR SRC:PMC)');
+  assert.equal(q, '((TITLE_ABS:"large language model" OR TITLE_ABS:"large language models") OR ((MESH:"Large Language Models") OR TITLE_ABS:"Large Language Models")) AND (TITLE_ABS:screen* OR (TITLE:"systematic review" OR TITLE:"systematic reviews")) AND (SRC:PPR OR SRC:PMC)');
   assert.equal(epmcQuery([{ label: "x", role: "include", terms: ["NEAR/3(AI | machine learning ; implementation)[tiab]"] }], { sources: "" }),
     '((TITLE_ABS:(AI OR "machine learning") AND TITLE_ABS:(implementation)))');
   assert.equal(epmcQuery([]), "");
@@ -204,4 +204,9 @@ test("methods: every step compares all routes and cites a source with a link", a
     for (const row of m.compare || []) assert.equal(row.length, ROUTES.length + 1, `${m.id}: ${row[0]}`);
   }
   assert.ok(METHODS.find(m => m.id === "scan"));
+});
+
+test("Europe PMC: MeSH clause in its own brackets, truncated phrases as their plural forms (Europe PMC ignores * in a phrase)", () => {
+  const q = epmcQuery([{ label: "x", role: "include", terms: ['"adverse drug event*"[tiab]', "Natural Language Processing[mh]", "infection*[tiab]", '"therapy*"[ti]', '"drug safety"[tiab]'] }], { sources: "" });
+  assert.equal(q, '((TITLE_ABS:"adverse drug event" OR TITLE_ABS:"adverse drug events") OR ((MESH:"Natural Language Processing") OR TITLE_ABS:"Natural Language Processing") OR TITLE_ABS:infection* OR TITLE:therapy* OR TITLE_ABS:"drug safety")');
 });

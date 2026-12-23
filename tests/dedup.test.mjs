@@ -124,6 +124,16 @@ test("the first imported record is kept, chains resolve to it", () => {
   assert.ok(!R[0].duplicate_of);
 });
 
+test("a link always points to the kept record, also when a later pass links the record it pointed to", () => {
+  // Modi 2024 reproduction: PubMed (PMID, no DOI), Europe PMC (PMID and DOI), OpenAlex (DOI, no PMID). The DOI pass
+  // linked OpenAlex to Europe PMC, the PMID pass then Europe PMC to PubMed: OpenAlex pointed at a duplicate.
+  const t = { title: "Extracting adverse drug events from clinical notes", year: "2021", pages: "420-429" };
+  const R = [rec("pm", { ...t, pmid: "34457157", source: "PubMed" }), rec("ep", { ...t, pmid: "34457157", doi: "10.48550/arxiv.2104.10791", source: "Europe PMC" }),
+    rec("oa", { ...t, doi: "10.48550/arxiv.2104.10791", source: "OpenAlex" })];
+  run(R);
+  assert.deepEqual(R.map(r => r.duplicate_of), [undefined, "pm", "pm"]);
+});
+
 test("exports: RIS keeps volume/issue/pages/ISSN/journal names; MEDLINE (.nbib) is read", () => {
   const ris = `TY  - JOUR\nAU  - Bramer, Wichor M.\nTI  - De-duplication of database search results\nT2  - Journal of the Medical Library Association\nJ2  - J Med Libr Assoc\nPY  - 2016\nVL  - 104\nIS  - 3\nSP  - 240\nEP  - 243\nSN  - 1536-5050\nDO  - https://doi.org/10.3163/1536-5050.104.3.014\nDB  - Embase\nAN  - 611234567\nER  - \n`;
   const [r] = parseRis(ris);
@@ -154,4 +164,9 @@ test("full texts fit the prompt budget without losing the results", () => {
   assert.doesNotMatch(fit, /Some cited paper/, "reference list dropped");
   assert.match(fit, /\[…\]/);
   assert.equal(fitText("short text", 1000), "short text");
+  // a PDF's text has no blank lines: it is still fitted (it used to come out empty), beginning first
+  const pdf = Array.from({ length: 800 }, (_, i) => i === 0 ? "MADEx: A System for Detecting Medications" : `line ${i} of the paper with some words, F1 0.${i % 90 + 10}`).join("\n");
+  const got = fitText(pdf, 16000);
+  assert.ok(got.length > 8000 && got.length <= 16000, String(got.length));
+  assert.ok(got.startsWith("MADEx"));
 });

@@ -75,7 +75,7 @@ function checks(p, id) {
       return out;
     }
     case "extraction": {
-      const inc = kept.filter(r => screening.consensus(p, r.rid) === "Include");
+      const inc = kept.filter(r => { const ft = screening.consensus(p, r.rid, "human_ft"); return (ft || screening.consensus(p, r.rid)) === "Include"; });
       return [ok("Form has fields", p.extraction.fields.length), frac("Values checked for each included study", inc.filter(r => n(p.extraction.human?.[r.rid])).length, inc.length),
         frac("Risk of bias judged per study", inc.filter(r => robDone(p, [r])).length, inc.length)];
     }
@@ -146,11 +146,27 @@ let saveTimer = null, pending = null;   // the delayed save and the project it i
 const main = () => document.getElementById("main");
 const side = () => document.getElementById("side");
 
+// One save at a time. Writing a large project can take longer than the delay between saves (18,000 records, 68 MB,
+// in the Modi 2024 reproduction, where the page disappeared while "Find automatically" saved after every paper):
+// overlapping saves each hold a copy of the project. A save asked for while one is written waits, and writes the
+// newest state once that one is done.
+let chain = Promise.resolve();
+const waiting = new Map();   // project id -> its newest state, not yet being written
+function write(project) {
+  const queued = waiting.has(project.id);
+  waiting.set(project.id, project);
+  if (!queued) chain = chain.then(() => {
+    const p = waiting.get(project.id); waiting.delete(project.id);
+    return saveProject(p).catch(e => toast(`Save failed: ${e.message}`, "err"));
+  });
+  return chain;
+}
+
 // Run a delayed save now (before a project is loaded again, or before another project's save replaces it).
 function flushSave() {
   clearTimeout(saveTimer); saveTimer = null;
   const project = pending; pending = null;
-  return project ? saveProject(project).catch(e => toast(`Save failed: ${e.message}`, "err")) : Promise.resolve();
+  return project ? write(project) : chain;
 }
 
 export const ctx = {

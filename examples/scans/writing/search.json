@@ -1,5 +1,5 @@
 {
- "key": "147xnknoaqo",
+ "key": "1y4sojntspr",
  "date": "2026-11-10",
  "pubmed": {
   "query": "(\"doctoral student*\"[tiab] OR \"PhD student*\"[tiab] OR \"doctoral candidate*\"[tiab] OR \"graduate student*\"[tiab] OR postgraduate*[tiab] OR \"research student*\"[tiab]) AND (\"writing group*\"[tiab] OR \"writing retreat*\"[tiab] OR \"peer writing\"[tiab] OR \"writing circle*\"[tiab] OR \"thesis writing\"[tiab] OR \"writing support\"[tiab])",
@@ -38,11 +38,13 @@
   ]
  },
  "europepmc": {
-  "query": "(TITLE_ABS:\"doctoral student*\" OR TITLE_ABS:\"PhD student*\" OR TITLE_ABS:\"doctoral candidate*\" OR TITLE_ABS:\"graduate student*\" OR TITLE_ABS:postgraduate* OR TITLE_ABS:\"research student*\") AND (TITLE_ABS:\"writing group*\" OR TITLE_ABS:\"writing retreat*\" OR TITLE_ABS:\"peer writing\" OR TITLE_ABS:\"writing circle*\" OR TITLE_ABS:\"thesis writing\" OR TITLE_ABS:\"writing support\") AND (SRC:PPR OR SRC:PMC)",
-  "count": 2,
+  "query": "((TITLE_ABS:\"doctoral student\" OR TITLE_ABS:\"doctoral students\") OR (TITLE_ABS:\"PhD student\" OR TITLE_ABS:\"PhD students\") OR (TITLE_ABS:\"doctoral candidate\" OR TITLE_ABS:\"doctoral candidates\") OR (TITLE_ABS:\"graduate student\" OR TITLE_ABS:\"graduate students\") OR TITLE_ABS:postgraduate* OR (TITLE_ABS:\"research student\" OR TITLE_ABS:\"research students\")) AND ((TITLE_ABS:\"writing group\" OR TITLE_ABS:\"writing groups\") OR (TITLE_ABS:\"writing retreat\" OR TITLE_ABS:\"writing retreats\") OR TITLE_ABS:\"peer writing\" OR (TITLE_ABS:\"writing circle\" OR TITLE_ABS:\"writing circles\") OR TITLE_ABS:\"thesis writing\" OR TITLE_ABS:\"writing support\") AND (SRC:PPR OR SRC:PMC)",
+  "count": 3,
   "ids": [
+   "PPR:PPR943835",
    "PPR:PPR1358162",
    "PMC:PMC9264254"
-  ]
+  ],
+  "note": "Corrected 2026-12-22: the Europe PMC string now searches a truncated phrase as the phrase and its plural forms (Europe PMC ignores * inside a phrase); run as Europe PMC stood on 2026-11-10 (FIRST_IDATE), so the search date stays."
  }
 }

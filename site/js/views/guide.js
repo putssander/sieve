@@ -1,5 +1,6 @@
-import { h } from "../util.js";
-import { field, input, help } from "../ui.js";
+import { h, clear } from "../util.js";
+import { field, input, help, table } from "../ui.js";
+import { estimateReview, formatMinutes, TIMING_SETUP } from "../timing.js";
 import { WORKFLOW, estimateCost } from "../workflow.js";
 import { stageIcon } from "../icons.js";
 import { openExample } from "./example.js";
@@ -78,7 +79,8 @@ export function renderOptions(m) {
       disclosure("computer", "Local models & the PDF helper", "Two different tools, both optional",
         h("h4", {}, "Local model · optional AI"), h("p", {}, "A model server generates answers on the machine where it runs. The Sieve website itself does not run a language model. A local server has no cloud token charge, but uses your hardware, memory and electricity."),
         h("h4", {}, "Local helper · optional full-text fetching"), h("p", {}, "Sieve’s Python helper serves the site and fetches publisher pages or PDFs that the browser cannot fetch directly. It is separate from a model server. It still contacts publishers and does not inherit your browser’s library login."),
-        help("From an installed Sieve checkout: ", h("code", {}, "python3 -m sieve serve"), ". Connect it in Models & keys. For library sign-in, use the manual download list in step 5.")),
+        help("From an installed Sieve checkout: ", h("code", {}, "python3 -m sieve serve"), ". Connect it in Models & keys. For library sign-in, use the manual download list in step 5."),
+        timePlanner()),
       disclosure("folder", "Your files, backups & privacy", "What stays in the browser and what is shared",
         h("p", {}, "Projects and extracted texts are saved in this browser profile. They do not automatically sync to another computer or to your supervisor. Export a project backup regularly; choose the full-text export option when needed."),
         h("p", {}, "Importing a PDF reads it in your browser. Running a cloud model sends the selected source content to that provider. Literature lookups send identifiers or search queries to the relevant service."),
@@ -87,6 +89,27 @@ export function renderOptions(m) {
       h("ol", { class: "getting-started" }, h("li", {}, "Bring your question or protocol and a few known papers."), h("li", {}, "Explore the eight steps, then create a project or import your document."),
         h("li", {}, "Pilot screening and extraction on a small set. Check the results yourself before running a larger batch."), h("li", {}, "Export a backup and review the approach with your supervisor or team.")),
       h("div", { class: "row" }, link("Explore the eight steps", "#/guide/protocol"), link("Go to projects", "#/", "primary"), link("Configure models & keys", "#/settings"))));
+}
+
+// How long a whole review takes on one local GPU, from rates measured with Sieve (timing.js).
+function timePlanner() {
+  const v = { records: 5000, kept: 15, included: 60, items: 20, citations: true };
+  const out = h("div", { "aria-live": "polite" });
+  const update = () => {
+    const est = estimateReview({ records: v.records, keptShare: v.kept / 100, included: v.included, items: v.items, citations: v.citations });
+    clear(out).append(table([{ label: "Step", render: x => x.label }, { label: "How much", render: x => x.amount }, { label: "Model server", cls: "num", render: x => (x.min === null ? "your time" : formatMinutes(x.min)) }], est.steps, { limit: 20 }),
+      h("p", { class: "cost-result" }, `Model server time in all: about ${formatMinutes(est.totalMin)}. Runs one after the other: two runs at once share the GPU and each takes longer.`));
+  };
+  update();
+  return h("details", { class: "cost-planner" }, h("summary", {}, "How long does a whole review take on a local model?"),
+    help(`Rates measured with Sieve's own steps on one machine: ${TIMING_SETUP}. A smaller GPU or a larger model is slower; a cloud API is much faster but costs per token. `,
+      "Your own work (deciding, checking every value) is not included."),
+    h("div", { class: "cost-fields" }, [
+      ["records", "Records after deduplication"], ["kept", "Kept at title/abstract (%)"], ["included", "Included papers"], ["items", "Items in the extraction form"],
+    ].map(([key, label]) => field(label, input(v[key], value => { v[key] = Number(value) || 0; update(); }, { type: "number", min: 0, step: 1 })))),
+    h("label", { class: "check small" }, h("input", { type: "checkbox", checked: v.citations, onchange: e => { v.citations = e.target.checked; update(); } }), " A citation search from the included papers (its new records screened too)"),
+    out,
+    help("Title/abstract screening is most of the time. Prioritised screening with a stopping rule (step 6) screens fewer records; the kept share and the number of new citation records differ per review: check them after a pilot."));
 }
 
 function costPlanner() {

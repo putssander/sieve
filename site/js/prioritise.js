@@ -150,7 +150,7 @@ export function balancedWeights(y, ratio) {
 // ------------------------------------------------------------------ models
 export const MODELS = {
   asreview1: { label: "ASReview 1.x default: TF-IDF + Naive Bayes (light)", features: "tfidf", tfidf: { ngram: 1, stop: true }, classifier: "nb", balance: "double",
-    note: "the model in Noa's protocol (ASReview 1.6.6): fast, transparent, the long-standing default" },
+    note: "the model in the SAFE protocol we checked (ASReview 1.6.6): fast, transparent, the long-standing default" },
   elas_u4: { label: "ELAS u4: TF-IDF bigrams + SVM (ASReview 2.x default)", features: "tfidf", tfidf: { ngram: 2, stop: false, sublinear: true, maxDf: 0.95 }, classifier: "svm", C: 0.11, balance: "balanced", ratio: 9.8,
     note: "ASReview 2.x default (May 2025): same speed, about a quarter less screening loss on the SYNERGY benchmark" },
   elas_u5: { label: "ELAS u5: TF-IDF bigrams + SVM (ASReview 3.x default)", features: "tfidf", tfidf: { ngram: 2, stop: false, sublinear: true, maxDf: 1 }, classifier: "svm", C: 0.024, maxIter: 5000, balance: "balanced", ratio: 9.242,
@@ -213,7 +213,7 @@ export function rankUnlabelled(scores, labels, n, fallback = null) {
 // history: decisions in screening order after the prior knowledge (1 relevant, 0 irrelevant).
 // Phase 2 stops when all hold: at least minPct of the records screened, no relevant record in the last `consecutive`
 // records, all key papers found, and (when an estimate is given) at least twice the estimated number of relevant
-// records screened. Noa's protocol: 50 consecutive and 10%; second model: 400 consecutive.
+// records screened. The protocol we checked: 50 consecutive and 10%; second model: 400 consecutive.
 export function safeStatus(history, total, { consecutive = 50, minPct = 10, keyPapersFound = true, estimatedRelevant = null, priorsScreened = 0 } = {}) {
   let run = 0;
   for (let i = history.length - 1; i >= 0 && history[i] === 0; i--) run++;

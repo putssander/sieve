@@ -9,7 +9,7 @@ import { showEvidence } from "./evidence.js";
 import { highlightHtml } from "../evidence.js";
 import { h, clear, toast, fmt, kappa, quoteInSource, quotedFragments, XLSX, esc, pickFile, normDoi, normTitle } from "../util.js";
 import { card, btn, help, row, table, modal, badge, select, textarea, runPanel, field, needsFirst, laterLine, drawer, stepTabs } from "../ui.js";
-import { DECISIONS, SYSTEM_SCREEN, SYSTEM_SCREEN_EVIDENCE, screeningPrompt, screeningSchema, screeningBatchSchema, sourceBlock, decisionFromCriteria, normalizeScreening } from "../prompts.js";
+import { DECISIONS, SYSTEM_SCREEN, SYSTEM_SCREEN_EVIDENCE, screeningPrompt, screeningSchema, screeningBatchSchema, sourceBlock, decisionFromCriteria, normalizeScreening, canonDecision, stageRunId } from "../prompts.js";
 import { getText } from "../store.js";
 import { active } from "./records.js";
 import { peopleCard } from "./teamwork.js";
@@ -21,19 +21,16 @@ export const isInclude = d => (d === "Include" ? true : d && d.startsWith("Exclu
 const dclass = d => (d === "Include" ? "d-Include" : d === DECISIONS[2] ? "d-snowball" : d === "Exclude" ? "d-Exclude" : "d-Unclear");
 export const dbadge = d => (d ? h("span", { class: `badge ${dclass(d)}` }, d === DECISIONS[2] ? "Exclude · snowball" : d) : h("span", { class: "muted" }, "–"));
 
-function normDecision(d) {
-  const s = String(d || "").toLowerCase();
-  if (s.startsWith("incl")) return "Include";
-  if (s.includes("snowball")) return DECISIONS[2];
-  if (s.startsWith("excl")) return "Exclude";
-  return "Unclear";
-}
+const normDecision = canonDecision;
 
-// Final decision for downstream steps: the human decision wins; otherwise models that all agree.
+// Final decision of one stage for downstream steps: the human decision wins; otherwise the model runs of that stage
+// (title/abstract for "human", full text for "human_ft") that all agree. Runs of the other stage do not count: a
+// full-text Exclude must not turn a title/abstract Include into "Unclear".
 export function consensus(p, rid, layer = "human") {
   const hum = p.screening[layer]?.[rid]?.decision;
   if (hum) return hum;
-  const ds = Object.values(p.screening.runs).map(r => r.results?.[rid]).filter(x => x && !x._error).map(x => x.decision);
+  const stage = layer === "human_ft" ? "ft" : "ta";
+  const ds = Object.values(p.screening.runs).filter(r => (r.stage || "ta") === stage).map(r => r.results?.[rid]).filter(x => x && !x._error).map(x => x.decision);
   if (!ds.length) return null;
   const inc = [...new Set(ds.map(isInclude))];
   return inc.length === 1 ? (inc[0] === true ? "Include" : inc[0] === false ? "Exclude" : "Unclear") : "Unclear";
@@ -93,9 +90,16 @@ export async function render(m, ctx) {
     const evidenceBox = h("label", { class: "check small" }, h("input", { type: "checkbox", checked: evidence,
       onchange: e => { sc.evidence = { ...(sc.evidence || {}), [stage]: e.target.checked }; ctx.save(); ctx.rerender(); } }),
       " Quote and reason per criterion", h("span", { class: "muted" }, stage === "ft" ? " (recommended at full text)" : " (slower: about two to three times the output per record)"));
+    // At full text the model only gets papers with a text: a record without one is "not retrieved" (PRISMA 2020), not
+    // assessed, and judging it from its abstract against all criteria would exclude it on what an abstract leaves out.
+    const hasText = r => p.fulltext[r.rid] && !p.fulltext[r.rid].failed;
+    const pool = stage === "ft" ? recs.filter(hasText) : recs;
+    const noText = recs.length - pool.length;
+    // At title/abstract a record without an abstract is judged on its title alone, which mostly gives "Unclear".
+    const noAbstract = stage === "ta" ? recs.filter(r => !r.abstract).length : 0;
     const build = () => {
-      const pick = scope === "all" ? recs : scope === "disagree" ? recs.filter(r => priority(p, r.rid, runs, layer) !== "ok")
-        : recs.filter(r => !runs.some(id => sc.runs[id].results?.[r.rid] && (sc.runs[id].stage || "ta") === stage));
+      const pick = scope === "all" ? pool : scope === "disagree" ? pool.filter(r => priority(p, r.rid, runs, layer) !== "ok")
+        : pool.filter(r => !runs.some(id => sc.runs[id].results?.[r.rid] && !sc.runs[id].results[r.rid]._error && (sc.runs[id].stage || "ta") === stage));   // an answer that failed is tried again
       clear(host).append(runPanel({
         title: `screening-${stage}`, system: evidence ? SYSTEM_SCREEN_EVIDENCE : SYSTEM_SCREEN, attachHint: stage === "ft",
         items: pick.map(r => ({ id: r.rid, label: `${r.rid} ${r.title.slice(0, 40)}` })),
@@ -104,10 +108,13 @@ export async function render(m, ctx) {
           return { prompt: screeningPrompt(p, src, { ...opt, evidence }), schema: items.length > 1 ? screeningBatchSchema(p, { evidence }) : screeningSchema(p, { evidence }), name: "screening" };
         },
         save: (id, json, run) => {
-          const R = (sc.runs[run.id] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, stage, results: {} });
+          // A run's name comes from the model route, so the same model at the other stage would land in the
+          // title/abstract run and replace its answers: each stage gets its own run (found in the Modi 2024 reproduction).
+          const rid = stageRunId(sc.runs, run.id, stage);
+          const R = (sc.runs[rid] ||= { label: run.label, model: run.model, backend: run.backend, date: run.date, stage, results: {} });
           if (!json._error) json = normalizeScreening(p, json);
-          const d = json._error ? null : decisionFromCriteria(p, json);
-          R.results[id] = json._error ? json : { ...json, decision: normDecision(d.decision), ...(d.changed && { model_decision: d.changed }) };
+          const d = json._error ? null : decisionFromCriteria(p, json, { stage });
+          R.results[id] = json._error ? json : { ...json, decision: normDecision(d.decision), ...(d.changed && { model_decision: d.changed }), ...(d.unsupported && { unsupported_no: d.unsupported }), ...(d.deferred && { deferred: d.deferred }) };
         },
         checkpoint: () => ctx.save(),
         done: () => { ctx.save(); },
@@ -117,6 +124,10 @@ export async function render(m, ctx) {
     modelCard = h("section", { class: "card model-card" },
       h("h3", {}, "Screen with a model"), help("Optional: the AI as an independent second reviewer. You still decide every record; its suggestion shows next to the record."),
       row(field("Which records", select(scope, [["unscreened", "not yet screened at this stage"], ["disagree", "disagreements / flagged / needs review"], ["all", "all"]], v => { scope = v; build(); })), evidenceBox),
+      noText ? h("p", { class: "small warn-text" }, `${noText} of the ${recs.length} records have no full text yet and are left out of the model run: `,
+        h("a", { href: `#/p/${p.id}/fulltext` }, "find them in step 5"), ", or decide them yourself.") : null,
+      noAbstract ? h("p", { class: "small warn-text" }, `${noAbstract} of the ${recs.length} records have no abstract: the model sees only the title and will mostly answer Unclear. `,
+        h("a", { href: `#/p/${p.id}/records` }, "Fetch missing abstracts in step 3"), " first.") : null,
       host);
     build();
   }
@@ -275,11 +286,14 @@ function detail(ctx, r, order, layer, texts, stage, nav = {}) {
     h("div", { class: "tablewrap" }, h("table", { class: "rec-ai-table" },
       h("thead", {}, h("tr", {}, h("th", {}, "Criterion"), runs.map(id => h("th", { title: sc.runs[id].label }, id)))),
       h("tbody", {},
-        h("tr", {}, h("td", {}, h("strong", {}, "Decision")), runs.map(id => h("td", {}, dbadge(sc.runs[id].results[r.rid].decision)))),
+        h("tr", {}, h("td", {}, h("strong", {}, "Decision")), runs.map(id => { const res = sc.runs[id].results[r.rid];
+          return h("td", {}, dbadge(res.decision), res.model_decision ? h("div", { class: "small muted", title: "The decision follows from the criteria by the stated rule; the model's own decision field said otherwise." }, `the model said: ${res.model_decision}`) : null); })),
         crit.map(c => h("tr", {}, h("td", { title: c.description }, c.label), runs.map(id => {
           const res = sc.runs[id].results[r.rid], v = res.criteria?.[c.id], ev = res.evidence?.[c.id];
           const ok = ev?.quote ? quoteInSource(ev.quote, src) : null;
           return h("td", {}, v ? badge(v, v === "Yes" ? "ok" : v === "No" ? "err" : "warn") : "–",
+            res.unsupported_no?.includes(c.id) ? h("div", { class: "small warn-text", title: "A No needs a quote from the source; without one it counts as Unclear, so you decide." }, "no quote: counts as Unclear") : null,
+            res.deferred?.includes(c.id) ? h("div", { class: "small muted", title: "You marked this criterion as judged at full text only: at title/abstract it does not count for the decision." }, "judged at full text") : null,
             ev ? h("div", { class: "rec-ai-ev small" },
               ev.quote ? h("a", { href: "#", title: "show in the paper", onclick: e => { e.preventDefault(); screeningEvidence(p, r, texts, runs, `${id}|${c.id}`); } }, `“${ev.quote}”`)
                 : h("span", { class: "muted" }, "no passage quoted"),
@@ -391,7 +405,7 @@ async function exportXlsx(p, rows, runs, layer) {
   });
   const wb = X.utils.book_new();
   X.utils.book_append_sheet(wb, X.utils.json_to_sheet(data), "screening");
-  X.utils.book_append_sheet(wb, X.utils.json_to_sheet(p.criteria.map(c => ({ id: c.id, label: c.label, description: c.description, if_fails: c.fail_decision }))), "criteria");
+  X.utils.book_append_sheet(wb, X.utils.json_to_sheet(p.criteria.map(c => ({ id: c.id, label: c.label, description: c.description, if_fails: c.fail_decision, judged_at: c.full_text_only ? "full text only" : "title/abstract and full text" }))), "criteria");
   X.writeFile(wb, `${p.id}-screening.xlsx`);
 }
 

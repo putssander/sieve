@@ -7,7 +7,7 @@ import { pickDocument, importDialog, takePending } from "./docload.js";
 import { card, btn, help, field, input, textarea, select, row, runPanel, modal, stepTabs, activeBackend, badge } from "../ui.js";
 import { chatSite } from "../llm.js";
 import { ASSIST_STEPS, ASSIST_MODES, ASSIST_METHODS, assistSchema, assistPrompt, modesFor, proposalsFor, applyProposals } from "../protocol-assist.js";
-import { DECISIONS, SYSTEM_SEARCH, protocolSchema, protocolFromDocPrompt } from "../prompts.js";
+import { DECISIONS, SYSTEM_SEARCH, protocolSchema, protocolFromDocPrompt, rederiveScreening } from "../prompts.js";
 import { FRAMEWORKS, changeFramework, applyReviewPlan } from "../review-plan.js";
 import { protocolStarter } from "./review-start.js";
 
@@ -79,7 +79,14 @@ export function render(m, ctx) {
         field("If it fails", select(c.fail_decision || "Exclude", DECISIONS.slice(1, 3), v => { c.fail_decision = v; save(); })),
         btn("↑", () => { if (i) { [p.criteria[i - 1], p.criteria[i]] = [p.criteria[i], p.criteria[i - 1]]; save(); renderCriteria(); } }, "ghost sm"),
         btn("✕", () => { p.criteria.splice(i, 1); save(); renderCriteria(); }, "ghost sm danger")),
-      textarea(c.description, v => { c.description = v; save(); }, { rows: 2, placeholder: "What exactly must be true? Give examples of what does and does not count." }))));
+      textarea(c.description, v => { c.description = v; save(); }, { rows: 2, placeholder: "What exactly must be true? Give examples of what does and does not count." }),
+      h("label", { class: "check small", title: "Cochrane Handbook 4.6.3: at title/abstract, remove only obviously irrelevant records and be over-inclusive." },
+        h("input", { type: "checkbox", checked: !!c.full_text_only, onchange: e => {
+          if (e.target.checked) c.full_text_only = true; else delete c.full_text_only;
+          const n = rederiveScreening(p); save();
+          if (n) toast(`${n} title/abstract decision${n === 1 ? "" : "s"} changed (from the answers already given; no new model run)`);
+        } }),
+        " Judge at full text only", h("span", { class: "muted" }, ": an abstract rarely reports this (such as whether the data can be obtained), so at title/abstract it does not exclude")))));
     crit.append(row(btn("+ Add criterion", () => {
       const label = `Criterion ${p.criteria.length + 1}`;
       p.criteria.push({ id: uniqueId(p.criteria, label), label, description: "", fail_decision: "Exclude" });
@@ -88,7 +95,7 @@ export function render(m, ctx) {
   }
   renderCriteria();
   const critCard = card(h("span", { class: "proto-title" }, h("span", { class: "proto-n", "data-check": "3" }, "4"), "Eligibility criteria: which studies belong in the review"),
-    help("A record is included only if every criterion is met. Write each one so that a screener (human or model) can decide it from a title/abstract or full text."),
+    help("A record is included only if every criterion is met. Write each one so that a screener (human or model) can decide it from a title/abstract or full text. Say whether it is about the paper (its language, its type) or about the study (its data, its setting): \"the article is written in English\" is not misread as \"the clinical notes are in English\"."),
     assist("criteria"),
     crit,
     h("details", { class: "proto-optional" }, h("summary", {}, "Extra screening rules (optional, shown to the model as-is)"),

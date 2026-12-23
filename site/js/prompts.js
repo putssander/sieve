@@ -30,7 +30,10 @@ export function fitText(text, max, focus = null) {
   const refs = [...t.matchAll(/\n\s*(references|bibliography|literature cited|reference list)\s*\n/gi)].pop();
   if (refs && refs.index > t.length * 0.5) t = `${t.slice(0, refs.index)}\n[reference list omitted]`;
   if (t.length <= max) return t;
-  const paras = t.split(/\n\s*\n/);
+  // A block longer than the whole budget could never be kept: a PDF's text has no blank lines, so it was one block and
+  // the excerpt came out empty (found in a review we checked: the model saw no text of any paper from a PDF). Such a block is
+  // cut into runs of lines; texts with paragraphs are fitted exactly as before.
+  const paras = t.split(/\n\s*\n/).flatMap(s => (s.length <= max ? [s] : lineRuns(s, 1500)));
   const keep = new Set();
   let used = 0, i = 0;
   for (; i < paras.length && used + paras[i].length + 2 <= max * 0.45; i++) { keep.add(i); used += paras[i].length + 2; }
@@ -48,6 +51,15 @@ export function fitText(text, max, focus = null) {
   for (const x of ranked) { if (used + x.s.length + 2 > max) continue; keep.add(x.k); used += x.s.length + 2; }
   const ks = [...keep].sort((a, b) => a - b);
   return ks.map((k, j) => (j && k !== ks[j - 1] + 1 ? "[…]\n\n" : "") + paras[k]).join("\n\n");
+}
+
+// Consecutive lines grouped into runs of about `size` characters (a line longer than that is cut at a sentence end).
+function lineRuns(s, size) {
+  const lines = s.split("\n").flatMap(l => { const out = []; while (l.length > size) { let k = l.lastIndexOf(". ", size); if (k < size / 2) k = size; out.push(l.slice(0, k + 1)); l = l.slice(k + 1); } return [...out, l]; });
+  const runs = []; let cur = "";
+  for (const l of lines) { if (cur && cur.length + l.length + 1 > size) { runs.push(cur); cur = ""; } cur = cur ? `${cur}\n${l}` : l; }
+  if (cur) runs.push(cur);
+  return runs;
 }
 
 // The full texts behind the excerpts in recent prompts, so a call to a model with a small context window can
@@ -108,15 +120,74 @@ export function screeningSchema(project, { evidence = false } = {}) {
 
 // The decision follows from the criteria by the rule the prompt states (SCREEN_RULES); a model's own decision field is
 // not trusted when it disagrees. Returns the decision and, if the model's differed, what it said.
-export function decisionFromCriteria(project, json) {
+// A "No" needs evidence: a No the model could not back with a quote from the source (its quote is empty or the
+// "No direct quote available" placeholder) counts as Unclear for the decision, so the record goes to a person instead
+// of being excluded on something the source does not report. The model's own answers stay as they are; the criteria
+// so treated are returned in "unsupported". Found in the Modi 2024 reproduction (2026-12-22): "dataset not stated"
+// answered No in abstracts excluded included studies. A No without any quote field (older answers) is kept.
+export const NO_QUOTE = "No direct quote available in provided source material.";
+export function unsupportedNo(json, id) {
+  if (json?.evidence?.[id]) return !json.evidence[id].quote;
+  const f = (json?.failed_criteria || []).find(x => x?.criterion === id);
+  return !!f && (!String(f.evidence_quote || "").trim() || /^no direct quote/i.test(String(f.evidence_quote).trim()));
+}
+// A criterion marked full_text_only (an abstract rarely reports it, such as whether a dataset can be obtained) does
+// not count at title/abstract: there it can neither exclude a record nor keep it from Include. Cochrane Handbook
+// v6.5.1, ch. 4, 4.6.3: at title/abstract "remove obviously irrelevant reports (authors should generally be
+// over-inclusive at this stage)". The criteria so left out, if the model answered No or Unclear, are in "deferred".
+export function decisionFromCriteria(project, json, { stage = "ft" } = {}) {
   json = normalizeScreening(project, json);
-  const judged = project.criteria.map(c => [c, json?.criteria?.[c.id]]);
+  const later = stage === "ta" ? project.criteria.filter(c => c.full_text_only) : [];
+  const judged = project.criteria.filter(c => !later.includes(c)).map(c => [c, json?.criteria?.[c.id]]);
+  const deferred = later.filter(c => json?.criteria?.[c.id] && json.criteria[c.id] !== "Yes").map(c => c.id);
   if (!json?.criteria || judged.some(([, v]) => !["Yes", "No", "Unclear"].includes(v))) return { decision: json?.decision, changed: null };
-  const no = judged.find(([, v]) => v === "No");
+  const unsupported = judged.filter(([c, v]) => v === "No" && unsupportedNo(json, c.id)).map(([c]) => c.id);
+  const no = judged.find(([c, v]) => v === "No" && !unsupported.includes(c.id));
   const decision = no ? (no[0].fail_decision === DECISIONS[2] ? DECISIONS[2] : "Exclude") : judged.every(([, v]) => v === "Yes") ? "Include" : "Unclear";
   const said = String(json.decision || "");
   const same = said.toLowerCase().startsWith(decision.toLowerCase().slice(0, 4)) && (decision !== "Exclude" || !/snowball/i.test(said));
-  return { decision, changed: same ? null : said };
+  return { decision, changed: same ? null : said, ...(unsupported.length && { unsupported }), ...(deferred.length && { deferred }) };
+}
+
+// The run a screening answer is stored in: a run's name comes from the model route, so the same model at the other stage
+// would land in the title/abstract run and replace its answers. Each stage gets its own run ("<name>-ft").
+// Found in the Modi 2024 reproduction (2026-12-22).
+export const stageRunId = (runs, id, stage) => runs?.[id] && (runs[id].stage || "ta") !== stage ? `${id}-${stage}` : id;
+
+export function canonDecision(d) {
+  const s = String(d || "").toLowerCase();
+  return s.startsWith("incl") ? "Include" : s.includes("snowball") ? DECISIONS[2] : s.startsWith("excl") ? "Exclude" : "Unclear";
+}
+
+// After a criterion's full_text_only changes: the stored title/abstract decisions derived again from the stored answers
+// (no new model calls). The model's own decision stays in model_decision when it differs. Returns how many changed.
+export function rederiveScreening(project) {
+  let n = 0;
+  for (const run of Object.values(project.screening?.runs || {})) {
+    if ((run.stage || "ta") !== "ta") continue;
+    for (const [rid, r] of Object.entries(run.results || {})) {
+      if (!r || r._error || !r.criteria) continue;
+      const said = r.model_decision ?? r.decision;
+      const d = decisionFromCriteria(project, { ...r, decision: said }, { stage: "ta" });
+      const { model_decision, unsupported_no, deferred, ...rest } = r;
+      const next = { ...rest, decision: canonDecision(d.decision), ...(d.changed && { model_decision: d.changed }), ...(d.unsupported && { unsupported_no: d.unsupported }), ...(d.deferred && { deferred: d.deferred }) };
+      if (next.decision !== r.decision) n++;
+      run.results[rid] = next;
+    }
+  }
+  return n;
+}
+
+// A model's title/abstract answer given while the record had no abstract was made on the title alone. When the abstract
+// arrives later, those answers are removed so "not yet screened" picks the records up again; decisions by people stay.
+export function forgetTitleOnly(project, rids) {
+  const set = new Set(rids);
+  let n = 0;
+  for (const run of Object.values(project.screening?.runs || {})) {
+    if ((run.stage || "ta") !== "ta") continue;
+    for (const rid of Object.keys(run.results || {})) if (set.has(rid)) { delete run.results[rid]; n++; }
+  }
+  return n;
 }
 
 // An answer with evidence per criterion ({quote, reason, answer}) is also written in the form the rest of Sieve reads:
@@ -136,7 +207,7 @@ export function normalizeScreening(project, json) {
   return { ...json, criteria: flat, evidence,
     checks: ids.map(id => `[${id}] ${evidence[id].reason}: ${flat[id]}`).join("\n"),
     failed_criteria: ids.filter(id => flat[id] === "No" || flat[id] === "Unclear").map(id => ({ criterion: id,
-      evidence_quote: evidence[id].quote || "No direct quote available in provided source material.", interpretation: evidence[id].reason })),
+      evidence_quote: evidence[id].quote || NO_QUOTE, interpretation: evidence[id].reason })),
     eligibility_evidence: allYes ? ids.filter(id => evidence[id].quote).map(id => `${label(id)}: “${evidence[id].quote}”`).join("; ") : "" };
 }
 

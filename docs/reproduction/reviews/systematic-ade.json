@@ -1,0 +1,1291 @@
+{
+ "id": "systematic-ade",
+ "type": "systematic",
+ "era": "recent",
+ "citation": "Modi S, Kasmiran KA, Mohd Sharef N, Sharum MY (2024). Extracting adverse drug events from clinical Notes: A systematic review of approaches used. J Biomed Inform 151:104603.",
+ "doi": "10.1016/j.jbi.2024.104603",
+ "pmid": "38331081",
+ "open_access": "bronze (free to read at the publisher, no reuse licence: the paper's text is not in this repository)",
+ "chosen_because": "A reference for a whole review on a question close to a review in progress (methods for detecting adverse drug events in clinical text): PRISMA 2020, six databases incl. ACL Anthology and IEEE Xplore, criteria in a table, data items listed, and included studies classified by method (Table 2) and extraction mode (Table 3), so search, screening and extraction can all be compared.",
+ "question_for_sieve": "Which natural language processing approaches (named entity recognition, relation extraction, or both) are used to extract adverse drug events from clinical narrative text or biomedical literature, and how well do they perform?",
+ "purpose": "map",
+ "reported": {
+  "databases": [
+   "PubMed",
+   "Medline",
+   "Scopus",
+   "IEEE Xplore",
+   "ScienceDirect",
+   "ACL Anthology"
+  ],
+  "search_period": "searched June 2022 to December 2023; papers from 2015",
+  "search_terms_quote": "Search terms include adverse drug events extraction, adverse drug events and medication extraction, adverse drug events prediction, clinical text extraction, adverse drug reaction extraction, adverse drug events discovery, adverse drug events and medication extraction, prediction of adverse drug reaction, pharmacovigilance studies, and others.",
+  "search_strings": "not reported",
+  "other_methods": "Research Rabbit (citation-based discovery) and iCite; Scholarcy (AI summariser) before manual data extraction",
+  "flow": {
+   "identified": {
+    "ACL Anthology": 153,
+    "PubMed": 5324,
+    "IEEE Xplore": 20,
+    "ScienceDirect": 20,
+    "Scopus": 20,
+    "total_in_figure": 5717,
+    "total_in_text": 5537
+   },
+   "removed_non_ade_keywords": 430,
+   "excluded_title_abstract": 4979,
+   "screened_reported": 128,
+   "duplicates": 18,
+   "sought": 110,
+   "excluded_before_assessment": {
+    "Nonclinical text": 6,
+    "ADE understanding": 4
+   },
+   "assessed": 100,
+   "excluded_full_text": 18,
+   "included": 82
+  },
+  "inconsistencies": [
+   "Figure 2 totals 5,717 records identified; the text says 5,537.",
+   "Table 2 and Table 3 together cite 87 distinct reference numbers for the included studies, not 82; one of them, [216], does not exist (127 references).",
+   "Table 2 lists '[6667]' (read as 66 and 67).",
+   "Duplicates are removed after title/abstract screening (18 of 128), not before.",
+   "No search strings, so the search cannot be repeated exactly."
+  ]
+ },
+ "criteria": [
+  {
+   "id": "peer_reviewed",
+   "label": "Peer-reviewed article with full text",
+   "description": "A peer-reviewed journal or conference article with full text. Exclude: a preprint with no final version."
+  },
+  {
+   "id": "english",
+   "label": "Written in English",
+   "description": "The paper is written in English. Exclude: other languages."
+  },
+  {
+   "id": "ade",
+   "label": "About adverse drug events",
+   "description": "The work is about adverse drug events (ADEs, adverse drug reactions). Exclude: extraction of other clinical concepts only."
+  },
+  {
+   "id": "ner_re",
+   "label": "Named entity recognition and/or relation extraction",
+   "description": "The work does named entity recognition (NER), relation extraction (RE) or both for ADEs. Exclude: other ways of identifying ADE symptoms (e.g. prediction from structured data only)."
+  },
+  {
+   "id": "text_source",
+   "label": "Clinical free text or biomedical literature",
+   "description": "The text is clinical free text (notes, discharge summaries, EHR narratives) or biomedical literature (incl. drug labels). Exclude: social media data."
+  },
+  {
+   "id": "dataset",
+   "label": "Dataset public or obtainable",
+   "description": "The dataset is publicly available or obtainable on agreement from the data source. Exclude: confidential datasets or datasets that need extensive training to use.",
+   "full_text_only": true,
+   "full_text_only_note": "Our choice for the reproduction, not stated by the review: an abstract rarely says whether a dataset can be obtained, so this criterion is judged at full text only (Cochrane Handbook v6.5.1, 4.6.3: be over-inclusive at title/abstract)."
+  },
+  {
+   "id": "detection",
+   "label": "Detection or prediction study",
+   "description": "An ADE detection or prediction (extraction) study. Exclude: studies about understanding ADEs (mechanisms, causality) without detection or extraction."
+  }
+ ],
+ "extraction_items": [
+  {
+   "id": "task",
+   "label": "Task",
+   "description": "Named entity recognition, relation extraction, or both."
+  },
+  {
+   "id": "domain",
+   "label": "Clinical domain",
+   "description": "The clinical domain worked on."
+  },
+  {
+   "id": "dataset",
+   "label": "Dataset",
+   "description": "The dataset(s) used (e.g. n2c2 2018, MADE 1.0, TAC 2017, own EHR data)."
+  },
+  {
+   "id": "method",
+   "label": "Method family",
+   "description": "One of: rule-based, machine learning, deep learning, hybrid, large language model, or comparison of two or more approaches."
+  },
+  {
+   "id": "mode",
+   "label": "Mode of extraction",
+   "description": "Pipeline (separate NER then RE models), joint task, multi-task, or not applicable (one task only)."
+  },
+  {
+   "id": "precision",
+   "label": "Precision",
+   "description": "Precision of the best ADE model (as reported; say which task and dataset)."
+  },
+  {
+   "id": "recall",
+   "label": "Recall",
+   "description": "Recall of the best ADE model."
+  },
+  {
+   "id": "f1",
+   "label": "F1-score",
+   "description": "F1-score of the best ADE model."
+  },
+  {
+   "id": "future_work",
+   "label": "Future work",
+   "description": "The future work the authors name."
+  }
+ ],
+ "full_route": {
+  "note": "Reconstructed search (the review gives terms, not strings): ADE terms AND NLP/extraction terms, title/abstract, MeSH where PubMed has it, 2015-2023. Databases: PubMed, Europe PMC and OpenAlex (open; OpenAlex covers the IEEE, ACL and TAC conference papers) instead of Medline, Scopus, IEEE Xplore, ScienceDirect and ACL Anthology. Then citation search (OpenAlex) from the included studies, as the review used Research Rabbit.",
+  "blocks": [
+   {
+    "id": "ade",
+    "label": "Adverse drug events",
+    "role": "include",
+    "terms": [
+     "\"adverse drug event*\"[tiab]",
+     "\"adverse drug reaction*\"[tiab]",
+     "\"adverse event*\"[tiab]",
+     "\"side effect*\"[tiab]",
+     "\"drug safety\"[tiab]",
+     "pharmacovigilance[tiab]",
+     "Drug-Related Side Effects and Adverse Reactions[mh]"
+    ]
+   },
+   {
+    "id": "nlp",
+    "label": "Extraction from text",
+    "role": "include",
+    "terms": [
+     "\"natural language processing\"[tiab]",
+     "NLP[tiab]",
+     "\"text mining\"[tiab]",
+     "\"information extraction\"[tiab]",
+     "\"named entity\"[tiab]",
+     "\"relation extraction\"[tiab]",
+     "\"entity recognition\"[tiab]",
+     "\"clinical text\"[tiab]",
+     "\"clinical notes\"[tiab]",
+     "\"clinical narrative*\"[tiab]",
+     "\"deep learning\"[tiab]",
+     "\"machine learning\"[tiab]",
+     "\"language model*\"[tiab]",
+     "Natural Language Processing[mh]"
+    ]
+   },
+   {
+    "id": "years",
+    "label": "2015 to 2023",
+    "role": "include",
+    "terms": [
+     "2015:2023[dp]"
+    ]
+   }
+  ],
+  "deviations": [
+   "Search strings rebuilt from the reported terms.",
+   "Open databases instead of Medline, Scopus, IEEE Xplore, ScienceDirect, ACL Anthology.",
+   "Citation search with OpenAlex instead of Research Rabbit."
+  ]
+ },
+ "included": [
+  {
+   "ref": 1,
+   "first_author": "Davazdahemami",
+   "year": 2018,
+   "title": "A chronological pharmacovigilance network analytics approach for predicting adverse drug events",
+   "doi": "10.1093/jamia/ocy097",
+   "pmid": "30085102",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 2,
+   "first_author": "El-Allaly",
+   "year": 2021,
+   "title": "MTTLADE: a multi-task transfer learning-based method for adverse drug events extraction",
+   "doi": "10.1016/j.ipm.2020.102473",
+   "pmid": "",
+   "method": [],
+   "mode": [
+    "Multi-task"
+   ]
+  },
+  {
+   "ref": 9,
+   "first_author": "Dai",
+   "year": 2020,
+   "title": "Adverse drug event and medication extraction in electronic health records via a cascading architecture with different sequence labeling models and word embeddings",
+   "doi": "10.1093/jamia/ocz120",
+   "pmid": "31334805",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 10,
+   "first_author": "Fan",
+   "year": 2021,
+   "title": "Deep learning approaches for extracting adverse events and indications of dietary supplements from clinical text",
+   "doi": "10.1093/jamia/ocaa218",
+   "pmid": "33150942",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 11,
+   "first_author": "Santiso",
+   "year": 2019,
+   "title": "Exploring joint AB-LSTM with embedded lemmas for adverse drug reaction discovery",
+   "doi": "10.1109/JBHI.2018.2879744",
+   "pmid": "30403644",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 12,
+   "first_author": "Tiftikci",
+   "year": 2019,
+   "title": "Machine learning-based identification and rule-based normalization of adverse drug reactions in drug labels",
+   "doi": "10.1186/s12859-019-3195-5",
+   "pmid": "",
+   "method": [],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 13,
+   "first_author": "Wunnava",
+   "year": 2020,
+   "title": "A dual-attention network for joint named entity recognition and sentence classification of adverse drug events",
+   "doi": "10.18653/v1/2020.findings-emnlp.306",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Joint task"
+   ]
+  },
+  {
+   "ref": 14,
+   "first_author": "Dandala",
+   "year": 2019,
+   "title": "Adverse drug events detection in clinical notes by jointly modeling entities and relations using neural networks",
+   "doi": "10.1007/s40264-018-0764-x",
+   "pmid": "30649738",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Pipeline",
+    "Joint task"
+   ]
+  },
+  {
+   "ref": 15,
+   "first_author": "Li",
+   "year": 2017,
+   "title": "A neural joint model for entity and relation extraction from biomedical text",
+   "doi": "10.1186/s12859-016-1414-x",
+   "pmid": "28049414",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Pipeline",
+    "Joint task"
+   ]
+  },
+  {
+   "ref": 16,
+   "first_author": "El-Allaly",
+   "year": 2022,
+   "title": "An attentive joint model with transformer-based weighted graph convolutional network for extracting adverse drug event relation",
+   "doi": "10.1016/j.jbi.2021.103968",
+   "pmid": "34871807",
+   "method": [],
+   "mode": [
+    "Joint task"
+   ]
+  },
+  {
+   "ref": 17,
+   "first_author": "Narayanan",
+   "year": 2022,
+   "title": "A contextual multi-task neural approach to medication and adverse events identification from clinical text",
+   "doi": "10.1016/j.jbi.2021.103960",
+   "pmid": "34875387",
+   "method": [
+    "Large language models"
+   ],
+   "mode": [
+    "Multi-task"
+   ]
+  },
+  {
+   "ref": 18,
+   "first_author": "Li",
+   "year": 2018,
+   "title": "Extraction of information related to adverse drug events from electronic health record notes: Design of an end-to-end model based on deep learning",
+   "doi": "10.2196/12159",
+   "pmid": "30478023",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Pipeline",
+    "Multi-task"
+   ]
+  },
+  {
+   "ref": 32,
+   "first_author": "Bagattini",
+   "year": 2019,
+   "title": "A classification framework for exploiting sparse multi-variate temporal features with application to adverse drug event detection in medical records",
+   "doi": "10.1186/s12911-018-0717-4",
+   "pmid": "30630486",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 33,
+   "first_author": "Zhan",
+   "year": 2020,
+   "title": "Detecting potential signals of adverse drug events from prescription data",
+   "doi": "10.1016/j.artmed.2020.101839",
+   "pmid": "32499007",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 34,
+   "first_author": "Bampa",
+   "year": 2019,
+   "title": "Mining adverse drug events using multiple feature hierarchies and patient history windows",
+   "doi": "10.1109/icdmw.2019.00135",
+   "pmid": "",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 35,
+   "first_author": "Rebane",
+   "year": 2020,
+   "title": "Exploiting complex medical data with interpretable deep learning for adverse drug event prediction",
+   "doi": "10.1016/j.artmed.2020.101942",
+   "pmid": "34756221",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 36,
+   "first_author": "Dong",
+   "year": 2021,
+   "title": "Study on machine learning and prediction model of adverse drug reactions",
+   "doi": "10.1109/ICMTMA52658.2021.00119",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 37,
+   "first_author": "Wunnava",
+   "year": 2019,
+   "title": "Adverse drug event detection from electronic health records using hierarchical recurrent neural networks with dual-level embedding",
+   "doi": "10.1007/s40264-018-0765-9",
+   "pmid": "30649736",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 39,
+   "first_author": "Narayanan",
+   "year": 2020,
+   "title": "Evaluation of transfer learning for adverse drug event (ADE) and medication entity extraction",
+   "doi": "10.18653/v1/2020.clinicalnlp-1.6",
+   "pmid": "",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 40,
+   "first_author": "Negi",
+   "year": 2019,
+   "title": "A novel method for drug-adverse event extraction using machine learning",
+   "doi": "10.1016/j.imu.2019.100190",
+   "pmid": "",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 41,
+   "first_author": "Iqbal",
+   "year": 2017,
+   "title": "ADEPt, a semantically-enriched pipeline for extracting adverse drug events from free-text electronic health records",
+   "doi": "10.1371/journal.pone.0187121",
+   "pmid": "29121053",
+   "method": [
+    "Rule-based"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 42,
+   "first_author": "Kaas-Hansen",
+   "year": 2022,
+   "title": "Language-agnostic pharmacovigilant text mining to elicit side effects from clinical notes and hospital medication records",
+   "doi": "10.1111/bcpt.13773",
+   "pmid": "35834334",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 43,
+   "first_author": "Sutphin",
+   "year": 2020,
+   "title": "Adverse drug event detection using reason assignments in FDA drug labels",
+   "doi": "10.1016/j.jbi.2020.103552",
+   "pmid": "32890727",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 44,
+   "first_author": "Gaspar",
+   "year": 2022,
+   "title": "Automatic detection of adverse drug events in geriatric care : study proposal",
+   "doi": "10.2196/40456",
+   "pmid": "36378522",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 46,
+   "first_author": "Tang",
+   "year": 2019,
+   "title": "Detecting adverse drug reactions in discharge summaries of electronic medical records using Readpeer",
+   "doi": "10.1016/j.ijmedinf.2019.04.017",
+   "pmid": "31160013",
+   "method": [
+    "Rule-based"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 47,
+   "first_author": "Xu",
+   "year": 2021,
+   "title": "A semi-supervised method for extracting multiple relations of adverse drug events from biomedical literature",
+   "doi": "10.1109/iaeac50856.2021.9390651",
+   "pmid": "",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 48,
+   "first_author": "Yadav",
+   "year": 2020,
+   "title": "Relation extraction from biomedical and clinical text: unified multitask learning framework",
+   "doi": "10.1109/tcbb.2020.3020016",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Multi-task"
+   ]
+  },
+  {
+   "ref": 49,
+   "first_author": "Alimova",
+   "year": 2020,
+   "title": "Multiple features for clinical relation extraction: a machine learning approach",
+   "doi": "10.1016/j.jbi.2020.103382",
+   "pmid": "32028051",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 50,
+   "first_author": "Jain",
+   "year": 2021,
+   "title": "A sui generis QA approach using RoBERTa for adverse drug event identification",
+   "doi": "10.1186/s12859-021-04249-7",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 51,
+   "first_author": "Duan",
+   "year": 2021,
+   "title": "A relational adaptive neural model for joint entity and relation extraction",
+   "doi": "10.3389/fnbot.2021.635492",
+   "pmid": "33796016",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Joint task"
+   ]
+  },
+  {
+   "ref": 52,
+   "first_author": "Florez",
+   "year": 2019,
+   "title": "Deep learning for identification of adverse drug reaction relations",
+   "doi": "10.1145/3364908.3365295",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 53,
+   "first_author": "Chen",
+   "year": 2021,
+   "title": "A joint entity-relation extraction method with sparse parameter sharing architecture",
+   "doi": "10.1109/ICCC54389.2021.9674535",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Joint task"
+   ]
+  },
+  {
+   "ref": 54,
+   "first_author": "Wei",
+   "year": 2020,
+   "title": "A study of deep learning approaches for medication and adverse drug event extraction from clinical text",
+   "doi": "10.1093/jamia/ocz063",
+   "pmid": "31135882",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": [
+    "Multi-task"
+   ]
+  },
+  {
+   "ref": 55,
+   "first_author": "Chapman",
+   "year": 2019,
+   "title": "Detecting adverse drug events with rapidly trained classification models",
+   "doi": "10.1007/s40264-018-0763-y",
+   "pmid": "30649737",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 56,
+   "first_author": "Alfattni",
+   "year": 2021,
+   "title": "Extracting drug names and associated attributes from discharge summaries: text mining study",
+   "doi": "10.2196/24678",
+   "pmid": "33949962",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 57,
+   "first_author": "Xu",
+   "year": 2017,
+   "title": "UTH_CCB System for Adverse Drug Reaction Extraction from Drug Labels at TAC-ADR 2017",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 58,
+   "first_author": "Dandala",
+   "year": 2017,
+   "title": "IBM research system at TAC 2017: adverse drug reactions extraction from drug labels",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 61,
+   "first_author": "Personeni",
+   "year": 2017,
+   "title": "Discovering associations between adverse drug events using pattern structures and ontologies",
+   "doi": "10.1186/s13326-017-0137-x",
+   "pmid": "28830518",
+   "method": [
+    "Rule-based"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 64,
+   "first_author": "Tao",
+   "year": 2019,
+   "title": "An exploratory study on pseudo-data generation in prescription and adverse drug reaction extraction",
+   "doi": "10.3233/shti190249",
+   "pmid": "",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 65,
+   "first_author": "Henriksson",
+   "year": 2015,
+   "title": "Identifying adverse drug event information in clinical notes with distributional semantic representations of context",
+   "doi": "10.1016/j.jbi.2015.08.013",
+   "pmid": "26291578",
+   "method": [],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 66,
+   "first_author": "Li",
+   "year": 2020,
+   "title": "Improving the prediction of adverse drug events using feature fusion-based predictive network models",
+   "doi": "10.1109/ACCESS.2020.2979452",
+   "pmid": "",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 67,
+   "first_author": "Noor",
+   "year": 2022,
+   "title": "A data-driven medical decision framework for associating adverse drug events with drug-drug interaction mechanisms",
+   "doi": "10.1155/2022/9132477",
+   "pmid": "35281526",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 68,
+   "first_author": "Yang",
+   "year": 2019,
+   "title": "MADEx: a system for detecting medications, adverse drug events, and their relations from clinical notes",
+   "doi": "10.1007/s40264-018-0761-0",
+   "pmid": "30600484",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 70,
+   "first_author": "Shi",
+   "year": 2021,
+   "title": "Distant supervision relation extraction via adaptive dependency-path and additional knowledge graph supervision",
+   "doi": "10.1016/j.neunet.2020.10.012",
+   "pmid": "33285426",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 72,
+   "first_author": "Siegersma",
+   "year": 2022,
+   "title": "Development of a pipeline for adverse drug reaction identification in clinical notes: word embedding models and string matching",
+   "doi": "10.2196/31063",
+   "pmid": "35076407",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 73,
+   "first_author": "Yang",
+   "year": 2020,
+   "title": "Identifying relations of medications with adverse drug events using recurrent convolutional neural networks and gradient boosting",
+   "doi": "10.1093/jamia/ocz144",
+   "pmid": "31504605",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 74,
+   "first_author": "Mahendran",
+   "year": 2021,
+   "title": "Extracting adverse drug events from clinical notes",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 76,
+   "first_author": "",
+   "year": null,
+   "title": "Distilling Large Language Models for Biomedical Knowledge Extraction: A Case Study on Adverse Drug Events",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Large language models"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 78,
+   "first_author": "Li",
+   "year": null,
+   "title": "",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Large language models"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 79,
+   "first_author": "Hiba",
+   "year": 2023,
+   "title": "Fine-tuning transformer models for adverse drug event identification and extraction in biomedical corpora: a comparative study",
+   "doi": "10.1007/978-3-031-29857-8_95",
+   "pmid": "",
+   "method": [
+    "Large language models"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 80,
+   "first_author": "Mcmaster",
+   "year": 2023,
+   "title": "Developing a deep learning natural language processing algorithm for automated reporting of adverse drug reactions",
+   "doi": "10.1016/j.jbi.2022.104265",
+   "pmid": "36464227",
+   "method": [
+    "Deep learning",
+    "Large language models"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 81,
+   "first_author": "ValizadehAslani",
+   "year": 2023,
+   "title": "PharmBERT: a domain-specific BERT model for drug labels",
+   "doi": "10.1093/bib/bbad226",
+   "pmid": "37317617",
+   "method": [
+    "Large language models"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 82,
+   "first_author": "Veena",
+   "year": 2019,
+   "title": "Relation extraction in clinical text using NLP based regular expressions",
+   "doi": "10.1109/icicict46008.2019.8993274",
+   "pmid": "",
+   "method": [
+    "Rule-based"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 83,
+   "first_author": "Tan",
+   "year": 2016,
+   "title": "Big data mining and adverse event pattern analysis in clinical drug trials",
+   "doi": "10.1089/adt.2016.742",
+   "pmid": "27631620",
+   "method": [
+    "Rule-based"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 84,
+   "first_author": "Pratap",
+   "year": 2020,
+   "title": "Inferring ADR causality by predicting the Naranjo score from clinical notes",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Rule-based"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 85,
+   "first_author": "Lamy",
+   "year": 2021,
+   "title": "A data science approach to drug safety : semantic and visual mining of adverse drug events from clinical trials of pain treatments",
+   "doi": "10.1016/j.artmed.2021.102074",
+   "pmid": "34001324",
+   "method": [
+    "Rule-based"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 86,
+   "first_author": "Wasylewicz",
+   "year": 2022,
+   "title": "Identifying adverse drug reactions from free-text electronic hospital health record notes",
+   "doi": "10.1111/bcp.15068",
+   "pmid": "34468999",
+   "method": [
+    "Rule-based"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 87,
+   "first_author": "Miller",
+   "year": 2019,
+   "title": "Extracting adverse drug event information with minimal engineering",
+   "doi": "10.18653/v1/W19-1903",
+   "pmid": "34027520",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 88,
+   "first_author": "Sanyal",
+   "year": 2022,
+   "title": "A weakly supervised model for the automated detection of adverse events using clinical notes",
+   "doi": "10.1016/j.jbi.2021.103969",
+   "pmid": "34864210",
+   "method": [
+    "Machine learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 89,
+   "first_author": "Dai",
+   "year": 2017,
+   "title": "Medication and adverse event extraction from noisy text",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 90,
+   "first_author": "Zhao",
+   "year": 2018,
+   "title": "Convolutional neural network-based joint extraction of adverse drug events",
+   "doi": "10.1109/iccse.2018.8468701",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 91,
+   "first_author": "Bekoulis",
+   "year": 2018,
+   "title": "Joint entity recognition and relation extraction as a multi-head selection problem",
+   "doi": "10.1016/j.eswa.2018.07.032",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Joint task"
+   ]
+  },
+  {
+   "ref": 92,
+   "first_author": "Suárez-Paniagua",
+   "year": 2019,
+   "title": "A two-stage deep learning approach for extracting entities and relationships from medical texts",
+   "doi": "10.1016/j.jbi.2019.103285",
+   "pmid": "31546016",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 93,
+   "first_author": "Christopoulou",
+   "year": 2020,
+   "title": "Adverse drug events and medication relation extraction in electronic health records with ensemble deep learning methods",
+   "doi": "10.1093/jamia/ocz101",
+   "pmid": "31390003",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 94,
+   "first_author": "Ju",
+   "year": 2020,
+   "title": "An ensemble of neural models for nested adverse drug events and medication extraction with subwords",
+   "doi": "10.1093/jamia/ocz075",
+   "pmid": "31197355",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 95,
+   "first_author": "Sarrouti",
+   "year": 2020,
+   "title": "A LSTM-based method with attention mechanism for adverse drug reaction",
+   "doi": "10.1007/978-3-030-36664-3_3",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 96,
+   "first_author": "Santiso",
+   "year": 2021,
+   "title": "Computer methods and programs in biomedicine adverse drug reaction extraction : tolerance to entity recognition errors and sub-domain variants",
+   "doi": "10.1016/j.cmpb.2020.105891",
+   "pmid": "33333368",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 97,
+   "first_author": "Tran",
+   "year": 2021,
+   "title": "Attention-gated graph convolutions for extracting drug interaction information from drug labels",
+   "doi": "10.1145/3423209",
+   "pmid": "34541578",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 98,
+   "first_author": "Jouffroy",
+   "year": 2021,
+   "title": "Hybrid deep learning for medication-related information extraction from clinical texts in French: MedExt algorithm development study",
+   "doi": "10.2196/17934",
+   "pmid": "33724196",
+   "method": [
+    "Deep learning",
+    "Hybrid"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 99,
+   "first_author": "Ma",
+   "year": 2022,
+   "title": "An entity relation extraction method based on dynamic context and multi-feature fusion",
+   "doi": "10.3390/app12031532",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 100,
+   "first_author": "Liao",
+   "year": 2022,
+   "title": "Intelligence-based medicine dual autoencoders modeling of electronic health records for adverse drug event preventability prediction",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 101,
+   "first_author": "Liu",
+   "year": 2022,
+   "title": "Document-level relation extraction with structure enhanced transformer encoder",
+   "doi": "10.1109/ijcnn55064.2022.9892647",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 102,
+   "first_author": "Mohammadi",
+   "year": 2023,
+   "title": "Classifying referring / non-referring ADR in biomedical text using deep learning",
+   "doi": "10.1016/j.imu.2023.101246",
+   "pmid": "",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 103,
+   "first_author": "Zhang",
+   "year": 2018,
+   "title": "Drug-drug interaction extraction via hierarchical RNNs on sequence and shortest dependency paths",
+   "doi": "10.1093/bioinformatics/btx659",
+   "pmid": "29077847",
+   "method": [
+    "Deep learning"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 104,
+   "first_author": "Cocos",
+   "year": 2017,
+   "title": "Combining rule-based and neural network systems for extracting adverse reactions from drug labels",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 105,
+   "first_author": "Belousov",
+   "year": 2017,
+   "title": "Extracting adverse drug reactions and their context using sequence labelling ensembles in TAC 2017",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 106,
+   "first_author": "Banerji",
+   "year": 2020,
+   "title": "Natural language processing combined with ICD-9-CM codes as a novel method to study the epidemiology of allergic drug reactions",
+   "doi": "10.1016/j.jaip.2019.12.007",
+   "pmid": "31857264",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 107,
+   "first_author": "Chen",
+   "year": 2020,
+   "title": "Extracting medications and associated adverse drug events using a natural language processing system combining knowledge base and deep learning",
+   "doi": "10.1093/jamia/ocz141",
+   "pmid": "31591641",
+   "method": [
+    "Hybrid"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 108,
+   "first_author": "Martinez",
+   "year": 2017,
+   "title": "MC-UC3M participation at TAC 2017 adverse drug reaction extraction from drug labels",
+   "doi": "",
+   "pmid": "",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 109,
+   "first_author": "Oleynik",
+   "year": 2019,
+   "title": "Evaluating shallow and deep learning strategies for the 2018 n2c2 shared task on clinical text classification",
+   "doi": "10.1093/jamia/ocz149",
+   "pmid": "31512729",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 110,
+   "first_author": "Munkhdalai",
+   "year": 2018,
+   "title": "Clinical relation extraction toward drug safety surveillance using electronic health record narratives: classical learning versus deep learning",
+   "doi": "10.2196/preprints.9361",
+   "pmid": "",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 111,
+   "first_author": "Dey",
+   "year": 2018,
+   "title": "Predicting adverse drug reactions through interpretable deep learning framework",
+   "doi": "10.1186/s12859-018-2544-0",
+   "pmid": "",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 112,
+   "first_author": "Du",
+   "year": 2021,
+   "title": "Extracting postmarketing adverse events from safety reports in the vaccine adverse event reporting system (VAERS) using deep learning",
+   "doi": "10.1093/jamia/ocab014",
+   "pmid": "33647938",
+   "method": [
+    "Compared two or more approaches"
+   ],
+   "mode": []
+  },
+  {
+   "ref": 113,
+   "first_author": "Liu",
+   "year": 2020,
+   "title": "Neural multi-task learning for adverse drug reaction extraction",
+   "doi": "",
+   "pmid": "",
+   "method": [],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 114,
+   "first_author": "Gu",
+   "year": 2017,
+   "title": "BUPT-PRIS system for TAC 2017 event nugget detection, event argument linking and ADR tracks",
+   "doi": "",
+   "pmid": "",
+   "method": [],
+   "mode": [
+    "Pipeline"
+   ]
+  },
+  {
+   "ref": 115,
+   "first_author": "Zhang",
+   "year": 2018,
+   "title": "Attention-based multi-task learning in pharmacovigilance",
+   "doi": "10.1109/BIBM.2018.8621286",
+   "pmid": "",
+   "method": [],
+   "mode": [
+    "Multi-task"
+   ]
+  }
+ ],
+ "n_included_reported": 82,
+ "n_included_listed": 86,
+ "verified_from": [
+  "the paper (PDF, publisher, read 2026-12-22)",
+  "https://api.crossref.org/works/10.1016/j.jbi.2024.104603 (reference list)",
+  "PubMed E-utilities (PMIDs by DOI or title)"
+ ]
+}

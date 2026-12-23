@@ -21,8 +21,9 @@ const isNR = v => /^(nr|na|n\/a|not reported|-)$/i.test(String(v || "").trim());
 
 export function included(p) {
   return active(p).filter(r => {
-    const ft = p.screening.human_ft?.[r.rid]?.decision;
-    return ft ? ft === "Include" : isInclude(consensus(p, r.rid)) === true;
+    // the full-text decision (yours, else the full-text model runs), else the title/abstract one
+    const ft = consensus(p, r.rid, "human_ft");
+    return ft ? isInclude(ft) === true : isInclude(consensus(p, r.rid)) === true;
   });
 }
 
@@ -77,13 +78,19 @@ export async function render(m, ctx) {
   const extract = m.appendChild(T.pane("extract"));
   if (!ex.fields.length) extract.append(later("Let a model propose the values"));
   else {
-    const host = h("div");
+    const host = h("div"), panel = h("div");
     extract.append(card(`Extract · ${recs.length} included records`, host));
-    const pick = recs.filter(r => !runs.some(id => ex.runs[id].results?.[r.rid]));
-    host.append(help(`Records not yet extracted by any run: ${pick.length}. `, ex.core_until_year ? `Papers up to ${ex.core_until_year} get only the core (bold) items.` : ""));
-    host.append(runPanel({
+    const pick = recs.filter(r => !runs.some(id => ex.runs[id].results?.[r.rid] && !ex.runs[id].results[r.rid]._error));   // a failed one is tried again
+    // A second model on all papers gives the agreement per cell: where two runs differ is what to verify first.
+    // Before, a paper one run had done could not be given to another model (found in a review we checked).
+    const scope = sessionStorage.getItem(`extraction-scope:${p.id}`) || "new";
+    host.append(help(`Records not yet extracted by any run: ${pick.length}. `, ex.core_until_year ? `Papers up to ${ex.core_until_year} get only the core (bold) items.` : ""),
+      row(field("Which papers", select(scope, [["new", `not yet extracted by any run (${pick.length})`], ["all", `all ${recs.length} included: a second run, to compare`]],
+        v => { sessionStorage.setItem(`extraction-scope:${p.id}`, v); ctx.rerender(); }))), panel);
+    const items = scope === "all" || !pick.length ? recs : pick;
+    panel.append(runPanel({
       title: "extraction", system: SYSTEM_EXTRACT, attachHint: true, runName: "",
-      items: (pick.length ? pick : recs).map(r => ({ id: r.rid, label: `${r.rid} ${r.title.slice(0, 40)}` })),
+      items: items.map(r => ({ id: r.rid, label: `${r.rid} ${r.title.slice(0, 40)}` })),
       build: (items, opt = {}) => {
         const rs = items.map(it => p.records.find(r => r.rid === it.id));
         const ids = new Set(rs.flatMap(r => modelFields(applicableFields(p, r)).map(f => f.id)));
